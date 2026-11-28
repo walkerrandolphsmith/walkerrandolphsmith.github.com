@@ -17,7 +17,7 @@ const TestimonialRd = ({ offset = false }) => (
         engineer you want on your team. I was impressed by his deep technical
         skills at VersionOne and saw him rise to the challenge when it came to
         taking ownership and develop his{' '}
-        <span className="font-semibold text-[#0a2540] dark:text-white">
+        <span className="font-semibold text-navy-900 dark:text-white">
           leadership skill.
         </span>{' '}
         His affable nature makes him a great teammate and I would love to work

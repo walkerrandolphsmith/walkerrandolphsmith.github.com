@@ -16,7 +16,7 @@ const Testimonial = ({ offset = false }) => (
         Walker&apos;s engineering expertise is defined by a meticulous and
         strategic approach that drives high-impact results. He excels not only
         as a skilled coder but also as a visionary system architect,{' '}
-        <span className="font-semibold text-[#0a2540] dark:text-white">
+        <span className="font-semibold text-navy-900 dark:text-white">
           cross-functional leader
         </span>
         , and infrastructure builder who propels teams forward. What&apos;s even

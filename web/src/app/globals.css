@@ -31,6 +31,36 @@
   --color-gray-900: oklch(0.21 0.034 264.665);
   --color-gray-950: oklch(0.13 0.028 261.692);
 
+  /* Brand colors. Navy is the ink and the dark bands, mist is the light
+     section surface, and the accent marks links and selected states. Accent
+     600 is for text on light surfaces and accent 300 is for text on dark
+     surfaces; both meet WCAG AA. Accent 500 is for borders and marks. */
+  --color-navy-900: #0a2540;
+  --color-navy-600: #425466;
+  --color-navy-300: #adbdcc;
+  --color-mist: #f6f9fc;
+  --color-accent-300: #a99ff2;
+  --color-accent-500: #7a6ded;
+  --color-accent-600: #6c5ce7;
+
+  /* Type scale. Display is the page and section heading. Title is a group
+     heading inside a section. */
+  --text-display: 2.25rem;
+  --text-display--line-height: 2.75rem;
+  --text-display-lg: 3rem;
+  --text-display-lg--line-height: 3.5rem;
+  --text-title: 1.75rem;
+  --text-title--line-height: 2.25rem;
+  --tracking-body: 0.2px;
+
+  /* Card elevation. Rest is a quiet lift; raised is for cards that sit on a
+     tinted band, and for hover. */
+  --shadow-card-rest: 0px 10px 24px -18px rgba(50, 50, 93, 0.25);
+  --shadow-card:
+    0px 18px 36px -18px rgba(0, 0, 0, 0.1),
+    0px 30px 45px -30px rgba(50, 50, 93, 0.25);
+  --shadow-card-dark: 0 2px 10px rgba(0, 0, 0, 0.3);
+
   /* Line heights */
   --line-height-11: 2.75rem;
   --line-height-12: 3rem;
@@ -81,15 +111,37 @@
   }
 }
 
+/* The horizontal inset of every section's content. Headers, card grids,
+   lists, the nav, and the footer share it, so their left edges line up. */
+@utility section-inset {
+  padding-inline: 1rem;
+  @media (width >= 40rem) {
+    padding-inline: 2rem;
+  }
+}
+
+/* A content card: a post, a topic, or a related post. */
+@utility card {
+  border: 1px solid var(--color-zinc-200);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-mist);
+  &:where(.dark, .dark *) {
+    border-color: rgb(255 255 255 / 0.1);
+    background-color: rgb(39 39 42 / 0.9);
+  }
+}
+
 @layer utilities {
+  /* Pink 600 is the lightest shade of the link color that meets WCAG AA on
+     white. Dark mode keeps pink 500 through prose-invert. */
   .prose {
     & a {
-      color: var(--color-primary-500);
+      color: var(--color-primary-600);
       &:hover {
-        color: var(--color-primary-600);
+        color: var(--color-primary-700);
       }
       & code {
-        color: var(--color-primary-400);
+        color: var(--color-primary-600);
       }
     }
     & :where(h1, h2) {
@@ -473,6 +525,16 @@ input:-webkit-autofill:focus {
     var(--fixedNavHeight) + var(--fixedNavSpacing) - var(--sectionPaddingTop)
   );
 }
+/* The first section of an inner page starts below the fixed nav at every
+   width, so the page heading never sits under the bar. */
+@media screen {
+  .Section--underNav .Section__layout {
+    padding-top: max(
+      var(--sectionPaddingTop),
+      calc(var(--fixedNavHeight) + var(--fixedNavSpacing))
+    );
+  }
+}
 .Section.Section--noPadding {
   --sectionPaddingMax: 0;
   --sectionPaddingTop: 0;
@@ -660,7 +722,7 @@ input:-webkit-autofill:focus {
   --sectionMarginTop: 0;
   --sectionPaddingBottom: 0;
   --textColor: #425466;
-  --fixedNavHeight: 60px;
+  --fixedNavHeight: 80px;
   --fixedNavSpacing: 48px;
   --sectionPaddingTopMax: 116;
   --windowWidth: calc(100vw - var(--scrollbarWidth));

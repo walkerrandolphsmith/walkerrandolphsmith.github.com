@@ -18,7 +18,7 @@ const Testimonial = ({ offset = false }) => (
         has an extremely strong instinct for the customer journey and UX design,
         making even the first, proof-of-concept version of anything he built not
         only rich with functionality but also beautiful. His{' '}
-        <span className="font-semibold text-[#0a2540] dark:text-white">
+        <span className="font-semibold text-navy-900 dark:text-white">
           leadership skills
         </span>{' '}
         also inspired me as PM, bringing clarity and empathy to decision making

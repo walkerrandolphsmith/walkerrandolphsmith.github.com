@@ -18,7 +18,7 @@ const TestimonialAnn = ({ offset = false }) => (
         the team in UI development and support a rearchitecture project already
         in motion. He not only brought deep technical expertise but also a
         thoughtful, collaborative approach to{' '}
-        <span className="font-semibold text-[#0a2540] dark:text-white">
+        <span className="font-semibold text-navy-900 dark:text-white">
           mentoring
         </span>
         . His guidance accelerated our progress and left the team more confident

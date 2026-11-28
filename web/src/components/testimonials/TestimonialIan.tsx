@@ -21,7 +21,7 @@ const Testimonial = ({ offset = false }) => (
       <p className="indent-8">
         Aside from epic architecture, design & coding talent, Walker&apos;s a
         natural,{' '}
-        <span className="font-semibold text-[#0a2540] dark:text-white">
+        <span className="font-semibold text-navy-900 dark:text-white">
           persuasive leader
         </span>
         , and an excellent coach and driver of the adoption of new technology

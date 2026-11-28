@@ -9,6 +9,7 @@ import {
   navBarBackgroundClassName,
   navBarClassName,
   primaryNavLinks,
+  resumeButtonClassName,
 } from './navLinks'
 import PaletteTrigger from './palette/PaletteTrigger'
 import ThemeToggle from './ThemeToggle'
@@ -132,12 +133,12 @@ const NavInteractive = ({ isResumePage = false }) => {
 
   return (
     <div
-      className={`${navBarClassName} ${open ? 'bg-white dark:bg-[oklch(21%_0.006_285.885)]' : navBarBackgroundClassName}`}
+      className={`${navBarClassName} ${open ? 'bg-white dark:bg-zinc-900' : navBarBackgroundClassName}`}
     >
       <div className={`Section__layoutContainer ${open ? 'h-100vh' : ''}`}>
         <span tabIndex={open ? 0 : -1} onFocus={handleFocusFirst} />
         <nav
-          className="h-20 flex items-center justify-between px-8"
+          className="section-inset h-20 flex items-center justify-between"
           aria-label="Primary"
         >
           <div className="flex items-center gap-x-6 text-black dark:text-white">
@@ -165,7 +166,7 @@ const NavInteractive = ({ isResumePage = false }) => {
                 href="/Walker_Smith_Resume.pdf"
                 download
                 title="Download resume"
-                className={`group w-12 h-12 min-w-12 min-h-12 flex items-center justify-center hover:bg-gray-100 dark:hover:bg-[oklch(27.4%_.006_286.033)] rounded-sm cursor-pointer`}
+                className={`group w-12 h-12 min-w-12 min-h-12 flex items-center justify-center hover:bg-gray-100 dark:hover:bg-zinc-800 rounded-sm cursor-pointer`}
                 data-test="download-resume"
               >
                 <LiaFileDownloadSolid />
@@ -200,7 +201,7 @@ const NavInteractive = ({ isResumePage = false }) => {
         <nav
           id="overlay-nav"
           aria-label={open ? 'Close main menu' : 'Open main menu'}
-          className={`h-20 fixed left-0 w-[100vw] top-[80px] h-[100vh] bg-white dark:bg-[oklch(21%_0.006_285.885)] flex items-start justify-between transition-opacity duration-300 ease-in-out ${open ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
+          className={`h-20 fixed left-0 w-[100vw] top-[80px] h-[100vh] bg-white dark:bg-zinc-900 flex items-start justify-between transition-opacity duration-300 ease-in-out ${open ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
           ref={menuRef}
         >
           <ul className="flex-col items-center flex w-full" role="menu">
@@ -248,7 +249,7 @@ const NavInteractive = ({ isResumePage = false }) => {
                 href="/Walker_Smith_Resume.pdf"
                 download
                 role="menuitem"
-                className={`group inline-block w-[fit-content] h-[fit-content] min-w-max justify-start m-0 text-blue-1000 border-blue-900 dark:border-violet-500 dark:text-white px-3 items-center cta font-medium text-base transition-opacity transition-colors border hover:opacity-70 rounded-2xl`}
+                className={resumeButtonClassName}
                 data-test="download-resume"
                 tabIndex={open ? 0 : -1}
                 onClick={closeMenu}

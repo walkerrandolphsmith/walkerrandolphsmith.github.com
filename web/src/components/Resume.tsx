@@ -12,9 +12,9 @@ import Footer from './Footer'
 import GuidedSection from './GuidedSection'
 import { ResumeNav } from './Nav'
 
-const bulletListClassName = `list-disc leading-normal marker:text-[#4468b1] dark:marker:text-violet-500 pl-5 gap-y-1 text-md print:text-[14px]`
+const bulletListClassName = `list-disc leading-normal marker:text-[#4468b1] dark:marker:text-violet-500 pl-5 gap-y-1 text-base print:text-[14px]`
 const bulletClassName = `font-light text-zinc-600 dark:text-gray-400`
-const datesClassName = `text-md print:text-[14px] text-gray-600 dark:text-gray-400 leading-[28px] whitespace-nowrap`
+const datesClassName = `text-base print:text-[14px] text-gray-600 dark:text-gray-400 leading-[28px] whitespace-nowrap`
 
 const Highlights = ({ highlights = [] }: { highlights?: string[] }) =>
   highlights.length > 0 ? (
@@ -31,13 +31,14 @@ const Resume = () => (
   <>
     <ResumeNav isResumePage />
     <GuidedSection
+      underNav
       guideDashedColor="transparent"
       noPaddingOnPrint
-      backgroundDark="oklch(21% .006 285.885)"
+      backgroundDark="var(--color-zinc-900)"
       guideSolidColorDark="rgba(255, 255, 255, 0.08)"
     >
       <div
-        className={`ml-8 mr-8 md:ml-8 md:mr-0 print:ml-0 max-w-[50rem] print:py-0 text-zinc-950 dark:text-white grid grid-col gap-y-8 print:gap-y-2`}
+        className={`section-inset print:px-0 max-w-[50rem] box-content print:py-0 text-zinc-950 dark:text-white grid grid-col gap-y-8 print:gap-y-2`}
       >
         <header className={`grid gap-y-4 print:gap-y-2 print:mb-4`}>
           <div className={`grid gap-y-1 print:gap-y-0`}>
@@ -51,22 +52,23 @@ const Resume = () => (
                 Staff Engineer, Developer Experience and Platform
               </p>
               <p
-                className={`gap-y-1 text-sm print:text-[14px] text-gray-600 dark:text-gray-400 dark:text-gray-400 flex flex-row`}
+                className={`gap-y-1 text-sm print:text-[14px] text-gray-600 dark:text-gray-400 flex flex-row`}
               >
                 +1-706-577-6256 • walkerrandolphsmith@gmail.com •
                 linkedin.com/in/walkerrandolphsmith
               </p>
             </div>
           </div>
-          <p className={`font-light text-md print:text-[18px] leading-normal`}>
+          <p
+            className={`font-light text-base print:text-[18px] leading-normal`}
+          >
             {resumeSummary}
           </p>
         </header>
 
         <section className={`grid grid-col gap-y-2`}>
           <h2
-            className={`text-sm print:text-[12px] border-b pb-1 text-[#4468b1] dark:text-violet-500`}
-            style={{ fontFamily: "'Montserrat', sans-serif" }}
+            className={`text-sm print:text-[12px] font-medium tracking-wide border-b pb-1 text-[#4468b1] dark:text-violet-500`}
           >
             WORK EXPERIENCE
           </h2>
@@ -86,7 +88,7 @@ const Resume = () => (
                     <div key={role.title} className={`grid grid-col gap-y-1`}>
                       <div className={`flex justify-between items-start`}>
                         <h4
-                          className={`font-semibold text-md print:text-[16px] text-zinc-700 dark:text-gray-300`}
+                          className={`font-semibold text-base print:text-[16px] text-zinc-700 dark:text-gray-300`}
                         >
                           {role.title}
                         </h4>
@@ -122,13 +124,12 @@ const Resume = () => (
 
         <section className={`grid grid-col gap-y-2`}>
           <h2
-            className={`text-sm print:text-[12px] border-b pb-1 text-[#4468b1] dark:text-violet-500`}
-            style={{ fontFamily: "'Montserrat', sans-serif" }}
+            className={`text-sm print:text-[12px] font-medium tracking-wide border-b pb-1 text-[#4468b1] dark:text-violet-500`}
           >
             EDUCATION
           </h2>
           <ul
-            className={`list-none p-0 m-0 leading-normal gap-y-1 text-md print:text-[14px]`}
+            className={`list-none p-0 m-0 leading-normal gap-y-1 text-base print:text-[14px]`}
           >
             {education.degrees.map(degree => (
               <li key={degree.degree} className={`flex justify-between`}>
@@ -151,13 +152,12 @@ const Resume = () => (
 
         <section className={`grid grid-col gap-y-2`}>
           <h2
-            className={`text-sm print:text-[12px] border-b pb-1 text-[#4468b1] dark:text-violet-500`}
-            style={{ fontFamily: "'Montserrat', sans-serif" }}
+            className={`text-sm print:text-[12px] font-medium tracking-wide border-b pb-1 text-[#4468b1] dark:text-violet-500`}
           >
             PUBLICATIONS
           </h2>
           <p
-            className={`text-zinc-600 dark:text-gray-400 text-md print:text-[14px]`}
+            className={`text-zinc-600 dark:text-gray-400 text-base print:text-[14px]`}
           >
             “{education.publication.title},”{' '}
             <span className={`font-semibold`}>
@@ -169,8 +169,7 @@ const Resume = () => (
 
         <section className={`grid grid-col gap-y-2`}>
           <h2
-            className={`text-sm print:text-[12px] border-b pb-1 text-[#4468b1] dark:text-violet-500`}
-            style={{ fontFamily: "'Montserrat', sans-serif" }}
+            className={`text-sm print:text-[12px] font-medium tracking-wide border-b pb-1 text-[#4468b1] dark:text-violet-500`}
           >
             OPEN SOURCE & COMMUNITY
           </h2>
@@ -185,8 +184,7 @@ const Resume = () => (
 
         <section className={`grid grid-col gap-y-2`}>
           <h2
-            className={`text-sm print:text-[12px] border-b pb-1 text-[#4468b1] dark:text-violet-500`}
-            style={{ fontFamily: "'Montserrat', sans-serif" }}
+            className={`text-sm print:text-[12px] font-medium tracking-wide border-b pb-1 text-[#4468b1] dark:text-violet-500`}
           >
             SKILLS
           </h2>
@@ -202,9 +200,9 @@ const Resume = () => (
     </GuidedSection>
     <GuidedSection
       as="footer"
-      background="#f6f9fc"
+      background="var(--color-mist)"
       guideDashedColor="transparent"
-      backgroundDark="oklch(27.4% .006 286.033)"
+      backgroundDark="var(--color-zinc-800)"
       guideSolidColorDark="rgba(255, 255, 255, 0.08)"
       printHidden
       noPadding

@@ -19,7 +19,7 @@ const TestimonialMatthew = ({ offset = false }) => (
         future as well, cognizant of both where the company strategy stands and
         what efficiencies and improves his contributions can make down the road.
         THIS is the type of developer you want not only coding but also{' '}
-        <span className="font-semibold text-[#0a2540] dark:text-white">
+        <span className="font-semibold text-navy-900 dark:text-white">
           leading
         </span>{' '}
         other developers in your company.

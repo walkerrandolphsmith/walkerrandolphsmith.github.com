@@ -23,7 +23,7 @@ const TestimonialTom = ({ offset = false }) => (
       <p className="indent-8">
         Walker isn&apos;t just an expert in software engineering — they&apos;re
         a{' '}
-        <span className="font-semibold text-[#0a2540] dark:text-white">
+        <span className="font-semibold text-navy-900 dark:text-white">
           thought leader
         </span>{' '}
         who pushes boundaries and inspires those around them. Their deep

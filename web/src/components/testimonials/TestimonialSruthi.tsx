@@ -18,7 +18,7 @@ const Testimonial = ({ offset = false }) => (
         word, Walker is a visionary technical leader. He embodies the ideal
         combination of deep technical expertise, strong communication skills,
         and{' '}
-        <span className="font-semibold text-[#0a2540] dark:text-white">
+        <span className="font-semibold text-navy-900 dark:text-white">
           outstanding leadership qualities.
         </span>
       </p>

@@ -15,24 +15,25 @@ const PostListItem = ({ post }: { post: PostCardData }) => {
           <div className="flex flex-col gap-4">
             <div className="flex flex-col gap-4">
               <PostMeta date={post.date} readingMinutes={post.readingMinutes} />
-              <h2 className="text-2xl font-semibold text-gray-900 dark:text-gray-100">
+              <h2 className="text-2xl font-semibold tracking-tight text-gray-900 dark:text-gray-100">
                 <Link className="break-words" href={href}>
                   {post.title}
                 </Link>
               </h2>
               <TagList tags={post.tags} label={`Tags for ${post.title}`} />
             </div>
-            <p className="text-gray-600 dark:text-gray-300">{post.excerpt}</p>
+            <p className="max-w-3xl text-gray-600 dark:text-gray-300">
+              {post.excerpt}
+            </p>
           </div>
           <CallToAction
             href={href}
             title="Read article"
             dataTestId="read-article"
             includeArrow
-            excludeLeftPadding
             justify="justify-start"
             color="text-zinc-950"
-            darkColor="text-white"
+            darkColor="dark:text-white"
           />
         </div>
       </article>

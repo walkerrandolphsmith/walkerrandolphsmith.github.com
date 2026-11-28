@@ -7,6 +7,7 @@ import Footer from '@/components/Footer'
 import GuidedSection from '@/components/GuidedSection'
 import Nav from '@/components/Nav'
 import PostListItem from '@/components/PostListItem'
+import { displayHeadingClassName } from '@/components/SectionHeader'
 import { getPostCardsForTag, getTag, getTagCatalog } from '@/lib/blogContent'
 import {
   breadcrumbNode,
@@ -65,14 +66,15 @@ export default async function TagPage(props: {
       />
       <Nav />
       <GuidedSection
+        underNav
         padBottom
         guideDashedColor="transparent"
-        backgroundDark="oklch(21% .006 285.885)"
+        backgroundDark="var(--color-zinc-900)"
         guideSolidColorDark="rgba(255, 255, 255, 0.08)"
         guideDashedColorDark="transparent"
       >
         <div className="grid gap-y-12">
-          <header className="grid gap-y-4 px-12">
+          <header className="section-inset grid gap-y-4">
             <nav aria-label="Breadcrumb">
               <Link
                 prefetch={false}
@@ -83,7 +85,9 @@ export default async function TagPage(props: {
                 All topics
               </Link>
             </nav>
-            <h1 className="text-[36px] leading-[44px] font-medium sm:text-[48px] sm:leading-[56px] text-zinc-950 dark:text-white tracking-[-0.05em]">
+            <h1
+              className={`${displayHeadingClassName} text-zinc-950 dark:text-white`}
+            >
               Posts about {tag.label}
             </h1>
             <p className="text-lg text-gray-600 dark:text-gray-300">
@@ -91,7 +95,7 @@ export default async function TagPage(props: {
             </p>
           </header>
           <ul
-            className="divide-y divide-gray-200 dark:divide-gray-600 px-12"
+            className="section-inset divide-y divide-gray-200 dark:divide-gray-600"
             data-test="tag-posts"
           >
             {posts.map(post => (
@@ -102,8 +106,8 @@ export default async function TagPage(props: {
       </GuidedSection>
       <GuidedSection
         as="footer"
-        background="#f6f9fc"
-        backgroundDark="oklch(27.4% .006 286.033)"
+        background="var(--color-mist)"
+        backgroundDark="var(--color-zinc-800)"
         guideSolidColorDark="rgba(255, 255, 255, 0.08)"
         guideDashedColorDark="transparent"
         noPadding

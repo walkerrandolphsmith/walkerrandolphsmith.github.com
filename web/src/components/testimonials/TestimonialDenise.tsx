@@ -40,8 +40,8 @@ const Testimonial = ({ offset = false }) => (
         reason—{' '}
         <span className="font-semibold">
           he&apos;s a high performer, a{' '}
-          <span className="text-[#0a2540] dark:text-white">natural leader</span>
-          , and a team-first collaborator.
+          <span className="text-navy-900 dark:text-white">natural leader</span>,
+          and a team-first collaborator.
         </span>{' '}
         Any company would be lucky to have him on board, and I recommend him
         without hesitation.

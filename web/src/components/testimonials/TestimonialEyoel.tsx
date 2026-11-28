@@ -21,7 +21,7 @@ const Testimonial = ({ offset = false }) => (
 
       <p className="indent-8">
         Walker{' '}
-        <span className="font-semibold text-[#0a2540] dark:text-white">
+        <span className="font-semibold text-navy-900 dark:text-white">
           leads with integrity and empathy
         </span>
         . Whether it was through thoughtful code reviews, architectural

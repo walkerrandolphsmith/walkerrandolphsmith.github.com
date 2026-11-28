@@ -6,25 +6,30 @@ type CallToActionProps = {
   primary?: boolean
   dataTestId: string
   includeArrow?: boolean
-  excludeLeftPadding?: boolean
   justify?: string
+  // Text color classes. Pass the dark class with its variant, for example
+  // dark:text-white: Tailwind only generates classes it finds in full.
   color: string
   darkColor: string
   openExternally?: boolean
 }
+
+// A primary call to action is an outlined pill, the same shape as the search
+// button and the filter pills. A secondary one is a text link with an arrow.
+const primaryClassName =
+  'rounded-full border border-zinc-300 bg-white px-4 hover:border-zinc-500 dark:border-white/20 dark:bg-transparent dark:hover:border-white/50'
+const secondaryClassName = 'hover:opacity-70'
+
 const CallToAction = (props: CallToActionProps) => {
   const justify = props.justify ?? 'justify-start'
-  const borderedStyles = props.primary
-    ? 'bg-white dark:bg-transparent px-2'
-    : 'bg-transparent border-transparent px-0'
 
   return (
     <Link
-      className={`group flex min-w-max ${justify} ${props.color} dark:${props.darkColor} ${borderedStyles} py-2 flex items-center cta font-medium text-base transition-opacity transition-colors inline-block w-[fit-content] border hover:opacity-70 rounded-2xl`}
+      className={`group flex w-fit min-w-max items-center ${justify} ${props.color} ${props.darkColor} ${props.primary ? primaryClassName : secondaryClassName} cta py-2 text-base font-medium transition-[opacity,border-color]`}
       data-test={props.dataTestId}
       href={props.href}
       target={props.openExternally ? '_blank' : undefined}
-      rel={props.openExternally ? 'noopener noreferrer' : ''}
+      rel={props.openExternally ? 'noopener noreferrer' : undefined}
     >
       <span className="text-lg">{props.title}</span>
       {props.includeArrow && (

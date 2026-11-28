@@ -6,7 +6,7 @@ const SocialGraphSkeleton = () => {
   return (
     <div className="flex items-start font-inter">
       <div
-        className="grid gap-1 rounded-lg shadow-xl bg-[#0a2540] dark:bg-[oklch(27.4%_.006_286.033)] p-3 mr-1"
+        className="grid gap-1 rounded-lg shadow-xl bg-navy-900 dark:bg-zinc-800 p-3 mr-1"
         style={{
           gridTemplateColumns: `repeat(${COLS}, minmax(0, 1fr))`,
           gridTemplateRows: `repeat(${ROWS}, minmax(0, 1fr))`,

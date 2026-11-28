@@ -28,7 +28,7 @@ const Testimonial = ({ offset = false }) => (
       </p>
       <p className="indent-8">
         What sets him apart is his ability to{' '}
-        <span className="font-semibold text-[#0a2540] dark:text-white">
+        <span className="font-semibold text-navy-900 dark:text-white">
           bridge the gap between technical execution and product thinking.
         </span>{' '}
         He has a sharp instinct for what users truly need and knows how to

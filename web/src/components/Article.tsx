@@ -9,6 +9,7 @@ import { readingMinutes } from '@/lib/discovery'
 
 import type { Authors, Blog } from '../../.contentlayer/generated'
 import CallToAction from './CallToAction'
+import { displayHeadingClassName } from './SectionHeader'
 
 interface LayoutProps {
   content: CoreContent<Blog>
@@ -29,31 +30,33 @@ export default function PostLayout({
   return (
     <article>
       <div className="grid gap-y-8">
-        <header className="px-8 grid gap-y-4">
-          <h1 className="text-[36px] leading-[44px] font-medium font-[var(--font-roboto)] sm:text-[48px] sm:leading-[56px] relative text-zinc-950 dark:text-white tracking-[-0.05em] bg-[linear-gradient(to_bottom,_var(--sectionBackgroundColor)_75%,_transparent_100%)] pointer-events-none">
+        {/* The header and the prose share one readable column, about 75
+            characters wide. Related posts use the full width. */}
+        <header className="section-inset grid max-w-3xl gap-y-4 box-content">
+          <h1
+            className={`${displayHeadingClassName} relative text-zinc-950 dark:text-white`}
+          >
             {title}
           </h1>
           <PostMeta date={date} readingMinutes={readingMinutes(readingTime)} />
           <TagList tags={tags} />
         </header>
-        <section className="mx-4 md:mx-6 max-w-screen-xl overflow-hidden">
-          <div className="prose dark:prose-invert max-w-none pt-10 pb-8">
+        <section className="section-inset overflow-hidden">
+          <div className="prose dark:prose-invert max-w-3xl pb-8">
             {children}
           </div>
         </section>
-        <div className="mx-4 md:mx-6">
+        <div className="section-inset">
           <RelatedPosts posts={related} />
         </div>
-        <div className="mx-4 md:mx-6">
+        <div className="section-inset">
           <CallToAction
             href="/blog"
             title="Browse articles"
             dataTestId="browse-articles"
             includeArrow
-            excludeLeftPadding
-            justify="justify-start"
             color="text-zinc-950"
-            darkColor="text-white"
+            darkColor="dark:text-white"
           />
         </div>
       </div>

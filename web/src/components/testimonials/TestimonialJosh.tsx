@@ -28,7 +28,7 @@ const Testimonial = ({ offset = false }) => (
       </p>
       <p className="indent-8">
         He also stood out as a strong mentor and{' '}
-        <span className="font-semibold text-[#0a2540] dark:text-white">
+        <span className="font-semibold text-navy-900 dark:text-white">
           technical leader
         </span>
         , helping teammates grow their skills and pushing for best practices

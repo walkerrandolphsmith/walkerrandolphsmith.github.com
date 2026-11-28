@@ -21,9 +21,7 @@ const TestimonialJerry = ({ offset = false }) => (
       </p>
       <p className="indent-8">
         One standout example was when Walker{' '}
-        <span className="font-semibold text-[#0a2540] dark:text-white">
-          led
-        </span>{' '}
+        <span className="font-semibold text-navy-900 dark:text-white">led</span>{' '}
         a critical performance enhancement for a major product feature. Rather
         than simply addressing the technical challenge, he actively engaged in
         the discovery process and asked thoughtful questions to understand our

@@ -23,7 +23,7 @@ const TestimonialTom = ({ offset = false }) => (
       </p>
       <p className="indent-8">
         But Walker&apos;s strengths go well beyond the technical.{' '}
-        <span className="font-semibold text-[#0a2540] dark:text-white">
+        <span className="font-semibold text-navy-900 dark:text-white">
           He leads
         </span>{' '}
         with an intuitive grasp of team dynamics, fostering an environment where

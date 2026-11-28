@@ -29,7 +29,7 @@ function Pagination({ totalPages, currentPage }: PaginationProps) {
       <nav className="flex justify-between">
         {!prevPage && (
           <button
-            className="cursor-auto disabled:opacity-50 cursor-not-allowed"
+            className="cursor-not-allowed disabled:opacity-50 dark:text-white"
             disabled={!prevPage}
           >
             Previous
@@ -43,7 +43,7 @@ function Pagination({ totalPages, currentPage }: PaginationProps) {
                 : `/${basePath}/page/${currentPage - 1}`
             }
             rel="prev"
-            className="dark:text-white dark:hover:text-gray-400"
+            className="font-medium hover:opacity-70 dark:text-white"
           >
             Previous
           </Link>
@@ -53,7 +53,7 @@ function Pagination({ totalPages, currentPage }: PaginationProps) {
         </span>
         {!nextPage && (
           <button
-            className="cursor-auto disabled:opacity-50 cursor-not-allowed"
+            className="cursor-not-allowed disabled:opacity-50 dark:text-white"
             disabled={!nextPage}
           >
             Next
@@ -63,7 +63,7 @@ function Pagination({ totalPages, currentPage }: PaginationProps) {
           <Link
             href={`/${basePath}/page/${currentPage + 1}`}
             rel="next"
-            className="dark:text-white dark:hover:text-gray-400"
+            className="font-medium hover:opacity-70 dark:text-white"
           >
             Next
           </Link>
@@ -87,9 +87,10 @@ export default function Articles({
       <Nav />
       <div className="grid gap-y-8">
         <GuidedSection
+          underNav
           padBottom
           guideDashedColor="transparent"
-          backgroundDark="oklch(21% .006 285.885)"
+          backgroundDark="var(--color-zinc-900)"
           guideSolidColorDark="rgba(255, 255, 255, 0.08)"
           guideDashedColorDark="transparent"
         >
@@ -97,20 +98,20 @@ export default function Articles({
             Writing about platform engineering and developer experience
           </h1>
           {topics && (
-            <div className="px-12 pb-12">
+            <div className="section-inset pb-12">
               <TopicStrip topics={topics} />
             </div>
           )}
           <div className="flex flex-col gap-8 md:flex-row">
             <div className="min-w-0 flex-1">
-              <ul className="divide-y divide-gray-200 dark:divide-gray-600 px-12">
+              <ul className="section-inset divide-y divide-gray-200 dark:divide-gray-600">
                 {initialDisplayPosts.map(post => (
                   <PostListItem key={post.slug} post={post} />
                 ))}
               </ul>
             </div>
           </div>
-          <div className="px-12">
+          <div className="section-inset">
             <Pagination
               currentPage={pagination.currentPage}
               totalPages={pagination.totalPages}
@@ -120,8 +121,8 @@ export default function Articles({
       </div>
       <GuidedSection
         as="footer"
-        background="#f6f9fc"
-        backgroundDark="oklch(27.4% .006 286.033)"
+        background="var(--color-mist)"
+        backgroundDark="var(--color-zinc-800)"
         guideSolidColorDark="rgba(255, 255, 255, 0.08)"
         guideDashedColorDark="transparent"
         noPadding

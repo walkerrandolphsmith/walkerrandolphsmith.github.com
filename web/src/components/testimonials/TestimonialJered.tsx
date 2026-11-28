@@ -14,7 +14,7 @@ const Testimonial = ({ offset = false }) => (
     <div className="flex flex-col gap-2">
       <p className="indent-8">
         Walker is an outstanding engineer, team player, and{' '}
-        <span className="font-semibold text-[#0a2540] dark:text-white">
+        <span className="font-semibold text-navy-900 dark:text-white">
           leader
         </span>
         . His natural curiosity for technology is just contagious.

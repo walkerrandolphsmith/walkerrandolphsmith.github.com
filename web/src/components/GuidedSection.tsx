@@ -20,6 +20,8 @@ const GuidedSection = ({
   noPadding = false,
   noTopPadding = false,
   noBottomPadding = false,
+  // The first section of an inner page: its content starts below the nav.
+  underNav = false,
   bleedTop = null,
   bleedBottom = null,
   bleedTopDark = null,
@@ -32,7 +34,7 @@ const GuidedSection = ({
   createElement(
     as,
     {
-      className: `Section relative z-10 ${bleedTop ? 'Section--bleed' : ''} ${angleTop ? 'Section--angleTop' : ''} ${angleBoth ? 'Section--angleBoth' : ''} ${angleBottom ? 'Section--angleBottom' : ''} ${padBottom ? 'Section--padBottom' : ''} ${noPaddingOnPrint ? 'Section--noPaddingOnPrint' : ''} ${noPadding ? 'Section--noPadding' : 'Section--paddingNormal'} ${noBottomPadding ? 'Section--noBottomPadding' : ''} ${noTopPadding ? 'Section--noTopPadding' : ''} ${printHidden ? 'print:hidden' : ''}`,
+      className: `Section relative z-10 ${bleedTop ? 'Section--bleed' : ''} ${angleTop ? 'Section--angleTop' : ''} ${angleBoth ? 'Section--angleBoth' : ''} ${angleBottom ? 'Section--angleBottom' : ''} ${padBottom ? 'Section--padBottom' : ''} ${noPaddingOnPrint ? 'Section--noPaddingOnPrint' : ''} ${noPadding ? 'Section--noPadding' : 'Section--paddingNormal'} ${noBottomPadding ? 'Section--noBottomPadding' : ''} ${noTopPadding ? 'Section--noTopPadding' : ''} ${underNav ? 'Section--underNav' : ''} ${printHidden ? 'print:hidden' : ''}`,
       style: bleedTop
         ? ({
             ['--bleedTop' as string]: bleedTop,
