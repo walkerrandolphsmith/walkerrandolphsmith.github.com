@@ -33,8 +33,9 @@
 
   /* Brand colors. Navy is the ink and the dark bands, mist is the light
      section surface, and the accent marks links and selected states. Accent
-     600 is for text on light surfaces and accent 300 is for text on dark
-     surfaces; both meet WCAG AA. Accent 500 is for borders and marks. */
+     600 is for text on white and mist, accent 700 is for text on an accent
+     tint, and accent 300 is for text on dark surfaces; all meet WCAG AA.
+     Accent 500 is for borders, marks, and tints. */
   --color-navy-900: #0a2540;
   --color-navy-600: #425466;
   --color-navy-300: #adbdcc;
@@ -42,6 +43,7 @@
   --color-accent-300: #a99ff2;
   --color-accent-500: #7a6ded;
   --color-accent-600: #6c5ce7;
+  --color-accent-700: #5546d6;
 
   /* Type scale. Display is the page and section heading. Title is a group
      heading inside a section. */
@@ -133,7 +135,7 @@
 
 @layer utilities {
   /* Pink 600 is the lightest shade of the link color that meets WCAG AA on
-     white. Dark mode keeps pink 500 through prose-invert. */
+     white. The .dark .prose rules below keep pink 500 in dark mode. */
   .prose {
     & a {
       color: var(--color-primary-600);
@@ -168,21 +170,6 @@
       content: none;
     }
   }
-
-  .prose-invert {
-    & a {
-      color: var(--color-primary-500);
-      &:hover {
-        color: var(--color-primary-400);
-      }
-      & code {
-        color: var(--color-primary-400);
-      }
-    }
-    & :where(h1, h2, h3, h4, h5, h6) {
-      color: var(--color-gray-100);
-    }
-  }
 }
 
 /* The global * rule sets Roboto on every element and sits outside any layer,
@@ -193,12 +180,29 @@
     monospace;
 }
 
-/* Dark mode applies to the article through the dark: variant, so the inline
-   code rule targets .dark directly. */
+/* Dark mode applies to the article through the dark: variant, so these
+   rules target .dark directly. The link code rule follows the inline code
+   rule because the two have the same specificity. */
 .dark .prose :where(code):not(pre code) {
   color: var(--color-zinc-100);
   background-color: rgb(255 255 255 / 0.08);
   border-color: rgb(255 255 255 / 0.14);
+}
+
+.dark .prose a {
+  color: var(--color-primary-500);
+}
+
+.dark .prose a:hover {
+  color: var(--color-primary-400);
+}
+
+.dark .prose a code {
+  color: var(--color-primary-400);
+}
+
+.dark .prose :where(h1, h2, h3, h4, h5, h6) {
+  color: var(--color-gray-100);
 }
 
 /* Blog code blocks. rehypeCodeBlock highlights at build time with a Shiki

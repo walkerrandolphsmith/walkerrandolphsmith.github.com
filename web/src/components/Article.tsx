@@ -32,14 +32,19 @@ export default function PostLayout({
       <div className="grid gap-y-8">
         {/* The header and the prose share one readable column, about 75
             characters wide. Related posts use the full width. */}
-        <header className="section-inset grid max-w-3xl gap-y-4 box-content">
-          <h1
-            className={`${displayHeadingClassName} relative text-zinc-950 dark:text-white`}
-          >
-            {title}
-          </h1>
-          <PostMeta date={date} readingMinutes={readingMinutes(readingTime)} />
-          <TagList tags={tags} />
+        <header className="section-inset">
+          <div className="grid max-w-3xl gap-y-4">
+            <h1
+              className={`${displayHeadingClassName} relative text-zinc-950 dark:text-white`}
+            >
+              {title}
+            </h1>
+            <PostMeta
+              date={date}
+              readingMinutes={readingMinutes(readingTime)}
+            />
+            <TagList tags={tags} />
+          </div>
         </header>
         <section className="section-inset overflow-hidden">
           <div className="prose dark:prose-invert max-w-3xl pb-8">

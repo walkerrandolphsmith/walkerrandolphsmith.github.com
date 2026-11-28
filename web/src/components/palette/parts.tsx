@@ -20,7 +20,7 @@ export const Highlighted = ({
       segment.match ? (
         <mark
           key={index}
-          className="bg-transparent font-semibold text-accent-600 dark:text-accent-300"
+          className="bg-transparent font-semibold text-accent-700 dark:text-accent-300"
         >
           {segment.text}
         </mark>
