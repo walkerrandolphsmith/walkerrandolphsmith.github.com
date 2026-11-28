@@ -136,8 +136,7 @@ const Resume = () => (
                 <li key={degree.degree} className={`flex justify-between`}>
                   <div className={`grid grid-col print:gap-y-0 gap-y-1`}>
                     <p>
-                      <span className={`font-semibold`}>{degree.degree}</span>
-                      ,{' '}
+                      <span className={`font-semibold`}>{degree.degree}</span>,{' '}
                       <span className={`text-zinc-600 dark:text-gray-400`}>
                         {degree.school}
                       </span>
