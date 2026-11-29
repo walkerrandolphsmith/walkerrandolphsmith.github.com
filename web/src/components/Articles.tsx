@@ -43,7 +43,7 @@ function Pagination({ totalPages, currentPage }: PaginationProps) {
                 : `/${basePath}/page/${currentPage - 1}`
             }
             rel="prev"
-            className="font-medium hover:opacity-70 dark:text-white"
+            className="font-medium transition-colors hover:text-zinc-950 dark:text-white dark:hover:text-gray-400"
           >
             Previous
           </Link>
@@ -63,7 +63,7 @@ function Pagination({ totalPages, currentPage }: PaginationProps) {
           <Link
             href={`/${basePath}/page/${currentPage + 1}`}
             rel="next"
-            className="font-medium hover:opacity-70 dark:text-white"
+            className="font-medium transition-colors hover:text-zinc-950 dark:text-white dark:hover:text-gray-400"
           >
             Next
           </Link>
