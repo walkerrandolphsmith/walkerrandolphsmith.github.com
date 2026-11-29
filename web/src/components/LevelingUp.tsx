@@ -19,8 +19,8 @@ const LevelingUp = () => (
         byline="I started a Work in Progress series for 50+ engineers at Microsoft. I co-admin an invite-only community for software engineers."
       />
     </header>
-    <section className="section-inset grid sm:grid-cols-2 lg:grid-cols-4 gap-x-8 gap-y-12">
-      <div className="grid gap-y-2 content-start">
+    <section className="guide-grid gap-y-12">
+      <div className="section-inset grid gap-y-2 content-start md:col-span-2 lg:col-span-1">
         <TbMessages color="white" size="36" aria-hidden="true" />
         <h3 className="text-xl font-semibold relative tracking-tight text-white">
           Work in Progress series
@@ -39,7 +39,7 @@ const LevelingUp = () => (
           darkColor="dark:text-white"
         />
       </div>
-      <div className="grid gap-y-2 content-start">
+      <div className="section-inset grid gap-y-2 content-start md:col-span-2 lg:col-span-1">
         <TbPresentation color="white" size="36" aria-hidden="true" />
         <h3 className="text-xl font-semibold relative tracking-tight text-white">
           Talks and workshops
@@ -68,7 +68,7 @@ const LevelingUp = () => (
           , a 4K-member meetup.
         </p>
       </div>
-      <div className="grid gap-y-2 content-start">
+      <div className="section-inset grid gap-y-2 content-start md:col-span-2 lg:col-span-1">
         <TbGitPullRequest color="white" size="36" aria-hidden="true" />
         <h3 className="text-xl font-semibold relative tracking-tight text-white">
           Upstream fixes
@@ -88,7 +88,7 @@ const LevelingUp = () => (
           darkColor="dark:text-white"
         />
       </div>
-      <div className="grid gap-y-2 content-start">
+      <div className="section-inset grid gap-y-2 content-start md:col-span-2 lg:col-span-1">
         <TbUsersGroup color="white" size="36" aria-hidden="true" />
         <h3 className="text-xl font-semibold relative tracking-tight text-white">
           Engineering community

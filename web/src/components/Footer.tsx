@@ -9,9 +9,12 @@ const headingClassName =
 const linkClassName =
   'flex py-2 text-lg font-normal tracking-body text-zinc-700 transition-colors hover:text-zinc-950 dark:text-gray-400 dark:hover:text-white'
 
+// Each link stays on one line inside its guide columns. One guide column fits
+// the longest link only at the full layout width, so Contact and Resources take
+// two each below it, and Resources drops its end inset at it.
 const Footer = () => (
-  <nav className="section-inset grid gap-y-8 py-12 md:grid-cols-[2fr_1fr_1fr]">
-    <div className="py-2">
+  <nav className="guide-grid gap-y-8 py-12">
+    <div className="section-inset col-span-full py-2 min-[72rem]:col-span-2">
       <a
         href="/Walker_Smith_Resume.pdf"
         download
@@ -21,7 +24,7 @@ const Footer = () => (
         Download Resume
       </a>
     </div>
-    <div>
+    <div className="section-inset col-span-full md:col-span-2 min-[72rem]:col-span-1">
       <div className={headingClassName}>Contact</div>
       <Link
         className={linkClassName}
@@ -40,7 +43,7 @@ const Footer = () => (
         LinkedIn
       </Link>
     </div>
-    <div>
+    <div className="section-inset col-span-full md:col-span-2 min-[72rem]:col-span-1 min-[72rem]:pr-0">
       <div className={headingClassName}>Resources</div>
       <Link className={linkClassName} href="/resume" scroll={true}>
         Resume

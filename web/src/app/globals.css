@@ -123,6 +123,14 @@
   }
 }
 
+/* The columns that the vertical guide lines draw. Content that sits in columns
+   uses this grid without a gap, spans whole guide columns, and gives each cell
+   a section-inset, so each column starts the same inset from its guide line. */
+@utility guide-grid {
+  display: grid;
+  grid-template-columns: var(--guideColumns);
+}
+
 /* A content card: a post, a topic, or a related post. */
 @utility card {
   border: 1px solid var(--color-zinc-200);
@@ -715,6 +723,7 @@ input:-webkit-autofill:focus {
   --layoutWidthMax: 1080px;
   --layoutWidth: var(--layoutWidthMax);
   --columnCountMax: 1;
+  --guideColumns: repeat(var(--columnCountMax), minmax(0, 1fr));
   --columnPaddingNormal: 16px;
   --backgroundColor: white;
   --backgroundColor: #0f172a;
@@ -990,7 +999,7 @@ span.custom-type-animation-cursor-visible::after {
 
 .Guides__container {
   display: grid;
-  grid: 1fr / repeat(var(--columnCountMax), 1fr);
+  grid: 1fr / var(--guideColumns);
   position: relative;
   max-width: var(--layoutWidth);
   height: 100%;

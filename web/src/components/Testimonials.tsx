@@ -16,7 +16,7 @@ export const TestimonialGroup = ({
   children: ReactNode
 }) => (
   <section id={id} data-group={id} className="grid gap-y-8 scroll-mt-24">
-    <h2 className="text-title font-medium tracking-tight text-zinc-950 dark:text-white">
+    <h2 className="section-inset text-title font-medium tracking-tight text-zinc-950 dark:text-white">
       {title}
     </h2>
     <TestimonialGrid>{children}</TestimonialGrid>
@@ -50,7 +50,7 @@ const Testimonials = ({
         />
       )}
     </header>
-    <div className="section-inset grid gap-y-8">{children}</div>
+    <div className="grid gap-y-8">{children}</div>
   </div>
 )
 

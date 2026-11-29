@@ -10,9 +10,12 @@ const PlatformWork = () => (
         byline="Delivery pipelines, ephemeral environments, secretless identity, and event-driven systems that let teams ship safely."
       />
     </header>
-    <ul className="section-inset grid sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-12">
+    <ul className="guide-grid gap-y-12">
       {platformResults.map(result => (
-        <li key={result.headline} className="grid gap-y-2 content-start">
+        <li
+          key={result.headline}
+          className="section-inset grid gap-y-2 content-start md:col-span-2"
+        >
           <span className="text-sm font-semibold tracking-body text-navy-300">
             {result.company}
           </span>
