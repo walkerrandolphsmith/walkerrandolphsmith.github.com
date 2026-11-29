@@ -33,9 +33,10 @@
 
   /* Brand colors. Navy is the ink and the dark bands, mist is the light
      section surface, and the accent marks links and selected states. Accent
-     600 is for text on white and mist, accent 700 is for text on an accent
-     tint, and accent 300 is for text on dark surfaces; all meet WCAG AA.
-     Accent 500 is for borders, marks, and tints. */
+     600 is for text on white and mist and for fills under white text, accent
+     700 is for link hover and for text on an accent tint, and accent 300 is
+     for text on dark surfaces; all meet WCAG AA. Accent 500 is for borders,
+     marks, and tints. */
   --color-navy-900: #0a2540;
   --color-navy-600: #425466;
   --color-navy-300: #adbdcc;
