@@ -20,7 +20,7 @@ const groupFromUrl = (groups: RecommendationGroupOption[]) => {
 }
 
 // The URL is the store for the selected group. replaceState fires no event, so
-// select() notifies the listeners itself.
+// replaceUrl() notifies the listeners itself.
 const listeners = new Set<() => void>()
 
 const subscribe = (listener: () => void) => {
