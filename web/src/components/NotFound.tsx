@@ -25,14 +25,14 @@ const NotFound = () => (
                   lineHeight: '85px',
                   maxWidth: '700px',
                 }}
-                className="text-6xl md:text-7xl font-semibold text-zinc-950 tracking-[-0.05em] mt-24 mb-2 m:mb-4 text-center"
+                className="text-6xl md:text-7xl font-semibold text-zinc-950 tracking-tighter mt-24 mb-2 text-center"
               >
                 <span className="text-purple-950 dark:text-white">404</span>{' '}
                 <span className="dark:text-white">Page Not Found</span>
               </p>
               <p
                 style={{ maxWidth: '700px' }}
-                className="text-2xl text-zinc-900 dark:text-gray-400 tracking-normal mb-4 m:mb-8 mt-8 lg:mb-12 text-center px-2"
+                className="text-2xl text-zinc-900 dark:text-gray-400 tracking-normal mt-8 mb-4 lg:mb-12 text-center px-2"
               >
                 <span>
                   The page you&apos;re looking for could not be found.
@@ -46,11 +46,11 @@ const NotFound = () => (
                   dataTestId="hero-primary-cta"
                   includeArrow
                   color="text-zinc-600"
-                  darkColor="text-white"
+                  darkColor="dark:text-white"
                 />
               </span>
             </div>
-            <div className="lg:ml-32 opactiy-[20]">
+            <div className="lg:ml-32">
               <ExportedImage
                 src={NotFoundImage}
                 alt="Page Not Found Illustration"

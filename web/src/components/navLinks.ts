@@ -22,4 +22,9 @@ export const navBarClassName =
 // A frosted, near-opaque bar with a bottom border keeps the nav text readable
 // over every section, including the dark blue bands.
 export const navBarBackgroundClassName =
-  'bg-white/90 dark:bg-[oklch(21%_0.006_285.885)]/90 backdrop-blur-md border-b border-zinc-200 dark:border-white/10'
+  'bg-white/90 dark:bg-zinc-900/90 backdrop-blur-md border-b border-zinc-200 dark:border-white/10'
+
+// The Download Resume button in the footer and the mobile menu. It is a pill,
+// the same shape as the other outlined buttons.
+export const resumeButtonClassName =
+  'inline-flex w-fit min-w-max items-center rounded-full border border-navy-900 px-4 py-1.5 text-base font-medium text-navy-900 transition-opacity hover:opacity-70 dark:border-accent-500 dark:text-white'

@@ -16,7 +16,7 @@ export const TestimonialGroup = ({
   children: ReactNode
 }) => (
   <section id={id} data-group={id} className="grid gap-y-8 scroll-mt-24">
-    <h2 className="px-4 md:px-2 text-[28px] leading-[36px] font-medium text-zinc-950 dark:text-white tracking-[-0.05em]">
+    <h2 className="text-title font-medium tracking-tight text-zinc-950 dark:text-white">
       {title}
     </h2>
     <TestimonialGrid>{children}</TestimonialGrid>
@@ -30,7 +30,7 @@ const Testimonials = ({
   children,
 }) => (
   <div id="recommendations" className="grid gap-y-8 scroll-mt-24">
-    <header className="px-8 grid gap-y-4">
+    <header className="section-inset grid gap-y-4">
       <SectionHeader
         title={
           isPageHeading ? 'Recommendations' : 'Recommended by leaders and peers'
@@ -44,14 +44,13 @@ const Testimonials = ({
           title="Read all recommendations"
           dataTestId="browse-recommendations"
           includeArrow
-          excludeLeftPadding
           justify="justify-start"
           color="text-zinc-950"
-          darkColor="text-white"
+          darkColor="dark:text-white"
         />
       )}
     </header>
-    <div className="mx-4 md:mx-6 max-w-screen-xl grid gap-y-8">{children}</div>
+    <div className="section-inset grid gap-y-8">{children}</div>
   </div>
 )
 

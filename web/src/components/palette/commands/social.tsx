@@ -44,7 +44,7 @@ const SocialPanel = ({ info }: { info: SocialInfo }) => {
           alt=""
           width={64}
           height={64}
-          className="h-16 w-16 shrink-0 rounded-full border-2 border-violet-500 object-cover"
+          className="h-16 w-16 shrink-0 rounded-full border-2 border-accent-500 object-cover"
         />
         <div className="grid gap-0.5">
           <h2 className="text-lg font-semibold text-zinc-950 dark:text-white">
@@ -77,7 +77,7 @@ const SocialPanel = ({ info }: { info: SocialInfo }) => {
                   href={profile.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex h-full items-start gap-3 rounded-lg border border-zinc-200 p-3 hover:border-violet-400 dark:border-white/10 dark:hover:border-violet-400"
+                  className="flex h-full items-start gap-3 rounded-lg border border-zinc-200 p-3 hover:border-accent-500 dark:border-white/10 dark:hover:border-accent-300"
                 >
                   <Icon
                     aria-hidden="true"

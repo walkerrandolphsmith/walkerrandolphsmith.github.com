@@ -15,8 +15,8 @@ const ThemeToggle = ({ tabIndex, ariaHidden }) => {
       tabIndex={tabIndex}
       aria-hidden={ariaHidden}
       type="button"
-      title="toggle dark theme"
-      className="w-12 h-12 min-w-12 min-h-12 flex items-center justify-center hover:bg-gray-100 dark:hover:bg-[oklch(27.4%_.006_286.033)] rounded-sm cursor-pointer"
+      title="Toggle dark theme"
+      className="w-12 h-12 min-w-12 min-h-12 flex items-center justify-center hover:bg-gray-100 dark:hover:bg-zinc-800 rounded-sm cursor-pointer"
       onClick={toggleTheme}
     >
       {!isDark && <CiDark />}

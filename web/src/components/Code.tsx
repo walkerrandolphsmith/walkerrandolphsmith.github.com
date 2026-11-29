@@ -17,7 +17,7 @@ const Code = () => (
           </div>
           <div className="tabpanel p-3 relative bg-[var(--shiki-background)] rounded-bl-md rounded-br-md ">
             <div className="flex">
-              <div className="text-right select-none text-[#adbdcc]">
+              <div className="text-right select-none text-navy-300">
                 {Array.from({ length: 12 }, (_, i) => (
                   <div
                     className="text-[13px] font-mono"

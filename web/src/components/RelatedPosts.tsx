@@ -14,16 +14,13 @@ const RelatedPosts = ({ posts }: { posts: PostCardData[] }) =>
     >
       <h2
         id="related-posts-heading"
-        className="text-2xl font-semibold tracking-[-0.05em] text-zinc-950 dark:text-white"
+        className="text-2xl font-semibold tracking-tight text-zinc-950 dark:text-white"
       >
         Related posts
       </h2>
       <ul className="grid grid-cols-1 gap-4 md:grid-cols-3">
         {posts.map(post => (
-          <li
-            key={post.slug}
-            className="flex flex-col gap-3 rounded-[8px] border border-zinc-200 bg-[#f6f9fc] p-6 dark:border-white/10 dark:bg-[rgba(39,39,42,0.9)]"
-          >
+          <li key={post.slug} className="card flex flex-col gap-3 p-6">
             <PostMeta date={post.date} readingMinutes={post.readingMinutes} />
             <h3 className="text-lg font-semibold text-zinc-950 dark:text-white">
               <Link

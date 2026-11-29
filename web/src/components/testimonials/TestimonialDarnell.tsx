@@ -33,7 +33,7 @@ const Testimonial = ({ offset = false }) => (
         who points out the most simple and obvious solution to any complex
         problem. He is methodically one of the most sound and thorough engineers
         that I have worked with and{' '}
-        <span className="font-semibold text-[#0a2540] dark:text-white">
+        <span className="font-semibold text-navy-900 dark:text-white">
           he leads by example
         </span>
         . He embodies extreme ownership and helps to level up anyone else around

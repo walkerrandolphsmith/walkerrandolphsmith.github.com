@@ -23,13 +23,13 @@ const NotFound = () => (
                   lineHeight: '85px',
                   maxWidth: '700px',
                 }}
-                className="text-6xl md:text-7xl font-semibold text-zinc-950 tracking-[-0.05em] mt-24 mb-2 m:mb-4 text-center dark:text-white"
+                className="text-6xl md:text-7xl font-semibold text-zinc-950 tracking-tighter mt-24 mb-2 text-center dark:text-white"
               >
                 You&apos;re Offline — But I&apos;m Still Here
               </p>
               <p
                 style={{ maxWidth: '700px' }}
-                className="text-2xl text-zinc-900 tracking-normal mb-4 m:mb-8 mt-8 lg:mb-12 text-center px-2"
+                className="text-2xl text-zinc-900 tracking-normal mb-4 mt-8 lg:mb-12 text-center px-2"
               >
                 <span className="dark:text-gray-400">
                   It looks like your device lost connection. This site works

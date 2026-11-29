@@ -125,9 +125,10 @@ export default async function Page(props: {
       <Nav />
       <div className="grid gap-y-8">
         <GuidedSection
+          underNav
           padBottom
           guideDashedColor="transparent"
-          backgroundDark="oklch(21% .006 285.885)"
+          backgroundDark="var(--color-zinc-900)"
           guideSolidColorDark="transparent"
           guideDashedColorDark="transparent"
         >
@@ -144,8 +145,8 @@ export default async function Page(props: {
       </div>
       <GuidedSection
         as="footer"
-        background="#f6f9fc"
-        backgroundDark="oklch(27.4% .006 286.033)"
+        background="var(--color-mist)"
+        backgroundDark="var(--color-zinc-800)"
         guideSolidColorDark="transparent"
         guideDashedColorDark="transparent"
         noPadding

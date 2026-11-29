@@ -198,7 +198,7 @@ const CommandPalette = ({
             />
             {depth > 0 && (
               <span
-                className="inline-flex max-w-[55%] shrink-0 items-center gap-1 rounded-full bg-violet-600 py-1 pl-3 pr-1 text-sm font-medium text-white"
+                className="inline-flex max-w-[55%] shrink-0 items-center gap-1 rounded-full bg-accent-600 py-1 pl-3 pr-1 text-sm font-medium text-white"
                 data-test="palette-chip"
               >
                 <span className="truncate">{current.level.chip}</span>
@@ -265,7 +265,7 @@ const CommandPalette = ({
             />
             {depth > 0 && <KeyHint keys="⌫" text="back" />}
             <KeyHint keys="Esc" text={depth > 0 ? 'back' : 'close'} />
-            <span className="ml-auto font-medium text-violet-700 dark:text-violet-300">
+            <span className="ml-auto font-medium text-accent-600 dark:text-accent-300">
               {message}
             </span>
           </footer>
@@ -388,7 +388,7 @@ const ActiveLevel = ({
                 onMouseMove={() => !selected && setActive(items.indexOf(item))}
                 onClick={() => item.onSelect(actions)}
                 className={`flex cursor-pointer items-center gap-4 px-4 py-3 sm:px-5 ${
-                  selected ? 'bg-violet-50 dark:bg-white/10' : ''
+                  selected ? 'bg-accent-500/10 dark:bg-white/10' : ''
                 }`}
               >
                 {Icon && (

@@ -20,7 +20,7 @@ const Testimonial = ({ offset = false }) => (
 
       <p className="indent-8">
         Walker brings a thoughtful, deliberate approach to engineering that{' '}
-        <span className="font-semibold text-[#0a2540] dark:text-white">
+        <span className="font-semibold text-navy-900 dark:text-white">
           consistently leads
         </span>{' '}
         to high-impact outcomes. His work goes far beyond writing code—he

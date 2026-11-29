@@ -35,14 +35,14 @@ const Narrative = () => (
     <GuidedSection
       allowOverflow
       noPadding
-      backgroundDark="oklch(21% .006 285.885)"
+      backgroundDark="var(--color-zinc-900)"
     >
       <Hero />
     </GuidedSection>
     <GuidedSection
       angleTop
-      background="#f6f9fc"
-      backgroundDark="oklch(27.4% .006 286.033)"
+      background="var(--color-mist)"
+      backgroundDark="var(--color-zinc-800)"
       guideSolidColorDark="rgba(255, 255, 255, 0.08)"
       guideDashedColorDark="rgba(255, 255, 255, 0.08)"
     >
@@ -60,14 +60,14 @@ const Narrative = () => (
       angleTop
       angleBoth
       padBottom
-      bleedTop="#f6f9fc"
-      bleedTopDark="oklch(27.4% .006 286.033)"
+      bleedTop="var(--color-mist)"
+      bleedTopDark="var(--color-zinc-800)"
       bleedBottom="white"
-      bleedBottomDark="oklch(27.4% .006 286.033)"
+      bleedBottomDark="var(--color-zinc-800)"
       bleedGuideSolidColorDark="rgba(255, 255, 255, 0.08)"
       bleedGuideDashedColorDark="rgba(255, 255, 255, 0.08)"
-      background="#0a2540"
-      backgroundDark="oklch(21% .006 285.885)"
+      background="var(--color-navy-900)"
+      backgroundDark="var(--color-zinc-900)"
       guideSolidColor="rgba(66,71,112,0.3)"
       guideDashedColor="rgba(66,71,112,0.3)"
       guideSolidColorDark="rgba(255, 255, 255, 0.08)"
@@ -78,7 +78,7 @@ const Narrative = () => (
     <GuidedSection
       angleTop
       background="white"
-      backgroundDark="oklch(27.4% .006 286.033)"
+      backgroundDark="var(--color-zinc-800)"
       guideSolidColorDark="rgba(255, 255, 255, 0.08)"
       guideDashedColorDark="rgba(255, 255, 255, 0.08)"
     >
@@ -86,8 +86,8 @@ const Narrative = () => (
     </GuidedSection>
     <GuidedSection
       angleBottom
-      background="#f6f9fc"
-      backgroundDark="oklch(21% .006 285.885)"
+      background="var(--color-mist)"
+      backgroundDark="var(--color-zinc-900)"
       guideSolidColorDark="rgba(255, 255, 255, 0.08)"
       guideDashedColorDark="rgba(255, 255, 255, 0.08)"
     >
@@ -95,8 +95,8 @@ const Narrative = () => (
     </GuidedSection>
     <GuidedSection
       angleTop
-      background="#0a2540"
-      backgroundDark="oklch(27.4% .006 286.033)"
+      background="var(--color-navy-900)"
+      backgroundDark="var(--color-zinc-800)"
       guideSolidColor="rgba(66,71,112,0.3)"
       guideDashedColor="rgba(66,71,112,0.3)"
       guideSolidColorDark="rgba(255, 255, 255, 0.08)"
@@ -106,8 +106,8 @@ const Narrative = () => (
     </GuidedSection>
     <GuidedSection
       as="footer"
-      background="#f6f9fc"
-      backgroundDark="oklch(21% .006 285.885)"
+      background="var(--color-mist)"
+      backgroundDark="var(--color-zinc-900)"
       guideSolidColorDark="rgba(255, 255, 255, 0.08)"
       guideDashedColorDark="rgba(255, 255, 255, 0.08)"
       noPadding

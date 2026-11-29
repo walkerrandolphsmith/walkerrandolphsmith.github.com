@@ -12,7 +12,7 @@ const TopicStrip = ({ topics }: { topics: TagSummary[] }) => (
     <div className="flex flex-wrap items-baseline justify-between gap-4">
       <h2
         id="topic-strip-heading"
-        className="text-xl font-semibold tracking-[-0.05em] text-zinc-950 dark:text-white"
+        className="text-xl font-semibold tracking-tight text-zinc-950 dark:text-white"
       >
         Topics
       </h2>

@@ -15,7 +15,7 @@ const Testimonial = ({ offset = false }) => (
       <p className="indent-8">
         I had the pleasure of working closely with Walker, and I can confidently
         say he exemplifies what it means to be an{' '}
-        <span className="font-semibold text-[#0a2540] dark:text-white">
+        <span className="font-semibold text-navy-900 dark:text-white">
           impactful engineering leader
         </span>
         . Walker has a deep understanding of developer experience and a rare

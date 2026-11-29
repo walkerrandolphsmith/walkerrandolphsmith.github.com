@@ -5,7 +5,7 @@ import { LuSearch } from 'react-icons/lu'
 import { openPalette } from './PaletteRoot'
 
 export const paletteTriggerClassName =
-  'flex h-12 min-w-12 items-center justify-center gap-2 rounded-sm px-3 text-zinc-700 hover:bg-gray-100 dark:text-zinc-200 dark:hover:bg-[oklch(27.4%_.006_286.033)] cursor-pointer lg:h-10 lg:rounded-full lg:border lg:border-zinc-300 lg:dark:border-white/20'
+  'flex h-12 min-w-12 items-center justify-center gap-2 rounded-sm px-3 text-zinc-700 hover:bg-gray-100 dark:text-zinc-200 dark:hover:bg-zinc-800 cursor-pointer lg:h-10 lg:rounded-full lg:border lg:border-zinc-300 lg:dark:border-white/20'
 
 const isApple = () =>
   typeof navigator !== 'undefined' &&

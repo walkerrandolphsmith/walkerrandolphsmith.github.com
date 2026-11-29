@@ -19,7 +19,7 @@ const Testimonial = ({ offset = false }) => (
         Additionally, Walker is a tremendous team player who works well with
         other experienced engineers and can smoothly onboard new/junior
         engineers. Finally, Walker stepped in as our security/vulnerability{' '}
-        <span className="font-semibold text-[#0a2540] dark:text-white">
+        <span className="font-semibold text-navy-900 dark:text-white">
           leader
         </span>{' '}
         and as such, he quickly ramped up on evolving guidance and drove

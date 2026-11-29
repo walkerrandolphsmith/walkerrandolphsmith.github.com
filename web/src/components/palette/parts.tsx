@@ -20,7 +20,7 @@ export const Highlighted = ({
       segment.match ? (
         <mark
           key={index}
-          className="bg-transparent font-semibold text-violet-700 dark:text-violet-300"
+          className="bg-transparent font-semibold text-accent-700 dark:text-accent-300"
         >
           {segment.text}
         </mark>
@@ -39,12 +39,13 @@ export const Badge = ({
   tone?: 'plain' | 'outline' | 'accent'
 }) => (
   <span
-    className={`inline-flex items-center rounded-full px-3 py-1 text-sm ${
+    // An outline badge is a tag, so it has the square corners of the tag chips.
+    className={`inline-flex items-center px-3 py-1 text-sm ${
       tone === 'accent'
-        ? 'bg-violet-600 text-white'
+        ? 'rounded-full bg-accent-600 text-white'
         : tone === 'outline'
-          ? 'border border-zinc-300 text-zinc-700 dark:border-white/20 dark:text-zinc-200'
-          : 'bg-zinc-100 text-zinc-700 dark:bg-white/10 dark:text-zinc-200'
+          ? 'rounded-sm border border-zinc-300 text-zinc-700 dark:border-white/20 dark:text-zinc-200'
+          : 'rounded-full bg-zinc-100 text-zinc-700 dark:bg-white/10 dark:text-zinc-200'
     }`}
   >
     {children}

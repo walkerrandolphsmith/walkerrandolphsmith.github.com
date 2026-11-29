@@ -68,8 +68,9 @@ const Page = () => (
     />
     <Nav />
     <GuidedSection
-      background="#f6f9fc"
-      backgroundDark="oklch(21% .006 285.885)"
+      underNav
+      background="var(--color-mist)"
+      backgroundDark="var(--color-zinc-900)"
       guideSolidColorDark="rgba(255, 255, 255, 0.08)"
       guideDashedColorDark="rgba(255, 255, 255, 0.08)"
       padBottom
@@ -118,7 +119,7 @@ const Page = () => (
     </GuidedSection>
     <GuidedSection
       as="footer"
-      backgroundDark="oklch(27.4% .006 286.033)"
+      backgroundDark="var(--color-zinc-800)"
       guideSolidColorDark="rgba(255, 255, 255, 0.08)"
       guideDashedColorDark="rgba(255, 255, 255, 0.08)"
       noPadding

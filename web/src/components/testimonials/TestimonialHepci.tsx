@@ -15,7 +15,7 @@ const Testimonial = ({ offset = false }) => (
       <p className="indent-8">
         Walker is one of the most outstanding engineers I&apos;ve come across.
         He combines deep technical expertise with{' '}
-        <span className="font-semibold text-[#0a2540] dark:text-white">
+        <span className="font-semibold text-navy-900 dark:text-white">
           clear leadership
         </span>{' '}
         and a strong sense of direction in agile development environments.

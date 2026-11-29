@@ -1,79 +1,64 @@
 import Link from 'next/link'
 
-const Footer = () => (
-  <nav className="pt-12 grid md:grid-cols-[2fr_1fr_1fr] gap-y-5">
-    <div className="grid gap-y-5 auto-rows-min">
-      <div className="py-4 md:py-2 px-4">
-        <a
-          href="/Walker_Smith_Resume.pdf"
-          download
-          className={`group inline-block w-[fit-content] h-[fit-content] min-w-max justify-start m-0 text-blue-1000 border-blue-900 dark:border-violet-500 dark:text-white px-3 items-center cta font-medium text-base transition-opacity transition-colors border hover:opacity-70 rounded-2xl`}
-          data-test="download-resume"
-        >
-          Download Resume
-        </a>
-      </div>
-    </div>
-    <div className="grid gap-y-5 auto-rows-min">
-      <div>
-        <div className="py-4 md:py-2 px-4 text-xl font-semibold relative text-zinc-950 dark:text-white tracking-[-0.05em]">
-          Contact
-        </div>
+import { resumeButtonClassName } from './navLinks'
 
-        <Link
-          className="text-zinc-800 hover:text-zinc-400 dark:text-gray-400 dark:hover:text-gray-600 text-[18px] font-normal leading-[1.555556] tracking-[0.2px] transition-colors cursor-pointer py-4 md:py-2 px-4 flex"
-          href="https://github.com/walkerrandolphsmith"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Github
-        </Link>
-        <Link
-          className="text-zinc-800 hover:text-zinc-400 dark:text-gray-400 dark:hover:text-gray-600 text-[18px] font-normal leading-[1.555556] tracking-[0.2px] transition-colors cursor-pointer py-4 md:py-2 px-4 flex"
-          href="https://linkedin.com/in/walkerrandolphsmith"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Linkedin
-        </Link>
-      </div>
+const headingClassName =
+  'py-2 text-xl font-semibold tracking-tight text-zinc-950 dark:text-white'
+
+// Hover darkens the link toward the heading color, like the other text links.
+const linkClassName =
+  'flex py-2 text-lg font-normal tracking-body text-zinc-700 transition-colors hover:text-zinc-950 dark:text-gray-400 dark:hover:text-white'
+
+const Footer = () => (
+  <nav className="section-inset grid gap-y-8 py-12 md:grid-cols-[2fr_1fr_1fr]">
+    <div className="py-2">
+      <a
+        href="/Walker_Smith_Resume.pdf"
+        download
+        className={resumeButtonClassName}
+        data-test="download-resume"
+      >
+        Download Resume
+      </a>
     </div>
-    <div className="grid gap-y-5 auto-rows-min">
-      <div className="grid grid-cols-1 gap-16">
-        <div>
-          <div className="py-4 md:py-2 px-4 text-xl font-semibold relative text-zinc-950 dark:text-white tracking-[-0.05em]">
-            Resources
-          </div>
-          <Link
-            className="text-zinc-800 hover:text-zinc-400 dark:text-gray-400 dark:hover:text-gray-600 text-[18px] font-normal leading-[1.555556] tracking-[0.2px] transition-colors cursor-pointer py-4 md:py-2 px-4 flex"
-            href="/resume"
-            scroll={true}
-          >
-            Resume
-          </Link>
-          <Link
-            className="text-zinc-800 hover:text-zinc-400 dark:text-gray-400 dark:hover:text-gray-600 text-[18px] font-normal leading-[1.555556] tracking-[0.2px] transition-colors cursor-pointer py-4 md:py-2 px-4 flex"
-            href="/blog"
-          >
-            Blog
-          </Link>
-          <Link
-            className="text-zinc-800 hover:text-zinc-400 dark:text-gray-400 dark:hover:text-gray-600 text-[18px] font-normal leading-[1.555556] tracking-[0.2px] transition-colors cursor-pointer py-4 md:py-2 px-4 flex"
-            href="/tags/"
-          >
-            Topics
-          </Link>
-          <Link
-            className="text-zinc-800 hover:text-zinc-400 dark:text-gray-400 dark:hover:text-gray-600 text-[18px] font-normal leading-[1.555556] tracking-[0.2px] transition-colors cursor-pointer py-4 md:py-2 px-4 flex"
-            href="https://discord.com/channels/520327352790548501/"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Software Craftsmen Discord
-          </Link>
-        </div>
-        <div className="flex md:justify-end px-4"></div>
-      </div>
+    <div>
+      <div className={headingClassName}>Contact</div>
+      <Link
+        className={linkClassName}
+        href="https://github.com/walkerrandolphsmith"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        GitHub
+      </Link>
+      <Link
+        className={linkClassName}
+        href="https://linkedin.com/in/walkerrandolphsmith"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        LinkedIn
+      </Link>
+    </div>
+    <div>
+      <div className={headingClassName}>Resources</div>
+      <Link className={linkClassName} href="/resume" scroll={true}>
+        Resume
+      </Link>
+      <Link className={linkClassName} href="/blog">
+        Writing
+      </Link>
+      <Link className={linkClassName} href="/tags/">
+        Topics
+      </Link>
+      <Link
+        className={linkClassName}
+        href="https://discord.com/channels/520327352790548501/"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        Software Craftsmen Discord
+      </Link>
     </div>
   </nav>
 )
