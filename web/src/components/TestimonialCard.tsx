@@ -49,7 +49,7 @@ const TestimonialCard = ({
             rel="noopener noreferrer"
             aria-label={`${name} on LinkedIn`}
             data-test="view-profile"
-            className="text-base font-medium text-accent-600 dark:text-accent-300 hover:opacity-70 transition-opacity"
+            className="text-base font-medium text-accent-600 transition-colors hover:text-accent-700 dark:text-accent-300 dark:hover:text-white"
           >
             LinkedIn ↗
           </Link>

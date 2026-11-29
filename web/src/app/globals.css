@@ -928,11 +928,11 @@ span.custom-type-animation-cursor-visible::after {
   }
 }
 .custom-type-animation-cursor::before {
-  background: linear-gradient(to top left, #7a6ded, #591885);
+  background: linear-gradient(to top left, var(--color-accent-500), #591885);
 }
 
 .custom-type-animation-cursor::after {
-  background: linear-gradient(to top left, #7a6ded, #591885);
+  background: linear-gradient(to top left, var(--color-accent-500), #591885);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
