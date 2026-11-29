@@ -44,8 +44,8 @@ const Hero = () => (
                   href="#recommendations"
                   dataTestId="hero-secondary-cta"
                   includeArrow
-                  color="text-zinc-600"
-                  darkColor="dark:text-white"
+                  color="text-zinc-600 hover:text-zinc-950"
+                  darkColor="dark:text-white dark:hover:text-white"
                 />
               </span>
             </span>

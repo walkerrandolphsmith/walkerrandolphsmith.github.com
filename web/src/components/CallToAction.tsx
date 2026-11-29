@@ -18,14 +18,13 @@ type CallToActionProps = {
 // button and the filter pills. A secondary one is a text link with an arrow.
 const primaryClassName =
   'rounded-full border border-zinc-300 bg-white px-4 hover:border-zinc-500 dark:border-white/20 dark:bg-transparent dark:hover:border-white/50'
-const secondaryClassName = 'hover:opacity-70'
 
 const CallToAction = (props: CallToActionProps) => {
   const justify = props.justify ?? 'justify-start'
 
   return (
     <Link
-      className={`group flex w-fit min-w-max items-center ${justify} ${props.color} ${props.darkColor} ${props.primary ? primaryClassName : secondaryClassName} cta py-2 text-base font-medium transition-[opacity,border-color]`}
+      className={`group flex w-fit min-w-max items-center ${justify} ${props.color} ${props.darkColor} ${props.primary ? primaryClassName : ''} cta py-2 text-base font-medium transition-colors`}
       data-test={props.dataTestId}
       href={props.href}
       target={props.openExternally ? '_blank' : undefined}

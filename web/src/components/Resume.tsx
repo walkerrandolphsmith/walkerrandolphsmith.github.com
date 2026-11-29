@@ -12,7 +12,8 @@ import Footer from './Footer'
 import GuidedSection from './GuidedSection'
 import { ResumeNav } from './Nav'
 
-const bulletListClassName = `list-disc leading-normal marker:text-[#4468b1] dark:marker:text-violet-500 pl-5 gap-y-1 text-base print:text-[14px]`
+const sectionHeadingClassName = `text-sm print:text-[12px] font-medium tracking-wide border-b pb-1 text-[#4468b1] dark:text-accent-300`
+const bulletListClassName = `list-disc leading-normal marker:text-[#4468b1] dark:marker:text-accent-300 pl-5 gap-y-1 text-base print:text-[14px]`
 const bulletClassName = `font-light text-zinc-600 dark:text-gray-400`
 const datesClassName = `text-base print:text-[14px] text-gray-600 dark:text-gray-400 leading-[28px] whitespace-nowrap`
 
@@ -68,11 +69,7 @@ const Resume = () => (
           </header>
 
           <section className={`grid grid-col gap-y-2`}>
-            <h2
-              className={`text-sm print:text-[12px] font-medium tracking-wide border-b pb-1 text-[#4468b1] dark:text-violet-500`}
-            >
-              WORK EXPERIENCE
-            </h2>
+            <h2 className={sectionHeadingClassName}>WORK EXPERIENCE</h2>
             <div className={`grid gap-y-6`}>
               {jobs.map(job =>
                 job.roles ? (
@@ -124,11 +121,7 @@ const Resume = () => (
           </section>
 
           <section className={`grid grid-col gap-y-2`}>
-            <h2
-              className={`text-sm print:text-[12px] font-medium tracking-wide border-b pb-1 text-[#4468b1] dark:text-violet-500`}
-            >
-              EDUCATION
-            </h2>
+            <h2 className={sectionHeadingClassName}>EDUCATION</h2>
             <ul
               className={`list-none p-0 m-0 leading-normal gap-y-1 text-base print:text-[14px]`}
             >
@@ -154,11 +147,7 @@ const Resume = () => (
           </section>
 
           <section className={`grid grid-col gap-y-2`}>
-            <h2
-              className={`text-sm print:text-[12px] font-medium tracking-wide border-b pb-1 text-[#4468b1] dark:text-violet-500`}
-            >
-              PUBLICATIONS
-            </h2>
+            <h2 className={sectionHeadingClassName}>PUBLICATIONS</h2>
             <p
               className={`text-zinc-600 dark:text-gray-400 text-base print:text-[14px]`}
             >
@@ -171,11 +160,7 @@ const Resume = () => (
           </section>
 
           <section className={`grid grid-col gap-y-2`}>
-            <h2
-              className={`text-sm print:text-[12px] font-medium tracking-wide border-b pb-1 text-[#4468b1] dark:text-violet-500`}
-            >
-              OPEN SOURCE & COMMUNITY
-            </h2>
+            <h2 className={sectionHeadingClassName}>OPEN SOURCE & COMMUNITY</h2>
             <ul className={bulletListClassName}>
               {community.map(item => (
                 <li key={item} className={bulletClassName}>
@@ -186,11 +171,7 @@ const Resume = () => (
           </section>
 
           <section className={`grid grid-col gap-y-2`}>
-            <h2
-              className={`text-sm print:text-[12px] font-medium tracking-wide border-b pb-1 text-[#4468b1] dark:text-violet-500`}
-            >
-              SKILLS
-            </h2>
+            <h2 className={sectionHeadingClassName}>SKILLS</h2>
             <ul className={bulletListClassName}>
               {skills.map(([category, list]) => (
                 <li key={category} className={bulletClassName}>

@@ -22,8 +22,8 @@ const ArticleCard = ({ slug, tags, title, children }) => (
         href={slug}
         dataTestId="read-article"
         includeArrow
-        color="text-accent-600"
-        darkColor="dark:text-accent-300"
+        color="text-accent-600 hover:text-accent-700"
+        darkColor="dark:text-accent-300 dark:hover:text-white"
       />
     </div>
   </article>
