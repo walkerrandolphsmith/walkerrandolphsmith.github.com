@@ -60,7 +60,7 @@ const RecommendationFilter = ({
       <div
         role="group"
         aria-label="Filter recommendations by group"
-        className="recommendation-filter flex flex-wrap gap-2"
+        className="recommendation-filter section-inset flex flex-wrap gap-2"
       >
         {options.map(option => {
           const pressed = option.id === selected

@@ -6,8 +6,8 @@ const Hero = () => (
   <>
     <section className="hero relative mb-0 mt-12 lg:mb-40 lg:mt-24 max-w-screen-xl">
       <>
-        <div className="relative text-center flex flex-col items-center lg:flex-row lg:items-center justify-around lg:justify-start overflow-hidden">
-          <div className="flex items-center 2xl:justify-center flex-col px-0">
+        <div className="relative text-center flex flex-col items-center min-[72rem]:guide-grid overflow-hidden">
+          <div className="flex items-center 2xl:justify-center flex-col min-[72rem]:section-inset min-[72rem]:col-span-2">
             <p className="dark:text-gray-300 text-2xl md:text-3xl font-medium text-zinc-700 tracking-tight mt-24 lg:mt-16 text-center">
               Walker Smith
             </p>
@@ -50,7 +50,7 @@ const Hero = () => (
               </span>
             </span>
           </div>
-          <div className="hidden sm:block w-full max-w-[560px] px-4 lg:px-0 lg:ml-16 mb-12 lg:mb-0 text-left">
+          <div className="hidden sm:block w-full max-w-[560px] min-[72rem]:max-w-none px-4 min-[72rem]:section-inset min-[72rem]:col-span-2 mb-12 min-[72rem]:mb-0 text-left">
             <Code />
           </div>
         </div>

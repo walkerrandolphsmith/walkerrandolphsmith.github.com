@@ -42,11 +42,12 @@ const TestimonialGrid = ({ children }) => {
   }, [cards.length])
 
   const column = (target: number) => (
-    <div className="contents md:flex md:flex-1 md:min-w-0 md:flex-col md:gap-y-12">
+    <div className="contents md:col-span-2 md:flex md:min-w-0 md:flex-col md:gap-y-12">
       {cards.map((card, index) =>
         columns[index] === target ? (
           <div
             key={index}
+            className="section-inset"
             style={{ order: index }}
             ref={element => {
               cardRefs.current[index] = element
@@ -62,7 +63,7 @@ const TestimonialGrid = ({ children }) => {
   return (
     <div
       ref={containerRef}
-      className="flex flex-col gap-y-12 md:flex-row md:items-start md:gap-x-8 mb-12"
+      className="flex flex-col gap-y-12 md:guide-grid md:items-start mb-12"
     >
       {column(0)}
       {column(1)}

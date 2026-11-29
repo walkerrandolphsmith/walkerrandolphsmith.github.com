@@ -8,25 +8,29 @@ import SectionHeader from './SectionHeader'
 // The same card surface as related posts and topics. The tags and the link
 // always show, as on the blog index, so touch readers see them too.
 const ArticleCard = ({ slug, tags, title, children }) => (
-  <article className="card flex flex-col gap-6 p-8 shadow-card-rest transition-[border-color,box-shadow] duration-300 hover:border-zinc-300 hover:shadow-card focus-within:border-zinc-300 focus-within:shadow-card dark:shadow-card-dark dark:hover:border-white/20 dark:focus-within:border-white/20">
-    <div className="flex flex-col gap-4">
-      <h3 className="text-xl font-semibold tracking-tight text-zinc-950 dark:text-white">
-        <Link href={slug}>{title}</Link>
-      </h3>
-      <p className="indent-8 leading-relaxed dark:text-gray-400">{children}</p>
-    </div>
-    <div className="mt-auto grid gap-4">
-      <TagList tags={tags} label={`Tags for ${title}`} />
-      <CallToAction
-        title="Read article"
-        href={slug}
-        dataTestId="read-article"
-        includeArrow
-        color="text-accent-600 hover:text-accent-700"
-        darkColor="dark:text-accent-300 dark:hover:text-white"
-      />
-    </div>
-  </article>
+  <div className="section-inset col-span-full grid md:col-span-2">
+    <article className="card flex flex-col gap-6 p-8 shadow-card-rest transition-[border-color,box-shadow] duration-300 hover:border-zinc-300 hover:shadow-card focus-within:border-zinc-300 focus-within:shadow-card dark:shadow-card-dark dark:hover:border-white/20 dark:focus-within:border-white/20">
+      <div className="flex flex-col gap-4">
+        <h3 className="text-xl font-semibold tracking-tight text-zinc-950 dark:text-white">
+          <Link href={slug}>{title}</Link>
+        </h3>
+        <p className="indent-8 leading-relaxed dark:text-gray-400">
+          {children}
+        </p>
+      </div>
+      <div className="mt-auto grid gap-4">
+        <TagList tags={tags} label={`Tags for ${title}`} />
+        <CallToAction
+          title="Read article"
+          href={slug}
+          dataTestId="read-article"
+          includeArrow
+          color="text-accent-600 hover:text-accent-700"
+          darkColor="dark:text-accent-300 dark:hover:text-white"
+        />
+      </div>
+    </article>
+  </div>
 )
 
 const TrendingArticles = () => (
@@ -47,8 +51,8 @@ const TrendingArticles = () => (
         darkColor="dark:text-white"
       />
     </header>
-    <section className="section-inset">
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+    <section>
+      <div className="guide-grid gap-y-8">
         <ArticleCard
           slug="blog/one-registry-for-production"
           tags={['ci-cd', 'security-compliance', 'platform-engineering']}

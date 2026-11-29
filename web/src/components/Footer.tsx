@@ -10,8 +10,8 @@ const linkClassName =
   'flex py-2 text-lg font-normal tracking-body text-zinc-700 transition-colors hover:text-zinc-950 dark:text-gray-400 dark:hover:text-white'
 
 const Footer = () => (
-  <nav className="section-inset grid gap-y-8 py-12 md:grid-cols-[2fr_1fr_1fr]">
-    <div className="py-2">
+  <nav className="guide-grid gap-y-8 py-12">
+    <div className="section-inset col-span-full py-2 md:col-span-2">
       <a
         href="/Walker_Smith_Resume.pdf"
         download
@@ -21,7 +21,7 @@ const Footer = () => (
         Download Resume
       </a>
     </div>
-    <div>
+    <div className="section-inset col-span-full md:col-span-1">
       <div className={headingClassName}>Contact</div>
       <Link
         className={linkClassName}
@@ -40,7 +40,7 @@ const Footer = () => (
         LinkedIn
       </Link>
     </div>
-    <div>
+    <div className="section-inset col-span-full md:col-span-1">
       <div className={headingClassName}>Resources</div>
       <Link className={linkClassName} href="/resume" scroll={true}>
         Resume

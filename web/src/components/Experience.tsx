@@ -11,7 +11,7 @@ const cardTileClassName =
 
 const Company = ({ title, name, description, isActive, logo, card, link }) => (
   <>
-    <li className="relative border-l-2 border-l-transparent pl-[calc(1rem-2px)] sm:pl-[calc(2rem-2px)] pr-2">
+    <li className="relative col-span-full md:col-span-2 border-l-2 border-l-transparent pl-[calc(1rem-2px)] sm:pl-[calc(2rem-2px)] pr-2">
       <div
         className={`mt-4 w-4 h-4 -left-[9px] border-2 absolute top-0 flex items-center justify-center rounded-full border ${isActive ? 'border-navy-900 bg-navy-900 dark:border-white dark:bg-white' : 'border-gray-300 bg-gray-300  dark:border-gray-600 dark:bg-gray-600 '}`}
         aria-hidden="true"
@@ -50,7 +50,7 @@ const Company = ({ title, name, description, isActive, logo, card, link }) => (
         {description}
       </p>
     </li>
-    <li className="flex justify-center w-full px-8">
+    <li className="section-inset col-span-full md:col-span-2 flex justify-center w-full">
       {card ? (
         <Link
           href={link}
@@ -85,7 +85,7 @@ const Experience = () => (
     <header className="section-inset grid">
       <SectionHeader title="Experience" byline="" isLight />
     </header>
-    <ul className="grid grid-cols-1 md:grid-cols-2 gap-y-8">
+    <ul className="guide-grid gap-y-8">
       {Object.values(companyById).map((company, index) => (
         <Company
           key={index}
