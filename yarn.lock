@@ -5319,9 +5319,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"cypress@npm:^15.21.2":
-  version: 15.21.2
-  resolution: "cypress@npm:15.21.2"
+"cypress@npm:^16.4.0":
+  version: 16.4.0
+  resolution: "cypress@npm:16.4.0"
   dependencies:
     "@cypress/request": ^4.0.0
     "@cypress/xvfb": ^1.2.4
@@ -5339,7 +5339,7 @@ __metadata:
     cli-table3: 0.6.1
     commander: ^6.2.1
     common-tags: ^1.8.0
-    dayjs: ^1.10.4
+    dayjs: ^1.11.23
     debug: ^4.3.4
     eventemitter2: 6.4.7
     execa: 4.1.0
@@ -5357,14 +5357,14 @@ __metadata:
     proxy-from-env: 1.0.0
     request-progress: ^3.0.0
     supports-color: ^8.1.1
-    systeminformation: ^5.31.1
+    systeminformation: ^5.33.16
     tmp: ~0.2.4
     tree-kill: 1.2.2
     untildify: ^4.0.0
     yauzl: ^3.3.1
   bin:
     cypress: bin/cypress
-  checksum: 2e92f78319b251de99aa77bf35330dce501613f703925564a10bf6122fbb8bf177ab44b43ed28d25d5b345904e28ebb82a8e7cb1fc5d309a60e68d3d19cc9f0b
+  checksum: f22697d2d5d30ddf1d5f5dbe4c283fc6ccd4578935fb8b8aeebcd85dd6245803c5437dc7c446a2f26cfa4d504d1bcfc1eb2763a924c9fec36cb3bc66a0adefd4
   languageName: node
   linkType: hard
 
@@ -5427,7 +5427,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"dayjs@npm:^1.10.4":
+"dayjs@npm:^1.11.23":
   version: 1.11.23
   resolution: "dayjs@npm:1.11.23"
   checksum: 2149ddb54548066e892a35099c7d90cba3eb467fe717b5df16f04ff4225e64bd653e14e7b420dd02bcf10566c1879508705798ca604f91c2424cc10de9135e84
@@ -5765,7 +5765,7 @@ __metadata:
   dependencies:
     "@types/node": ^22.20.7
     cross-env: ^10.1.0
-    cypress: ^15.21.2
+    cypress: ^16.4.0
     cypress-plugin-api: ^2.12.3
     cypress-recurse: ^1.37.2
     imap-simple: ^5.1.0
@@ -13622,12 +13622,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"systeminformation@npm:^5.31.1":
-  version: 5.33.27
-  resolution: "systeminformation@npm:5.33.27"
+"systeminformation@npm:^5.33.16":
+  version: 5.33.29
+  resolution: "systeminformation@npm:5.33.29"
   bin:
     systeminformation: lib/cli.js
-  checksum: 569ef33831a23e85b8b9281a6ea86dea4009184ba5fd2787e47c8ac521c3399324fe0829047a3e87b02a74e112fb6afe5b52ec3b33c66c4d6c13a664c6c74e32
+  checksum: f35ab8122fa15645835cd32fdf414a1f6e7c12019c4e23b9728a8779783a9f9bd2c1cae5ed192527d36ecaea92e44fdbc057c1ad8bae5fc3b2e3132600354d05
   conditions: (os=darwin | os=linux | os=win32 | os=freebsd | os=openbsd | os=netbsd | os=sunos | os=android)
   languageName: node
   linkType: hard

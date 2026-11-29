@@ -49,6 +49,9 @@ const createEmailAccount = async () => {
 };
 
 module.exports = defineConfig({
+  // Cypress 16 deprecates Electron. In it, registering the site's service
+  // worker also fails with a script evaluation error.
+  defaultBrowser: "chrome",
   e2e: {
     baseUrl: "http://localhost:3000",
     downloadsFolder: "src/downloads",

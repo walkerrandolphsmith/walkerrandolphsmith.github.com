@@ -14,7 +14,7 @@
   "devDependencies": {
     "@types/node": "^22.20.7",
     "cross-env": "^10.1.0",
-    "cypress": "^15.21.2",
+    "cypress": "^16.4.0",
     "cypress-plugin-api": "^2.12.3",
     "cypress-recurse": "^1.37.2",
     "imap-simple": "^5.1.0",
