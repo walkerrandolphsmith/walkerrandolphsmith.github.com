@@ -1,6 +1,11 @@
 'use client'
 
-import { type ReactNode, useLayoutEffect, useRef, useState } from 'react'
+import {
+  type ReactNode,
+  useLayoutEffect,
+  useRef,
+  useSyncExternalStore,
+} from 'react'
 
 export interface RecommendationGroupOption {
   id: string
@@ -12,6 +17,22 @@ const ALL = 'all'
 const groupFromUrl = (groups: RecommendationGroupOption[]) => {
   const requested = new URLSearchParams(window.location.search).get('group')
   return groups.some(group => group.id === requested) ? requested : ALL
+}
+
+// The URL is the store for the selected group. replaceState fires no event, so
+// select() notifies the listeners itself.
+const listeners = new Set<() => void>()
+
+const subscribe = (listener: () => void) => {
+  listeners.add(listener)
+  return () => {
+    listeners.delete(listener)
+  }
+}
+
+const replaceUrl = (url: URL) => {
+  window.history.replaceState(null, '', url.toString())
+  listeners.forEach(listener => listener())
 }
 
 /**
@@ -26,12 +47,12 @@ const RecommendationFilter = ({
   groups: RecommendationGroupOption[]
   children: ReactNode
 }) => {
-  const [selected, setSelected] = useState(ALL)
+  const selected = useSyncExternalStore(
+    subscribe,
+    () => groupFromUrl(groups),
+    () => ALL,
+  )
   const containerRef = useRef<HTMLDivElement>(null)
-
-  useLayoutEffect(() => {
-    setSelected(groupFromUrl(groups))
-  }, [groups])
 
   useLayoutEffect(() => {
     containerRef.current
@@ -42,11 +63,10 @@ const RecommendationFilter = ({
   }, [selected])
 
   const select = (id: string) => {
-    setSelected(id)
     const url = new URL(window.location.href)
     if (id === ALL) url.searchParams.delete('group')
     else url.searchParams.set('group', id)
-    window.history.replaceState(null, '', url.toString())
+    replaceUrl(url)
   }
 
   const options = [{ id: ALL, title: 'All' }, ...groups]

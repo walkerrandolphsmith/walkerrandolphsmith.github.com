@@ -52,15 +52,6 @@ export default [
       'jsx-a11y/role-has-required-aria-props': 'error',
       'jsx-a11y/role-supports-aria-props': 'error',
       'jsx-a11y/tabindex-no-positive': 'error',
-      // eslint-config-next 16 enables the React Compiler rules from
-      // eslint-plugin-react-hooks 7. These flag existing components that the
-      // Next 15 config accepted; keep them off until those components are
-      // refactored on their own.
-      'react-hooks/immutability': 'off',
-      'react-hooks/purity': 'off',
-      'react-hooks/refs': 'off',
-      'react-hooks/set-state-in-effect': 'off',
-      'react-hooks/static-components': 'off',
     },
   },
 ]

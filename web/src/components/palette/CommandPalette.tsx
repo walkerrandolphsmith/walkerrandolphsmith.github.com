@@ -3,10 +3,11 @@
 import { useRouter } from 'next/navigation'
 import {
   type KeyboardEvent,
-  type MutableRefObject,
+  type RefObject,
   useCallback,
   useEffect,
   useId,
+  useImperativeHandle,
   useMemo,
   useRef,
   useState,
@@ -45,7 +46,7 @@ const CommandPalette = ({
   const router = useRouter()
   const dialogRef = useRef<HTMLDialogElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
-  const keyHandler = useRef<KeyHandler | null>(null)
+  const keyHandlerRef = useRef<KeyHandler | null>(null)
   const listboxId = useId()
   const [activeId, setActiveId] = useState<string | undefined>()
   const [message, setMessage] = useState('')
@@ -149,7 +150,7 @@ const CommandPalette = ({
       actions.pop()
       return
     }
-    if (keyHandler.current?.(event)) event.preventDefault()
+    if (keyHandlerRef.current?.(event)) event.preventDefault()
   }
 
   // Tab and Shift+Tab wrap inside the palette.
@@ -252,7 +253,7 @@ const CommandPalette = ({
             query={current.query}
             actions={actions}
             listboxId={listboxId}
-            keyHandler={keyHandler}
+            keyHandlerRef={keyHandlerRef}
             setActiveId={setActiveId}
             setWide={setWide}
           />
@@ -294,7 +295,7 @@ const ActiveLevel = ({
   query,
   actions,
   listboxId,
-  keyHandler,
+  keyHandlerRef,
   setActiveId,
   setWide,
 }: {
@@ -302,7 +303,7 @@ const ActiveLevel = ({
   query: string
   actions: PaletteActions
   listboxId: string
-  keyHandler: MutableRefObject<KeyHandler | null>
+  keyHandlerRef: RefObject<KeyHandler | null>
   setActiveId: (id: string | undefined) => void
   setWide: (wide: boolean) => void
 }) => {
@@ -314,7 +315,12 @@ const ActiveLevel = ({
   const [active, setActive] = useState(0)
   const listRef = useRef<HTMLDivElement>(null)
 
-  useEffect(() => setActive(0), [query])
+  // A new query selects the first row again.
+  const [activeQuery, setActiveQuery] = useState(query)
+  if (query !== activeQuery) {
+    setActiveQuery(query)
+    setActive(0)
+  }
 
   const index = Math.min(active, Math.max(items.length - 1, 0))
   const optionId = (item: PaletteItem) => `${listboxId}-${item.id}`
@@ -332,7 +338,7 @@ const ActiveLevel = ({
 
   useEffect(() => () => setActiveId(undefined), [setActiveId])
 
-  keyHandler.current = event => {
+  useImperativeHandle(keyHandlerRef, () => (event: KeyboardEvent) => {
     if (items.length === 0) return false
     switch (event.key) {
       case 'ArrowDown':
@@ -351,7 +357,7 @@ const ActiveLevel = ({
       default:
         return false
     }
-  }
+  })
 
   const list = (
     <div

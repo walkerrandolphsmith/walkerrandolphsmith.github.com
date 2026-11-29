@@ -1,5 +1,5 @@
 'use client'
-import { ChangeEvent, SubmitEvent, useEffect, useState } from 'react'
+import { ChangeEvent, SubmitEvent, useState, useSyncExternalStore } from 'react'
 
 import {
   contactUsSubmissionFailed,
@@ -21,13 +21,17 @@ interface MyCustomFormEvent<T extends HTMLFormElement> extends SubmitEvent<T> {
   target: EventTarget & T & MyCustomEventTarget
 }
 
+const subscribeToNothing = () => () => {}
+
 const ContactForm = (props: ContactFormProps) => {
   const [email, setEmail] = useState('')
   const [message, setMessage] = useState(props.initialSubmissionMessage)
-  const [isJavaScriptDisabled, setIsJavaScriptDisabled] = useState(true)
-  useEffect(() => {
-    setIsJavaScriptDisabled(false)
-  }, [])
+  // True in the server HTML, so the form works without JavaScript.
+  const isJavaScriptDisabled = useSyncExternalStore(
+    subscribeToNothing,
+    () => false,
+    () => true,
+  )
   const disabled = !isJavaScriptDisabled && email === ''
 
   const onEmailChange = (event: ChangeEvent<HTMLInputElement>) =>
