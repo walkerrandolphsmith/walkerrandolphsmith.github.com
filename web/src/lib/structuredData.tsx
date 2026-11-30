@@ -81,7 +81,7 @@ export const blogPostingNode = (post: {
   datePublished: string
   dateModified: string
   tags: string[]
-  image?: string | null
+  image: string
 }): Node => ({
   '@type': 'BlogPosting',
   '@id': post.url,
@@ -98,11 +98,7 @@ export const blogPostingNode = (post: {
     url: profile.url,
   },
   publisher: personRef,
-  image: post.image
-    ? post.image.startsWith('http')
-      ? post.image
-      : absoluteUrl(post.image)
-    : absoluteUrl(sitemetadata.socialBanner.url),
+  image: absoluteUrl(post.image),
   keywords: post.tags.map(tagLabel),
   inLanguage: sitemetadata.locale,
   isPartOf: { '@id': websiteId },

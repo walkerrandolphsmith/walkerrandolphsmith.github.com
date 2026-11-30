@@ -129,23 +129,36 @@ it("shows two or three related posts that share a tag", () => {
 
 it("gives each post its own social card", () => {
   postIndex().then((posts) => {
-    const post = posts[0];
-    cy.visit(`/blog/${post.slug}/`);
-    cy.get('meta[property="og:image"]')
-      .should("have.attr", "content")
-      .and("match", new RegExp(`/social/${post.slug}\\.png$`));
-    cy.get('meta[property="og:image:width"]').should(
-      "have.attr",
-      "content",
-      "1200",
+    [posts[0].slug, "plausible-in-aks-with-fully-automated-tls"].forEach(
+      (slug) => {
+        const url = `https://walkersmith.me/social/${slug}.png`;
+        cy.visit(`/blog/${slug}/`);
+        cy.get('meta[property="og:image"]').should("have.attr", "content", url);
+        cy.get('meta[property="og:image:width"]').should(
+          "have.attr",
+          "content",
+          "1200",
+        );
+        cy.get('meta[name="twitter:image"]').should(
+          "have.attr",
+          "content",
+          url,
+        );
+        cy.get('script[type="application/ld+json"]')
+          .first()
+          .invoke("text")
+          .then((text) => {
+            const posting = JSON.parse(text)["@graph"].find(
+              (node: { "@type": string }) => node["@type"] === "BlogPosting",
+            );
+            expect(posting.image).to.equal(url);
+          });
+        cy.request(`/social/${slug}.png`)
+          .its("headers")
+          .its("content-type")
+          .should("contain", "image/png");
+      },
     );
-    cy.get('meta[name="twitter:image"]')
-      .should("have.attr", "content")
-      .and("match", new RegExp(`/social/${post.slug}\\.png$`));
-    cy.request(`/social/${post.slug}.png`)
-      .its("headers")
-      .its("content-type")
-      .should("contain", "image/png");
   });
 });
 
