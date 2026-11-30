@@ -1,5 +1,6 @@
 import React from 'react'
 
+import { siteSocialMetadata, socialCard } from '@/app/seo'
 import Experience from '@/components/Experience'
 import Footer from '@/components/Footer'
 import GuidedSection from '@/components/GuidedSection'
@@ -14,6 +15,7 @@ import TestimonialIan from '@/components/testimonials/TestimonialIan'
 import TestimonialJered from '@/components/testimonials/TestimonialJered'
 import TestimonialRd from '@/components/testimonials/TestimonialRd'
 import TrendingArticles from '@/components/TrendingArticles'
+import sitemetadata from '@/data/sitemetadata'
 import { profile } from '@/lib/siteContent'
 import {
   JsonLd,
@@ -24,6 +26,9 @@ import {
 
 export const metadata = {
   alternates: { canonical: '/' },
+  ...siteSocialMetadata(
+    socialCard('home', `${sitemetadata.author}. ${sitemetadata.heroMessage}`),
+  ),
 }
 
 const Narrative = () => (

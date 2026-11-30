@@ -10,7 +10,9 @@ const sitedata = {
   siteUrl: 'https://walkersmith.me',
   // Relative to metadataBase in src/app/layout.tsx.
   siteLogo: '/logo.png',
-  // The default Open Graph image. Posts have their own cards.
+  // The homepage hero and the homepage social card show this sentence.
+  heroMessage: 'I make large platforms fast and safe for teams to change.',
+  // The default Open Graph image. Posts and the homepage have their own cards.
   socialBanner: {
     url: '/og-banner.jpg',
     width: 1200,

@@ -149,7 +149,7 @@ it("gives each post its own social card", () => {
   });
 });
 
-["/", "/blog/", "/resume/", "/recommendations/", "/tags/"].forEach((route) => {
+["/blog/", "/resume/", "/recommendations/", "/tags/"].forEach((route) => {
   it(`uses the default banner as the social image of ${route}`, () => {
     const url = "https://walkersmith.me/og-banner.jpg";
     const tags: Record<string, string> = {
@@ -171,6 +171,22 @@ it("gives each post its own social card", () => {
       .its("content-type")
       .should("contain", "image/jpeg");
   });
+});
+
+it("gives the homepage its own social card", () => {
+  const url = "https://walkersmith.me/social/home.png";
+  cy.visit("/");
+  cy.get('meta[property="og:image"]').should("have.attr", "content", url);
+  cy.get('meta[name="twitter:image"]').should("have.attr", "content", url);
+  cy.get('meta[name="twitter:card"]').should(
+    "have.attr",
+    "content",
+    "summary_large_image",
+  );
+  cy.request("/social/home.png")
+    .its("headers")
+    .its("content-type")
+    .should("contain", "image/png");
 });
 
 // The nine agreed brand areas. The generated search index, which feeds the

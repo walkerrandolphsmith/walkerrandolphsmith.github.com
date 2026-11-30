@@ -1,3 +1,5 @@
+import sitemetadata from '@/data/sitemetadata'
+
 import BlurredBackgroundFilter from './BlurredBackgroundFilter'
 import CallToAction from './CallToAction'
 import Code from './Code'
@@ -23,9 +25,8 @@ const Hero = () => (
               style={{ maxWidth: '700px' }}
               className="text-xl sm:text-2xl text-zinc-900 dark:text-gray-400 tracking-normal mt-8 mb-8 lg:mt-6 text-center px-4"
             >
-              I make large platforms fast and safe for teams to change. They
-              serve 2B+ Microsoft users, 53% of the Fortune 100, and nationwide
-              public safety programs.
+              {sitemetadata.heroMessage} They serve 2B+ Microsoft users, 53% of
+              the Fortune 100, and nationwide public safety programs.
             </p>
             <span className="mt-2 mb-16 flex flex-row flex-wrap items-center justify-center gap-x-4 gap-y-2">
               <span>

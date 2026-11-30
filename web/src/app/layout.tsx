@@ -2,6 +2,7 @@ import './globals.css'
 
 import localFont from 'next/font/local'
 
+import { homeTitle, siteSocialMetadata } from '@/app/seo'
 import PaletteRoot from '@/components/palette/PaletteRoot'
 import ResetScrollPosition from '@/components/ResetScrollPosition'
 import WebMCPTools from '@/components/WebMCPTools'
@@ -18,9 +19,6 @@ const roboto = localFont({
   display: 'swap',
   variable: '--font-roboto',
 })
-
-const homeTitle =
-  'Walker Smith | Staff Engineer, Developer Experience and Platform'
 
 export const viewport = {
   themeColor: '#ffffff',
@@ -48,20 +46,7 @@ export const metadata = {
       'max-snippet': -1,
     },
   },
-  openGraph: {
-    title: homeTitle,
-    description: sitemetadata.description,
-    url: '/',
-    siteName: sitemetadata.title,
-    images: [sitemetadata.socialBanner],
-    locale: 'en_US',
-    type: 'website',
-  },
-  twitter: {
-    title: homeTitle,
-    card: 'summary_large_image',
-    images: [sitemetadata.socialBanner],
-  },
+  ...siteSocialMetadata(sitemetadata.socialBanner),
   icons: {
     icon: '/favicons/favicon-32x32.png',
     apple: [
