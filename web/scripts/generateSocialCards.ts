@@ -15,10 +15,10 @@ import { tagLabel } from '../src/lib/discovery.ts'
  * one template, which uses the brand tokens from globals.css. A post card
  * shows the post title, the author, the first three tags, and the reading
  * time. The homepage card shows the hero message and three fixed tags. The
- * resume card shows resume copy and the first three skill areas. The script runs after `next build`,
- * so it reads the search index that contentlayer wrote for the same build, and
- * the images skip the service worker precache and the public-folder image
- * optimizer.
+ * resume card shows resume copy and the first three skill areas. The script
+ * runs after `next build`, so it reads the search index that contentlayer wrote
+ * for the same build, and the images skip the service worker precache and the
+ * public-folder image optimizer.
  */
 
 const __filename = fileURLToPath(import.meta.url)
@@ -91,7 +91,7 @@ const font = async (weight: 400 | 700) => {
   ) as ArrayBuffer
 }
 
-// A stable number per post, so each card gets its own tile pattern and a
+// A stable number per seed, so each card gets its own tile pattern and a
 // rebuild draws the same card.
 const hash = (text: string) =>
   text
