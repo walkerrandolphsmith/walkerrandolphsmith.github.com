@@ -5,7 +5,7 @@ import { createElement as h, type ReactNode } from 'react'
 import sharp from 'sharp'
 import { fileURLToPath } from 'url'
 
-import { resumeHeadline, skills } from '../src/data/resume.ts'
+import { resumeHeadline } from '../src/data/resume.ts'
 import siteMetadata from '../src/data/sitemetadata.ts'
 import { tagLabel } from '../src/lib/discovery.ts'
 
@@ -14,8 +14,8 @@ import { tagLabel } from '../src/lib/discovery.ts'
  * each for the homepage and the resume to home.png and resume.png. They share
  * one template, which uses the brand tokens from globals.css. A post card
  * shows the post title, the author, the first three tags, and the reading
- * time. The homepage card shows the hero message and three fixed tags. The
- * resume card shows resume copy and the first three skill areas. The script
+ * time. The homepage card shows the hero message, and the
+ * resume card shows resume copy; both show the same three tags. The script
  * runs after `next build`, so it reads the search index that contentlayer wrote
  * for the same build, and the images skip the service worker precache and the
  * public-folder image optimizer.
@@ -291,18 +291,23 @@ const postContent = (post: IndexedPost): CardContent => ({
   note: `${Math.max(1, Math.round(post.readingTime?.minutes ?? 0))} min read`,
 })
 
+// The homepage and resume cards show the same chips.
+const specialtyChips = [
+  'platform-engineering',
+  'developer-experience',
+  'ci-cd',
+].map(tagLabel)
+
 const homeContent: CardContent = {
   seed: 'home',
   headline: siteMetadata.heroMessage,
-  chips: ['platform-engineering', 'developer-experience', 'ci-cd'].map(
-    tagLabel,
-  ),
+  chips: specialtyChips,
 }
 
 const resumeContent: CardContent = {
   seed: 'resume',
   headline: resumeHeadline,
-  chips: skills.slice(0, 3).map(([area]) => area),
+  chips: specialtyChips,
 }
 
 const run = async () => {

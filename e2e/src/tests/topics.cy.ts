@@ -162,9 +162,9 @@ it("gives each post its own social card", () => {
   });
 });
 
-["/blog/", "/recommendations/", "/tags/"].forEach((route) => {
-  it(`uses the default banner as the social image of ${route}`, () => {
-    const url = "https://walkersmith.me/og-banner.jpg";
+["/", "/blog/", "/recommendations/", "/tags/"].forEach((route) => {
+  it(`uses the homepage card as the social image of ${route}`, () => {
+    const url = "https://walkersmith.me/social/home.png";
     const tags: Record<string, string> = {
       'meta[property="og:image"]': url,
       'meta[property="og:image:width"]': "1200",
@@ -179,32 +179,27 @@ it("gives each post its own social card", () => {
     cy.get('meta[property="og:image:alt"]')
       .should("have.attr", "content")
       .and("not.be.empty");
-    cy.request("/og-banner.jpg")
-      .its("headers")
-      .its("content-type")
-      .should("contain", "image/jpeg");
-  });
-});
-
-[
-  { route: "/", card: "home" },
-  { route: "/resume/", card: "resume" },
-].forEach(({ route, card }) => {
-  it(`gives ${route} its own social card`, () => {
-    const url = `https://walkersmith.me/social/${card}.png`;
-    cy.visit(route);
-    cy.get('meta[property="og:image"]').should("have.attr", "content", url);
-    cy.get('meta[name="twitter:image"]').should("have.attr", "content", url);
-    cy.get('meta[name="twitter:card"]').should(
-      "have.attr",
-      "content",
-      "summary_large_image",
-    );
-    cy.request(`/social/${card}.png`)
+    cy.request("/social/home.png")
       .its("headers")
       .its("content-type")
       .should("contain", "image/png");
   });
+});
+
+it("gives the resume its own social card", () => {
+  const url = "https://walkersmith.me/social/resume.png";
+  cy.visit("/resume/");
+  cy.get('meta[property="og:image"]').should("have.attr", "content", url);
+  cy.get('meta[name="twitter:image"]').should("have.attr", "content", url);
+  cy.get('meta[name="twitter:card"]').should(
+    "have.attr",
+    "content",
+    "summary_large_image",
+  );
+  cy.request("/social/resume.png")
+    .its("headers")
+    .its("content-type")
+    .should("contain", "image/png");
 });
 
 // The nine agreed brand areas. The generated search index, which feeds the

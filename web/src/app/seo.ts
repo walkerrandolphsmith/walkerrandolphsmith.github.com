@@ -3,7 +3,7 @@ import { Metadata } from 'next'
 import sitemetadata from '@/data/sitemetadata'
 
 /**
- * A generated Open Graph card, for a post, the homepage, or the resume. The build
+ * A generated Open Graph card, for a post or the resume. The build
  * writes it to out/social/<slug>.png (see scripts/generateSocialCards.ts).
  */
 export const socialCard = (slug: string, title: string) => ({
@@ -13,28 +13,7 @@ export const socialCard = (slug: string, title: string) => ({
   alt: title,
 })
 
-export const homeTitle =
-  'Walker Smith | Staff Engineer, Developer Experience and Platform'
-
 type SocialImage = ReturnType<typeof socialCard>
-
-/** The site-level Open Graph and Twitter metadata with the given image. */
-export const siteSocialMetadata = (image: SocialImage) => ({
-  openGraph: {
-    title: homeTitle,
-    description: sitemetadata.description,
-    url: '/',
-    siteName: sitemetadata.title,
-    images: [image],
-    locale: 'en_US',
-    type: 'website' as const,
-  },
-  twitter: {
-    title: homeTitle,
-    card: 'summary_large_image' as const,
-    images: [image],
-  },
-})
 
 interface PageSEOProps {
   title: string
