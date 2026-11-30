@@ -4,5 +4,6 @@ steps:
     inputs:
       targetType: inline
       script: |
+        npm install -g corepack@0.36.0
         corepack enable
         corepack prepare yarn@3.6.0 --activate
