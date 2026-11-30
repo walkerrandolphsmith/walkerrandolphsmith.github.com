@@ -1038,6 +1038,29 @@ span.custom-type-animation-cursor-visible::after {
     --sectionPaddingTop: 0;
     --sectionPaddingBottom: 0;
   }
+  /* The resume on paper: no guide lines, and page breaks fall between bullets.
+     Chrome drops the row gap of a grid that a page break splits, so the two
+     grids that span pages become blocks with margins. */
+  .Section--noPaddingOnPrint .Guides {
+    display: none;
+  }
+  .Section--noPaddingOnPrint .section-inset > .grid,
+  .Section--noPaddingOnPrint .section-inset section > .grid {
+    display: block;
+  }
+  .Section--noPaddingOnPrint .section-inset > .grid > * + * {
+    margin-top: 1rem;
+  }
+  .Section--noPaddingOnPrint .section-inset section > .grid > * + * {
+    margin-top: 1.25rem;
+  }
+  .Section--noPaddingOnPrint .section-inset section:nth-of-type(n + 2),
+  .Section--noPaddingOnPrint .section-inset li {
+    break-inside: avoid;
+  }
+  .Section--noPaddingOnPrint .section-inset :is(h2, .flex:has(h3, h4)) {
+    break-after: avoid;
+  }
 }
 
 .Guides__guide:first-of-type,

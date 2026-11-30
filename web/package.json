@@ -16,6 +16,7 @@
     "export:images": "next-image-export-optimizer",
     "build:images": "yarn optimize:images && yarn build:favicons",
     "build:social-cards": "node ./scripts/generateSocialCards.ts",
+    "build:resume-pdf": "node ./scripts/generateResumePdf.ts",
     "build:sequences": "ts-node --project ./tsconfig.build.json ./scripts/generateSequences.ts",
     "package": "ts-node --project ./tsconfig.build.json ./scripts/build.ts",
     "optimize:images": "ts-node --project ./tsconfig.build.json ./scripts/optimizeImages.ts",
@@ -77,7 +78,9 @@
     "eslint-plugin-simple-import-sort": "^14.0.0",
     "eslint-plugin-unused-imports": "^4.4.1",
     "prettier": "^3.10.1",
+    "puppeteer-core": "^25.16.0",
     "serve": "^14.2.8",
+    "serve-handler": "6.1.7",
     "serwist": "^9.6.0",
     "ts-node": "^10.9.2",
     "typescript": "^5.9.3"
