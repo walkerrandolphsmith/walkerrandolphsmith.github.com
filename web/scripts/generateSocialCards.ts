@@ -5,15 +5,17 @@ import { createElement as h, type ReactNode } from 'react'
 import sharp from 'sharp'
 import { fileURLToPath } from 'url'
 
+import { resumeHeadline, skills } from '../src/data/resume.ts'
 import siteMetadata from '../src/data/sitemetadata.ts'
 import { tagLabel } from '../src/lib/discovery.ts'
 
 /**
- * Writes one Open Graph image per post to out/social/<slug>.png, and one for
- * the homepage to out/social/home.png. They share one template. A post card
+ * Writes one Open Graph image per post to out/social/<slug>.png, and one
+ * each for the homepage and the resume to home.png and resume.png. They share
+ * one template, which uses the brand tokens from globals.css. A post card
  * shows the post title, the author, the first three tags, and the reading
- * time. The homepage card shows the hero message and three fixed tags, and
- * uses the brand tokens from globals.css. The script runs after `next build`,
+ * time. The homepage card shows the hero message and three fixed tags. The
+ * resume card shows resume copy and the first three skill areas. The script runs after `next build`,
  * so it reads the search index that contentlayer wrote for the same build, and
  * the images skip the service worker precache and the public-folder image
  * optimizer.
@@ -49,20 +51,6 @@ type CardPalette = {
   chip: string
   chipText: string
   ring: string
-}
-
-const postPalette: CardPalette = {
-  background: '#0d0a2b',
-  fade: ['rgba(13,10,43,0.97)', 'rgba(13,10,43,0.9)', 'rgba(13,10,43,0.4)'],
-  tiles: {
-    bright: 'rgba(124, 58, 237, 0.85)',
-    medium: 'rgba(91, 33, 182, 0.55)',
-    quiet: 'rgba(76, 29, 149, 0.28)',
-  },
-  muted: '#c4b5fd',
-  chip: 'rgba(167, 139, 250, 0.28)',
-  chipText: '#ede9fe',
-  ring: '#8b5cf6',
 }
 
 const brandPalette = async (): Promise<CardPalette> => {
@@ -311,6 +299,12 @@ const homeContent: CardContent = {
   ),
 }
 
+const resumeContent: CardContent = {
+  seed: 'resume',
+  headline: resumeHeadline,
+  chips: skills.slice(0, 3).map(([area]) => area),
+}
+
 const run = async () => {
   const posts: IndexedPost[] = JSON.parse(
     await readFile(join(webDir, 'public', 'search.json'), 'utf8'),
@@ -326,11 +320,8 @@ const run = async () => {
   ]
 
   await mkdir(outputDir, { recursive: true })
-  const write = async (
-    name: string,
-    content: CardContent,
-    palette: CardPalette,
-  ) => {
+  const palette = await brandPalette()
+  const write = async (name: string, content: CardContent) => {
     const image = new ImageResponse(card(content, palette, avatar), {
       ...SOCIAL_CARD_SIZE,
       fonts,
@@ -341,10 +332,11 @@ const run = async () => {
     )
   }
   for (const post of posts) {
-    await write(post.slug, postContent(post), postPalette)
+    await write(post.slug, postContent(post))
   }
-  await write('home', homeContent, await brandPalette())
-  return posts.length + 1
+  await write('home', homeContent)
+  await write('resume', resumeContent)
+  return posts.length + 2
 }
 
 run()

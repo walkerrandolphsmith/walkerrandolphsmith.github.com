@@ -12,7 +12,8 @@ const sitedata = {
   siteLogo: '/logo.png',
   // The homepage hero and the homepage social card show this sentence.
   heroMessage: 'I make large platforms fast and safe for teams to change.',
-  // The default Open Graph image. Posts and the homepage have their own cards.
+  // The default Open Graph image. Posts, the homepage, and
+  // the resume have their own cards.
   socialBanner: {
     url: '/og-banner.jpg',
     width: 1200,
