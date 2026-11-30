@@ -129,24 +129,77 @@ it("shows two or three related posts that share a tag", () => {
 
 it("gives each post its own social card", () => {
   postIndex().then((posts) => {
-    const post = posts[0];
-    cy.visit(`/blog/${post.slug}/`);
-    cy.get('meta[property="og:image"]')
-      .should("have.attr", "content")
-      .and("match", new RegExp(`/social/${post.slug}\\.png$`));
-    cy.get('meta[property="og:image:width"]').should(
-      "have.attr",
-      "content",
-      "1200",
+    [posts[0].slug, "plausible-in-aks-with-fully-automated-tls"].forEach(
+      (slug) => {
+        const url = `https://walkersmith.me/social/${slug}.png`;
+        cy.visit(`/blog/${slug}/`);
+        cy.get('meta[property="og:image"]').should("have.attr", "content", url);
+        cy.get('meta[property="og:image:width"]').should(
+          "have.attr",
+          "content",
+          "1200",
+        );
+        cy.get('meta[name="twitter:image"]').should(
+          "have.attr",
+          "content",
+          url,
+        );
+        cy.get('script[type="application/ld+json"]')
+          .first()
+          .invoke("text")
+          .then((text) => {
+            const posting = JSON.parse(text)["@graph"].find(
+              (node: { "@type": string }) => node["@type"] === "BlogPosting",
+            );
+            expect(posting.image).to.equal(url);
+          });
+        cy.request(`/social/${slug}.png`)
+          .its("headers")
+          .its("content-type")
+          .should("contain", "image/png");
+      },
     );
-    cy.get('meta[name="twitter:image"]')
+  });
+});
+
+["/", "/blog/", "/recommendations/", "/tags/"].forEach((route) => {
+  it(`uses the homepage card as the social image of ${route}`, () => {
+    const url = "https://walkersmith.me/social/home.png";
+    const tags: Record<string, string> = {
+      'meta[property="og:image"]': url,
+      'meta[property="og:image:width"]': "1200",
+      'meta[property="og:image:height"]': "630",
+      'meta[name="twitter:card"]': "summary_large_image",
+      'meta[name="twitter:image"]': url,
+    };
+    cy.visit(route);
+    Object.entries(tags).forEach(([selector, content]) => {
+      cy.get(selector).should("have.attr", "content", content);
+    });
+    cy.get('meta[property="og:image:alt"]')
       .should("have.attr", "content")
-      .and("match", new RegExp(`/social/${post.slug}\\.png$`));
-    cy.request(`/social/${post.slug}.png`)
+      .and("not.be.empty");
+    cy.request("/social/home.png")
       .its("headers")
       .its("content-type")
       .should("contain", "image/png");
   });
+});
+
+it("gives the resume its own social card", () => {
+  const url = "https://walkersmith.me/social/resume.png";
+  cy.visit("/resume/");
+  cy.get('meta[property="og:image"]').should("have.attr", "content", url);
+  cy.get('meta[name="twitter:image"]').should("have.attr", "content", url);
+  cy.get('meta[name="twitter:card"]').should(
+    "have.attr",
+    "content",
+    "summary_large_image",
+  );
+  cy.request("/social/resume.png")
+    .its("headers")
+    .its("content-type")
+    .should("contain", "image/png");
 });
 
 // The nine agreed brand areas. The generated search index, which feeds the

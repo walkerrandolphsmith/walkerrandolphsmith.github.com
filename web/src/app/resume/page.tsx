@@ -1,4 +1,5 @@
 import Resume from '@/components/Resume'
+import { resumeHeadline } from '@/data/resume'
 import { profile } from '@/lib/siteContent'
 import {
   breadcrumbNode,
@@ -8,13 +9,14 @@ import {
   websiteNode,
 } from '@/lib/structuredData'
 
-import { genPageMetadata } from '../seo'
+import { genPageMetadata, socialCard } from '../seo'
 
 export const metadata = genPageMetadata({
   title: 'Resume',
   route: 'resume',
   description:
     'Resume of Walker Smith. Platform, CI/CD, and developer experience work at Blue Line Solutions, Microsoft, Digital.ai, smash.gg, and VersionOne.',
+  image: socialCard('resume', `${profile.name}. ${resumeHeadline}`),
 })
 
 const Page = () => (

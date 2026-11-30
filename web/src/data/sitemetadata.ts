@@ -1,3 +1,6 @@
+// The homepage hero and the homepage social card show this sentence.
+const heroMessage = 'I make large platforms fast and safe for teams to change.'
+
 const sitedata = {
   title: 'Walker Smith',
   author: 'Walker Smith',
@@ -10,7 +13,15 @@ const sitedata = {
   siteUrl: 'https://walkersmith.me',
   // Relative to metadataBase in src/app/layout.tsx.
   siteLogo: '/logo.png',
-  socialBanner: '/twitter-card.png',
+  heroMessage,
+  // The default Open Graph image is the homepage card, which the build writes
+  // (see scripts/generateSocialCards.ts). Posts and the resume have their own.
+  socialBanner: {
+    url: '/social/home.png',
+    width: 1200,
+    height: 630,
+    alt: `Walker Smith. ${heroMessage}`,
+  },
   resumePdf: '/Walker_Smith_Resume.pdf',
   github: 'https://github.com/walkerrandolphsmith',
   linkedin: 'https://www.linkedin.com/in/walkerrandolphsmith',
