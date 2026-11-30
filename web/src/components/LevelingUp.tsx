@@ -12,7 +12,7 @@ const linkClassName =
   'underline decoration-navy-300/50 underline-offset-4 hover:text-white'
 
 const LevelingUp = () => (
-  <div className="grid gap-y-12">
+  <div className="grid gap-y-12 [--focus-ring:var(--color-accent-300)]">
     <header className="section-inset grid gap-y-4">
       <SectionHeader
         title="Leveling up other engineers"

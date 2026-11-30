@@ -7,18 +7,6 @@
 @theme {
   /* Colors */
   /* Copied from https://tailwindcss.com/docs/theme#default-theme-variable-reference */
-  --color-primary-50: oklch(0.971 0.014 343.198);
-  --color-primary-100: oklch(0.948 0.028 342.258);
-  --color-primary-200: oklch(0.899 0.061 343.231);
-  --color-primary-300: oklch(0.823 0.12 346.018);
-  --color-primary-400: oklch(0.718 0.202 349.761);
-  --color-primary-500: oklch(0.656 0.241 354.308);
-  --color-primary-600: oklch(0.592 0.249 0.584);
-  --color-primary-700: oklch(0.525 0.223 3.958);
-  --color-primary-800: oklch(0.459 0.187 3.815);
-  --color-primary-900: oklch(0.408 0.153 2.432);
-  --color-primary-950: oklch(0.284 0.109 3.907);
-
   --color-gray-50: oklch(0.985 0.002 247.839);
   --color-gray-100: oklch(0.967 0.003 264.542);
   --color-gray-200: oklch(0.928 0.006 264.531);
@@ -85,6 +73,17 @@
   color utility to any element that depends on these defaults.
 */
 @layer base {
+  /* The focus ring. Accent 700 keeps 3:1 on white, mist, and the hero
+     gradient, and accent 300 keeps it on dark surfaces. A surface that is dark
+     in light mode, or is filled with the accent, sets its own ring color. */
+  :root {
+    --focus-ring: var(--color-accent-700);
+  }
+
+  .dark {
+    --focus-ring: var(--color-accent-300);
+  }
+
   *,
   ::after,
   ::before,
@@ -95,14 +94,14 @@
 
   a,
   button {
-    outline-color: var(--color-primary-500);
+    outline-color: var(--focus-ring);
   }
 
   a:focus-visible,
   button:focus-visible {
     outline: 2px solid;
     border-radius: var(--radius-sm);
-    outline-color: var(--color-primary-500);
+    outline-color: var(--focus-ring);
   }
 
   article h1,
@@ -143,16 +142,16 @@
 }
 
 @layer utilities {
-  /* Pink 600 is the lightest shade of the link color that meets WCAG AA on
-     white. The .dark .prose rules below keep pink 500 in dark mode. */
+  /* Links use the accent text shades. The .dark .prose rules below set the
+     shades for dark mode. */
   .prose {
     & a {
-      color: var(--color-primary-600);
+      color: var(--color-accent-600);
       &:hover {
-        color: var(--color-primary-700);
+        color: var(--color-accent-700);
       }
       & code {
-        color: var(--color-primary-600);
+        color: var(--color-accent-700);
       }
     }
     & :where(h1, h2) {
@@ -199,15 +198,15 @@
 }
 
 .dark .prose a {
-  color: var(--color-primary-500);
+  color: var(--color-accent-300);
 }
 
 .dark .prose a:hover {
-  color: var(--color-primary-400);
+  color: var(--color-white);
 }
 
 .dark .prose a code {
-  color: var(--color-primary-400);
+  color: var(--color-accent-300);
 }
 
 .dark .prose :where(h1, h2, h3, h4, h5, h6) {
@@ -347,7 +346,7 @@
 }
 
 .code-block__pre:focus-visible {
-  outline: 2px solid var(--color-primary-500);
+  outline: 2px solid var(--focus-ring);
   outline-offset: -2px;
 }
 
@@ -413,7 +412,7 @@
 }
 
 .prose .table-scroll:focus-visible {
-  outline: 2px solid var(--color-primary-500);
+  outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
 }
 
