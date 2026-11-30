@@ -3,8 +3,8 @@ import { Metadata } from 'next'
 import sitemetadata from '@/data/sitemetadata'
 
 /**
- * A generated Open Graph card, for a post or the homepage. The build writes it to
- * out/social/<slug>.png (see scripts/generateSocialCards.ts).
+ * A generated Open Graph card, for a post or the homepage. The build writes it
+ * to out/social/<slug>.png (see scripts/generateSocialCards.ts).
  */
 export const socialCard = (slug: string, title: string) => ({
   url: `/social/${slug}.png`,

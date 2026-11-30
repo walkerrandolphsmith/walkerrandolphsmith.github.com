@@ -12,9 +12,11 @@ import { tagLabel } from '../src/lib/discovery.ts'
  * Writes one Open Graph image per post to out/social/<slug>.png, and one for
  * the homepage to out/social/home.png. They share one template. A post card
  * shows the post title, the author, the first three tags, and the reading
- * time. The homepage card uses the brand tokens from globals.css. It runs after `next build`, so it reads the search index that
- * contentlayer wrote for the same build, and the images skip the service
- * worker precache and the public-folder image optimizer.
+ * time. The homepage card shows the hero message and three fixed tags, and
+ * uses the brand tokens from globals.css. The script runs after `next build`,
+ * so it reads the search index that contentlayer wrote for the same build, and
+ * the images skip the service worker precache and the public-folder image
+ * optimizer.
  */
 
 const __filename = fileURLToPath(import.meta.url)
