@@ -63,6 +63,8 @@ const overlayItemClassName =
 
 const NavInteractive = ({ isResumePage = false }) => {
   const [open, setOpen] = useState(false)
+  const menuRef = useRef<HTMLDivElement>(null)
+  const navItemRefs = useRef<HTMLElement[]>([])
 
   const handleClick = (event: React.MouseEvent<HTMLElement>) => {
     event.preventDefault()
@@ -113,9 +115,6 @@ const NavInteractive = ({ isResumePage = false }) => {
       document.removeEventListener('keydown', handleKeyDown)
     }
   }, [open])
-
-  const menuRef = useRef<HTMLDivElement>(null)
-  const navItemRefs = useRef<HTMLElement[]>([])
 
   const handleFocusFirst = () => {
     const focusableEls = menuRef.current?.querySelectorAll(
