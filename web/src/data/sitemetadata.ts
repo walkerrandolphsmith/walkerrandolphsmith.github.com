@@ -10,7 +10,13 @@ const sitedata = {
   siteUrl: 'https://walkersmith.me',
   // Relative to metadataBase in src/app/layout.tsx.
   siteLogo: '/logo.png',
-  socialBanner: '/twitter-card.png',
+  // The default Open Graph image. Posts have their own cards.
+  socialBanner: {
+    url: '/og-banner.jpg',
+    width: 1200,
+    height: 630,
+    alt: 'Walker Smith, Staff Engineer. I make large platforms fast and safe to change.',
+  },
   resumePdf: '/Walker_Smith_Resume.pdf',
   github: 'https://github.com/walkerrandolphsmith',
   linkedin: 'https://www.linkedin.com/in/walkerrandolphsmith',

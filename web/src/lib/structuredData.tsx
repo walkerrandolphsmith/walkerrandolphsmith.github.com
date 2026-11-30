@@ -102,7 +102,7 @@ export const blogPostingNode = (post: {
     ? post.image.startsWith('http')
       ? post.image
       : absoluteUrl(post.image)
-    : absoluteUrl('/twitter-card.png'),
+    : absoluteUrl(sitemetadata.socialBanner.url),
   keywords: post.tags.map(tagLabel),
   inLanguage: sitemetadata.locale,
   isPartOf: { '@id': websiteId },

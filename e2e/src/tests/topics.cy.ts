@@ -149,6 +149,30 @@ it("gives each post its own social card", () => {
   });
 });
 
+["/", "/blog/", "/resume/", "/recommendations/", "/tags/"].forEach((route) => {
+  it(`uses the default banner as the social image of ${route}`, () => {
+    const url = "https://walkersmith.me/og-banner.jpg";
+    const tags: Record<string, string> = {
+      'meta[property="og:image"]': url,
+      'meta[property="og:image:width"]': "1200",
+      'meta[property="og:image:height"]': "630",
+      'meta[name="twitter:card"]': "summary_large_image",
+      'meta[name="twitter:image"]': url,
+    };
+    cy.visit(route);
+    Object.entries(tags).forEach(([selector, content]) => {
+      cy.get(selector).should("have.attr", "content", content);
+    });
+    cy.get('meta[property="og:image:alt"]')
+      .should("have.attr", "content")
+      .and("not.be.empty");
+    cy.request("/og-banner.jpg")
+      .its("headers")
+      .its("content-type")
+      .should("contain", "image/jpeg");
+  });
+});
+
 // The nine agreed brand areas. The generated search index, which feeds the
 // palette and the social cards, must use no other tag.
 const brandTags = [
