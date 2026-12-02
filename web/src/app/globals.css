@@ -1092,7 +1092,9 @@ span.custom-type-animation-cursor-visible::after {
     font-size: 11.5pt;
     line-height: 1.3;
   }
-  .Section--noPaddingOnPrint .section-inset :is(h4, h3 + p) {
+  .Section--noPaddingOnPrint
+    .section-inset
+    :is(h4, h3 + p:not(.whitespace-nowrap)) {
     font-size: 10.5pt;
     line-height: 1.3;
   }

@@ -38,10 +38,12 @@ export const jobs: Job[] = [
         title: 'Staff Engineer',
         dates: '2025',
         highlights: [
-          'Migrated a nationally deployed platform that processes millions of IoT events each day to AKS with zero dropped events. Led the year-long move off an end-of-life data center. Proved each step with new performance, reliability, and data-loss tests in on-demand ephemeral environments with isolated data.',
+          'Migrated a nationally deployed platform that processes millions of IoT events each day from an end-of-life data center to AKS. Led the year-long move with no billable event dropped and no downtime outside regular maintenance windows. Proved each step with new performance, reliability, and data-loss tests in on-demand ephemeral environments with isolated data.',
           'Increased releases 14x and removed release downtime with a GitOps delivery model. Teams made 999 automated releases in one quarter, versus 71 legacy releases that each required an outage.',
           'Cut build times 67%, from 12 to 4 minutes, by consolidating 45 service pipelines into an Nx monorepo. Custom CI queue batching and isolated ephemeral environments let teams release AI-generated code safely at volume.',
           'Removed 150+ static secrets across 15+ services with managed identity and auto-rotating certificates through a shared library. Put single sign-on in front of all internal tools.',
+          'Built the observability layer from nothing: 19 Grafana dashboards and about 20 Prometheus alert rules. They caught citations issued on paid tickets, silent certificate-rotation failures, and stalled FTP intake before any customer did.',
+          'Cut print runs from 12 to 15 hours down to 2 hours and stopped print-server crashes. Fixed a years-old memory leak in jsreport and merged the fix upstream.',
         ],
       },
     ],
