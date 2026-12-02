@@ -14670,6 +14670,7 @@ __metadata:
     pliny: ^0.4.1
     postcss: ^8.5.34
     prettier: ^3.10.1
+    puppeteer-core: ^25.16.0
     qr-code-styling: ^1.9.2
     react: ^19.3.1
     react-dom: ^19.3.1
@@ -14687,6 +14688,7 @@ __metadata:
     remark-github-blockquote-alert: ^2.1.1
     remark-math: ^6.0.0
     serve: ^14.2.8
+    serve-handler: 6.1.7
     serwist: ^9.6.0
     sharp: ^0.35.5
     shiki: ^4.6.0
