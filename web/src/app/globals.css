@@ -1098,6 +1098,16 @@ span.custom-type-animation-cursor-visible::after {
     font-size: 10.5pt;
     line-height: 1.3;
   }
+  /* A single-role job prints as "Title, Company" on one line. */
+  .Section--noPaddingOnPrint .section-inset .grid:has(> h3 + p) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: 4pt;
+  }
+  .Section--noPaddingOnPrint .section-inset .grid:has(> h3 + p) > h3::after {
+    content: ',';
+  }
   .Section--noPaddingOnPrint .section-inset ul.list-disc {
     padding-left: 14pt;
   }
