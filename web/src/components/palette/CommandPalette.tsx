@@ -199,7 +199,7 @@ const CommandPalette = ({
             />
             {depth > 0 && (
               <span
-                className="inline-flex max-w-[55%] shrink-0 items-center gap-1 rounded-full bg-accent-600 py-1 pl-3 pr-1 text-sm font-medium text-white"
+                className="inline-flex max-w-[55%] shrink-0 items-center gap-1 rounded-full bg-accent-600 py-1 pl-3 pr-1 text-sm font-medium text-white [--focus-ring:var(--color-white)]"
                 data-test="palette-chip"
               >
                 <span className="truncate">{current.level.chip}</span>

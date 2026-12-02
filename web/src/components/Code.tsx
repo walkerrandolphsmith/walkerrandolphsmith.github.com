@@ -6,7 +6,7 @@ const Code = () => (
   <TabProvider initialTab="gitops">
     <div className="relative w-full font-mono">
       <div className="text-left mb-8 rounded-md border border-[var(--shiki-tab-border)]">
-        <div className="tab-container text-left">
+        <div className="tab-container text-left [--focus-ring:var(--color-accent-300)]">
           <div className="tabnav pt-2 px-2 mb-0 bg-[var(--shiki-tab-background)] rounded-tl-md rounded-tr-md border border-[var(--shiki-tab-border)]">
             <nav
               className="tabnav-tabs flex overflow-hidden"

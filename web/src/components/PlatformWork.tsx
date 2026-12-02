@@ -3,7 +3,10 @@ import SectionHeader from '@/components/SectionHeader'
 import { platformResults } from '@/data/platformWork'
 
 const PlatformWork = () => (
-  <div id="platform-work" className="grid gap-y-16 scroll-mt-24">
+  <div
+    id="platform-work"
+    className="grid gap-y-16 scroll-mt-24 [--focus-ring:var(--color-accent-300)]"
+  >
     <header className="section-inset grid gap-y-4">
       <SectionHeader
         title="Selected platform work"
