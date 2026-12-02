@@ -1,3 +1,4 @@
+import { writeFile } from 'fs/promises'
 import { createServer } from 'http'
 import type { AddressInfo } from 'net'
 import { dirname, join, resolve } from 'path'
@@ -11,7 +12,8 @@ import siteMetadata from '../src/data/sitemetadata.ts'
  * Prints the built /resume page to the resume PDF in public, so the download
  * shows exactly what the page shows. It needs an installed Chrome, or another
  * Chrome binary named by CHROME_PATH, so it runs on demand after `yarn build`
- * and the PDF is committed. Run it again whenever the resume changes.
+ * and the PDF is committed. Run it again whenever the resume changes. It
+ * fails, leaving the PDF as it was, if the resume prints past two pages.
  */
 
 const __filename = fileURLToPath(import.meta.url)
@@ -20,6 +22,9 @@ const __dirname = dirname(__filename)
 const webDir = resolve(__dirname, '..')
 const outDir = join(webDir, 'out')
 const pdfPath = join(webDir, 'public', siteMetadata.resumePdf)
+
+// The resume must fit on two Letter pages.
+const MAX_PAGES = 2
 
 const run = async () => {
   const server = createServer((request, response) =>
@@ -46,13 +51,27 @@ const run = async () => {
     if (!response?.ok()) {
       throw new Error('No /resume page in out. Run `yarn build` first.')
     }
-    await page.pdf({
-      path: pdfPath,
+    const pdf = await page.pdf({
       format: 'letter',
-      margin: { top: '0.6in', right: '0.7in', bottom: '0.6in', left: '0.7in' },
+      margin: { top: '0.5in', right: '0.6in', bottom: '0.5in', left: '0.6in' },
       printBackground: true,
       tagged: true,
     })
+    // Chrome writes each page as an uncompressed /Type /Page object.
+    const pages = Buffer.from(pdf)
+      .toString('latin1')
+      .match(/\/Type\s*\/Page(?![a-zA-Z])/g)?.length
+    if (!pages) {
+      throw new Error(
+        `Could not count the PDF's pages; ${pdfPath} is unchanged.`,
+      )
+    }
+    if (pages > MAX_PAGES) {
+      throw new Error(
+        `The resume prints on ${pages} pages, more than ${MAX_PAGES}. Tighten the resume print rules in globals.css; ${pdfPath} is unchanged.`,
+      )
+    }
+    await writeFile(pdfPath, pdf)
   } finally {
     await browser.close()
     server.close()
