@@ -64,7 +64,7 @@ Run these commands from the repository root.
 
 ## Pipelines
 
-The Azure Pipelines definitions are in `.azure-pipelines`. Each pipeline file is a list of steps from `.azure-pipelines/templates`. All jobs run on `ubuntu-latest`.
+The Azure Pipelines definitions are in `.azure-pipelines`. The pipeline files use step templates from `.azure-pipelines/templates`, plus some inline steps. All jobs run on `ubuntu-latest`.
 
 | File          | Trigger                                                       | Target                                   |
 | ------------- | ------------------------------------------------------------- | ---------------------------------------- |
@@ -79,18 +79,20 @@ flowchart LR
   A[Install Node, Yarn<br/>and dependencies] --> B[Lint]
   B --> C[Build web]
   C --> D[Deploy to the<br/>pull request environment]
-  D --> E[Cypress e2e<br/>against that URL]
+  D --> G[Post environment link<br/>known gap]
+  G --> E[Cypress e2e<br/>against that URL]
   E --> F[Lighthouse audit<br/>against that URL]
 ```
 
 `ci-pr.yml` does these steps:
 
-1. **Install.** `install-node.yml` reads `engines.node` from the root `package.json` and installs that Node version. `install-yarn.yml` installs Corepack 0.36.0 and enables it. Then `yarn install` runs.
+1. **Install.** `install-node.yml` reads `engines.node` from the root `package.json` and installs that Node version. `install-yarn.yml` installs Corepack 0.36.0, enables it and runs `corepack prepare yarn@3.6.0 --activate`. This version is different from the Yarn 3.6.3 that `packageManager` names. Then `yarn install` runs.
 2. **Lint.** `yarn workspace web lint`.
 3. **Build.** `yarn workspace web build`, with `NEXT_PUBLIC_SITE_URL` set to the pull request environment URL. The build caches `web/.next/cache` and publishes `web/out` as the `Web` artifact.
 4. **Deploy.** The `AzureStaticWebApp@0` task uploads `web/out` with `deployment_environment` set to the pull request ID. The environment URL is `https://proud-hill-0bb518e0f-<pull request ID>.eastus2.6.azurestaticapps.net/`.
-5. **End-to-end tests.** `yarn workspace e2e ci:test` runs against the environment URL. If a test fails, the pipeline publishes the Cypress screenshots and videos as artifacts.
-6. **Lighthouse audit.** `yarn workspace lighthouse ci:audit` runs against the environment URL. This step runs also when an earlier step fails. The pipeline publishes the reports as the `Lighthouse` artifact.
+5. **Post environment link.** An inline step runs `yarn workspace ci ci:post-ephemeral-environment-link`. The repository has no `ci` workspace. See [Known gaps](#known-gaps).
+6. **End-to-end tests.** `yarn workspace e2e ci:test` runs against the environment URL. If a test fails, the pipeline publishes the Cypress screenshots and videos as artifacts.
+7. **Lighthouse audit.** `yarn workspace lighthouse ci:audit` runs against the environment URL. This step runs also when an earlier step fails. The pipeline publishes the reports as the `Lighthouse` artifact.
 
 The pipeline does not delete the pull request environment. The production pipelines have a cleanup step. See [Known gaps](#known-gaps).
 
@@ -109,7 +111,7 @@ The SEO threshold changes to 1 when the `isProduction` environment variable is `
 
 ### Production deploy
 
-`ci.yml` and `full.yml` run on each push to `main`:
+`ci.yml` and `full.yml` run these steps on each push to `main`. As written, step 2 fails. Then the production deploy and the Cypress e2e step do not run. The Lighthouse audit and the cleanup step still run. See [Known gaps](#known-gaps).
 
 1. Install, lint and build, as in the pull request pipeline. `NEXT_PUBLIC_SITE_URL` is `https://proud-hill-0bb518e0f.6.azurestaticapps.net/`.
 2. `build-api.yml` runs `yarn workspace api build`.
@@ -128,6 +130,12 @@ Some pipeline steps call workspaces that the root `package.json` does not declar
 - `build-api.yml` runs `yarn workspace api build`.
 
 The repository has no `ci` or `api` directory. The templates also keep the API deploy steps as comments.
+
+As written, these steps fail. When a step fails, Azure Pipelines skips the later steps that have no `condition`. The YAML implies these results:
+
+- In `ci-pr.yml`, the Cypress e2e step does not run after the post-link step fails.
+- In `ci.yml` and `full.yml`, the production deploy and the Cypress e2e step do not run after `build-api.yml` fails.
+- The Lighthouse audit and the cleanup step use `succeededOrFailed()`, so they still run. The cleanup step then fails too.
 
 ## Resume data
 
