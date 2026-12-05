@@ -214,24 +214,12 @@ That commit is a merge on the protected main branch of the GitOps repository. Th
 
 Read forward, the chain is a reviewed application merge, a build on main, a signature from the main-branch identity, a verified promotion, a reviewed GitOps merge, and a reconcile. Read backward, each link names the one before it.
 
-## Pitfalls of the approach itself
-
-An unanchored identity pattern is the most common mistake, and it fails open. A pattern such as `example-org/orders-api.*main` also matches a repository in an organization called `not-example-org`, any workflow file in the repository, and a branch called `refs/heads/feature-main`. Anchor the pattern with `^` and `$`, escape the dots, and name the exact workflow file and ref. Prefer an exact `--certificate-identity` where you can, and check the issuer every time. An identity with no issuer check means nothing.
-
-Signing does not protect main. A team that adds cosign and skips branch protection has good proof that something reached main, and no proof that anyone reviewed it. If an administrator can bypass the ruleset, the signature inherits that gap. Branch protection carries the trust, and the signature only makes it checkable after the fact.
-
-Signatures that do not travel break the chain quietly. The first copy with a tool that ignores referrers produces an unsigned production image, and nothing in the promotion path notices. Run `cosign tree` against the production reference after every copy, and treat a missing signature as a failed promotion. Once admission control enforces signatures, the same gap becomes an outage, which the follow-up covers.
-
-Keys move the problem to custody. With key-based signing, anyone who can use the key can sign anything as main. Rotation needs an overlap window. Every verifier must trust both the old and the new public key until the new key has signed every running image. Keyless signing has its own cost. The public Sigstore instance writes the certificate, with the repository name, into a public log. Make sure that is acceptable for a private repository.
-
-Mirrored third-party images have no main-branch identity to sign them. Keep them under a distinct prefix, pin their digests, and verify them under a separate rule on purpose.
-
-## The 2 AM question
-
-Mandatory independent review and a signature that only main can produce raise an obvious question. How does an emergency fix ship at 2 AM, when the only person awake is its author? The answer cannot be an administrator who quietly bypasses the ruleset, because that voids every claim in this post. It needs a defined break-glass path: a named bypass that few people hold, that logs who used it and why, and that triggers a review after the fact. That path deserves its own design, and it is part of the follow-up series.
-
 ## What the chain buys
 
 The move to the pull model also changed how often we ship. Release volume grew 14x after the move. I cannot honestly credit all of that to the pull model. Part of it came from the zero-downtime rollouts that Kubernetes provides. They made a deploy cheap enough to do often. The pull model made each of those deploys a reviewed merge instead of a pipeline that held cluster credentials.
 
 The pull model keeps cluster credentials inside the cluster and makes Git the only way to change what runs. The digest pin makes each deploy a one-line, reviewable diff. Branch protection makes main mean "reviewed by someone other than the author, and by an owner of the code". The signature makes "built from main" a fact that a machine checks before anything reaches the production registry. The tag and the label are no longer part of the proof. When the auditor points at the pod, both answers are a command away.
+
+## The 2 AM question
+
+One question is left. Mandatory independent review and a signature that only main can produce make it urgent. How does an emergency fix ship at 2 AM, when the only person awake is its author? The answer cannot be an administrator who quietly bypasses the ruleset, because that voids every claim in this post. It needs a defined break-glass path: a named bypass that few people hold, that logs who used it and why, and that triggers a review after the fact. That path deserves its own design, and it is part of the follow-up series.
