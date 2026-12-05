@@ -130,7 +130,7 @@ Each shard uploads its JUnit files and metadata as an artifact. The upload must 
 
 A final aggregate job waits for all shards and always runs. For every run, it merges the JUnit files into one report for the pull request. It also merges coverage before any threshold check, because no single shard has enough coverage to pass a threshold for the whole suite.
 
-After a rerun, the run still holds the artifacts of the earlier attempt. The merge keeps only the latest attempt of each shard, so a green rerun does not still show the old failure.
+After a rerun, the run still holds the artifacts of the earlier attempt. For each spec of each shard, the merge keeps the result from the latest attempt that ran that spec, so a green rerun does not still show the old failure, and specs that passed earlier stay in the report. Coverage merges the same way.
 
 On main only, it inserts the rows into the store. Each aggregator inserts only the rows of its own attempt, in one transaction. The primary keys reject a second copy, so a repeated ingest cannot count a run twice. The ingest step must not fail the pipeline. If the store is down, the artifacts are still there, and a backfill can load them later.
 
@@ -214,7 +214,7 @@ export function chooseShardCount(totalSeconds: number, targetSeconds: number, ma
 
 The tie-break compares paths directly, not with `localeCompare`, because `localeCompare` can depend on the locale of the machine. With no estimates at all, every spec gets the same default, and the same planner becomes a split by count.
 
-For the shard count, divide the total by the duration that you want for the step, and cap the result at the number of agents that you can get at the same time. Also cap it at the number of specs, so that no shard is ever empty. A shard that waits for an agent makes the run slower.
+For the shard count, divide the total by the duration that you want for the step, and cap the result at the number of agents that you can get at the same time. Also cap it at the number of specs, so that no shard is ever empty. A shard that waits for an agent makes the run slower. A suite with no specs gets no shards, and the e2e job is skipped.
 
 One plan covers one suite. With more than one suite, run the planner once for each.
 
@@ -226,6 +226,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       matrix: ${{ steps.plan.outputs.matrix }}
+      shards: ${{ steps.plan.outputs.shards }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/cache/restore@v6
@@ -241,6 +242,7 @@ jobs:
           node ci/plan-shards.ts --suite e2e --runner-class ubuntu-latest --target-minutes 10 --max-shards 8 > plan.json
           echo "matrix=$(jq -c '{shard: [range(0; .shards | length)]}' plan.json)" >> "$GITHUB_OUTPUT"
           echo "source=$(jq -r .source plan.json)" >> "$GITHUB_OUTPUT"
+          echo "shards=$(jq '.shards | length' plan.json)" >> "$GITHUB_OUTPUT"
       - if: github.ref == 'refs/heads/main' && steps.plan.outputs.source == 'store'
         uses: actions/cache/save@v6
         with:
@@ -253,6 +255,7 @@ jobs:
 
   e2e:
     needs: plan
+    if: needs.plan.outputs.shards != '0'
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -292,9 +295,9 @@ jobs:
       - uses: actions/download-artifact@v8
         with:
           name: shard-plan
-      - name: Merge the latest attempt of each shard
+      - name: Merge the latest attempt of each spec
         # A rerun leaves the earlier attempt's artifacts in results/ too.
-        run: node ci/merge-junit.ts --latest-attempt-only results > junit.xml
+        run: node ci/merge-junit.ts --latest-attempt-per-spec results > junit.xml
       - name: Ingest this attempt
         if: github.ref == 'refs/heads/main'
         continue-on-error: true
