@@ -1,5 +1,5 @@
 ---
-title: 'Split Tests by the Clock, Not the Alphabet'
+title: 'Split Tests by the Clock'
 date: 2026-12-05
 tags: ['ci-cd', 'performance-reliability', 'developer-experience']
 draft: false
@@ -7,11 +7,11 @@ excerpt: |
   A slow end-to-end suite is often the longest step in a pull request pipeline. Parallel shards help, but a naive split puts the slow specs together, and a rerun after one failure often runs everything again. This post builds the system that fixes both around a queryable store: the pipeline records every spec's duration in PostgreSQL, plans balanced shards from a query, reruns only the shards that failed, and uses the same tables to measure whether the plan was right.
 ---
 
-On one platform, each pull request got its own ephemeral environment, and the end-to-end suite ran against it. [From Preview Links to Full Ephemeral Environments](/blog/environment-vs-request-isolation) describes that setup. The suite ran in one job, one spec after another. It was the longest step in the pipeline, and it got longer each time a team added a spec.
+On one platform, each pull request got its own ephemeral environment, and the end-to-end suite ran against it. [From Preview Links to Full Ephemeral Environments](/blog/environment-vs-request-isolation) describes that setup. The suite ran in one job, one spec after another. It was the longest step in the pipeline. Every new spec made it a little longer.
 
-The first fix is obvious: run the specs in parallel. The next two are less obvious. A naive split does not make the pipeline as fast as it can be. And when one shard fails, the rerun must run only that shard, with the same specs that it had the first time.
+The first fix is obvious. Run the specs in parallel. The next two take more thought, because a naive split does not give the shortest run, and one failed shard should not make the whole suite run again. When a shard fails, the rerun must run only that shard, with exactly the specs it had the first time.
 
-Managed tools do some of this for you. This post shows how to build it yourself, with a queryable store as the system of record. The pipeline writes every run into it, the planner reads its estimates from it by query, and the same tables answer the questions that tell you when to change the plan.
+Managed tools do some of this for you. This post builds it yourself instead, around a queryable store that is the system of record. The pipeline writes every run into the store. The planner reads its estimates from it with a query. And when you want to know whether the plan still works, the same tables answer that too.
 
 ## What a sharded run costs
 
@@ -21,9 +21,9 @@ A sharded run is as slow as its slowest shard:
 cycle time ≈ shard setup + max(shard durations)
 ```
 
-Shard setup is the work that each shard does before its first spec runs: check out the code, install dependencies, get the build, start the browser. Setup happens again on each shard, so each extra shard removes less wall time and adds the same agent time.
+Shard setup is the work that each shard does before its first spec runs: check out the code, install dependencies, get the build, start the browser. None of that work gets shorter when you add shards. Each new shard repeats it, so each one removes less wall time than the last and adds the same agent time.
 
-There is also a floor. No shard can finish faster than the longest spec in it. If one spec takes nine minutes, the run takes at least nine minutes plus setup, with any number of shards. When one spec sets the floor, split that spec. No planner can fix it.
+There is also a floor. No shard can finish faster than the longest spec in it. If one spec takes nine minutes, the run takes at least nine minutes plus setup, whether you use three shards or thirty. No planner can fix that. Split the spec.
 
 An example with illustrative numbers: a suite has twelve specs that run for 47 minutes in total, and each job has three minutes of setup.
 
@@ -33,13 +33,13 @@ An example with illustrative numbers: a suite has twelve specs that run for 47 m
 | Three shards, alphabetical   | 3 + 19 = 22 min | 3 × 3 + 47 = 56 min |
 | Three shards, duration-aware | 3 + 16 = 19 min | 3 × 3 + 47 = 56 min |
 
-Both sharded runs cost the same agent time. Only the plan makes the difference between 22 and 19 minutes.
+Both sharded runs use the same agent time. The only difference between 22 minutes and 19 is the plan.
 
 ## Why naive splits leave one slow shard
 
 Most tools split a suite by count. The Azure Pipelines `parallel` job strategy gives each copy of the job `System.JobPositionInPhase` and `System.TotalJobsInPhase`, and your script selects its own slice. Playwright's `--shard=x/y` splits by test files, or by single tests when `fullyParallel` is on. Other setups sort the files alphabetically and cut the list into equal parts.
 
-Slow specs usually cluster around one feature whose files have similar names. An alphabetical split of the example suite, in minutes:
+Slow specs rarely spread out on their own. They cluster around one feature, and the files for one feature usually have similar names. Here is an alphabetical split of the example suite, in minutes:
 
 | Shard | Specs                                                               | Total |
 | ----- | ------------------------------------------------------------------- | ----: |
@@ -47,11 +47,11 @@ Slow specs usually cluster around one feature whose files have similar names. An
 | 2     | checkout-cart 6, checkout-payment 5, profile 1, reports-export 4    |    16 |
 | 3     | reports-schedule 4, search 3, settings 2, signup 3                  |    12 |
 
-Shard 3 finishes seven minutes early and waits. To do better, the planner needs durations, and it needs them from a source that it can trust.
+Shard 3 finishes seven minutes early and waits. Shard 1 carries both billing specs only because their names sort next to each other. To do better, the planner needs durations, from a source that it can trust.
 
 ## A store as the system of record
 
-The design puts one queryable store at the center. I use PostgreSQL here. Azure Data Explorer or Log Analytics work as well, because their append-only ingestion and KQL percentile functions fit this data. Pick one, and make it the only place where the history lives.
+The design puts one queryable store at the center. I use PostgreSQL here. Azure Data Explorer or Log Analytics also fit, because they ingest append-only data well and KQL has percentile functions. Whichever you pick, make it the only place where the history lives.
 
 The flow has six steps:
 
@@ -62,7 +62,7 @@ The flow has six steps:
 5. **Plan and run.** The plan job splits the specs, and each shard runs its list.
 6. **Analyze.** Queries over the same tables show whether the plan worked.
 
-Pull request runs read from the store but never write to it. A pull request can add a slow spec or try an experiment, and none of that should change the plan for everyone else until it merges.
+Pull request runs read from the store but never write to it. A pull request can add a slow spec or try an experiment. Until it merges, none of that should change the plan for everyone else.
 
 ## The schema
 
@@ -112,27 +112,27 @@ CREATE INDEX ON runs (branch, started_at);
 CREATE INDEX ON results (spec_path);
 ```
 
-The keys carry the design. **Test identity** is the join key to history: a spec is its suite plus its repository-relative path, and a test is its spec plus its full title. A renamed or moved spec starts fresh. **Run context** explains each number. The commit SHA shows when a spec got slow. The runner class matters because the same spec runs at different speeds on different agent sizes. The environment version separates a slower system from slower tests. **The plan's values** come back with the results: `timings_as_of` and `predicted_seconds` let you join actual against predicted after the run.
+The keys carry the design. **Test identity** is the join key to history. A spec is its suite plus its repository-relative path, and a test is its spec plus its full title, so a renamed or moved spec starts fresh. **Run context** explains each number. The commit SHA shows when a spec got slow, the runner class separates fast agents from slow ones, and the environment version separates a slower system from slower tests. **The plan's values** come back with the results. With `timings_as_of` and `predicted_seconds` in the rows, you can join actual against predicted after the run.
 
 ## 1. Instrument
 
-Almost every test runner can write JUnit XML, and each `testcase` element has a `time` attribute in seconds. Make sure that each result maps back to its spec file. Cypress's built-in `junit` reporter is mocha-junit-reporter. Give its `mochaFile` option a name with `[hash]`, and each spec writes its own file. Playwright has a built-in `junit` reporter. Jest needs the jest-junit package, which can add a file attribute with `addFileAttribute`. pytest writes JUnit with `--junit-xml=path`.
+Almost every test runner can write JUnit XML. Each `testcase` element has a `time` attribute in seconds, and that is most of what you need. What matters is that each result maps back to its spec file. Cypress's built-in `junit` reporter is mocha-junit-reporter. Give its `mochaFile` option a name with `[hash]`, and each spec writes its own file. Playwright has a built-in `junit` reporter. Jest needs the jest-junit package, which can add a file attribute with `addFileAttribute`. pytest writes JUnit with `--junit-xml=path`.
 
-Record the wall time of each spec, not only the sum of its test cases. In most runners the spec file is the unit that a shard runs, and a spec has costs that no test case shows: hooks, a fresh browser context, the first page load. Keep the test case rows too. When one spec sets the floor, they show which tests to move into a new file.
+Record the wall time of each spec, not only the sum of its test cases. In most runners the spec file is the unit that a shard runs, and a spec has costs that no test case shows: hooks, a fresh browser context, the first page load. Keep the test case rows as well. When one spec sets the floor, they tell you which tests to move into a new file.
 
-JUnit does not describe the run, so each shard also writes a metadata record with the values of the `runs` and `shards` columns. Measure setup and test time separately. Test time tells you whether the plan was balanced. Setup time tells you what each extra shard costs.
+JUnit does not describe the run. So each shard also writes a metadata record with the values for the `runs` and `shards` columns, and it measures setup and test time separately. Test time tells you whether the plan was balanced. Setup time tells you what each extra shard costs.
 
 ## 2. Collect
 
-Each shard uploads its JUnit files and metadata as an artifact. The upload must always run, also when tests fail, because failed runs are the ones that you most need to see. Put the attempt number in the artifact name, so that a rerun does not collide with the first attempt.
+Each shard uploads its JUnit files and metadata as an artifact, and that upload always runs. Failed runs are the ones you most need to see. Put the attempt number in the artifact name, so that a rerun does not collide with the first attempt.
 
 ## 3. Ingest
 
-A final aggregate job waits for all shards and always runs. For every run, it merges the JUnit files into one report for the pull request. It also merges coverage before any threshold check, because no single shard has enough coverage to pass a threshold for the whole suite.
+A final aggregate job waits for all shards and always runs. For every run, it merges the JUnit files into one report for the pull request. It merges coverage too, before any threshold check, because no single shard has enough coverage to pass a threshold for the whole suite.
 
-After a rerun, the run still holds the artifacts of the earlier attempt. For each spec of each shard, the merge keeps the result from the latest attempt that ran that spec, so a green rerun does not still show the old failure, and specs that passed earlier stay in the report. Coverage merges the same way.
+A rerun complicates the merge. The run still holds the artifacts of the earlier attempt, so for each spec of each shard, the merge keeps the result from the latest attempt that ran it. A green rerun then shows green, and specs that passed the first time stay in the report. Coverage merges the same way.
 
-On main only, it inserts the rows into the store. Each aggregator inserts only the rows of its own attempt, in one transaction. The primary keys reject a second copy, so a repeated ingest cannot count a run twice. The ingest step must not fail the pipeline. If the store is down, the artifacts are still there, and a backfill can load them later.
+On main only, the job also inserts the rows into the store. Each aggregator inserts only the rows of its own attempt, in one transaction, and the primary keys reject a second copy. A repeated ingest cannot count a run twice. The ingest step must also never fail the pipeline. If the store is down, the artifacts are still there, and a backfill can load them later.
 
 ## 4. Estimate
 
@@ -166,13 +166,13 @@ WHERE recency <= 20
 GROUP BY suite, spec_path;
 ```
 
-A high percentile ignores single slow agents and is a little cautious about specs that are often slow. The filters matter as much as the statistic. A spec that timed out reports the timeout as its duration, and a spec in a rerun runs with different neighbors on a warm agent. Both would make the estimates wrong.
+A high percentile ignores the odd slow agent and stays a little cautious about specs that are often slow. The filters matter as much as the statistic. A spec that timed out reports the timeout as its duration. A spec in a rerun runs with different neighbors on a warm agent. Either one would skew the estimates.
 
-The snapshot time pins the input. The plan records it, so anyone can run the same query later and get the same estimates. A spec with no rows gets the median of the known estimates. Never count an unknown spec as zero, or it lands on whichever shard is lightest at the end and can make that shard the slowest one.
+The snapshot time pins the input. The plan records it, so anyone can run the same query later and get the same estimates. A spec with no rows gets the median of the known estimates. Never count an unknown spec as zero. The planner would place it last, on the lightest shard, and a few of them can turn that shard into the slowest one.
 
 ## 5. Plan and run
 
-The planner uses an old algorithm called longest processing time first. Sort the specs by estimate, longest first. Then give each spec to the shard with the smallest total so far. The slow specs go first, while every shard is empty, so they spread out, and the short specs fill the gaps. Ronald Graham proved in 1969 that this greedy result is never worse than 4/3 of the best possible split. On the example:
+The planner uses an old algorithm called longest processing time first. Sort the specs by estimate, longest first, and give each one to the shard with the smallest total so far. The slow specs go first, while every shard is still empty, so they spread out. The short specs fill the gaps. It is a greedy method, but a well understood one: Ronald Graham proved in 1969 that its result is never worse than 4/3 of the best possible split. On the example:
 
 | Shard | Specs                                                            | Total |
 | ----- | ---------------------------------------------------------------- | ----: |
@@ -180,7 +180,7 @@ The planner uses an old algorithm called longest processing time first. Sort the
 | B     | billing-refunds 7, reports-export 4, search 3, settings 2        |    16 |
 | C     | checkout-cart 6, checkout-payment 5, signup 3, admin-users 1     |    15 |
 
-Forty-seven minutes cannot fit into three shards in less than 16 whole minutes, so this is the best split here. The planner:
+Forty-seven minutes cannot fit into three shards in less than 16 whole minutes. This is the best split there is. The planner:
 
 ```ts
 type Estimates = Record<string, number> // spec path -> p75 seconds for this suite, from the store
@@ -212,13 +212,13 @@ export function chooseShardCount(totalSeconds: number, targetSeconds: number, ma
 }
 ```
 
-The tie-break compares paths directly, not with `localeCompare`, because `localeCompare` can depend on the locale of the machine. With no estimates at all, every spec gets the same default, and the same planner becomes a split by count.
+The tie-break compares paths directly, not with `localeCompare`, because `localeCompare` can depend on the locale of the machine. And with no estimates at all, every spec gets the same default, so the same planner becomes a split by count.
 
-For the shard count, divide the total by the duration that you want for the step, and cap the result at the number of agents that you can get at the same time. Also cap it at the number of specs, so that no shard is ever empty. A shard that waits for an agent makes the run slower. A suite with no specs gets no shards, and the e2e job is skipped.
+For the shard count, divide the total by the duration that you want for the step. Cap the result at the number of agents that you can get at the same time, because a shard that waits for an agent makes the run slower. Cap it at the number of specs too, so that no shard is ever empty. A suite with no specs gets no shards, and the e2e job is skipped.
 
 One plan covers one suite. With more than one suite, run the planner once for each.
 
-Every shard must agree on the plan. If two shards compute different plans, some specs run twice, some never run, and nothing fails. So one plan job plans at the start of the pipeline. It writes `plan.json` with the snapshot time, the source of the estimates, and each shard's specs with their predicted seconds. It uploads that file and emits a matrix of shard numbers. In GitHub Actions:
+Every shard must agree on the plan. If two shards compute different plans, some specs run twice and some never run, and nothing fails to tell you. So a single plan job plans at the start of the pipeline. It writes `plan.json` with the snapshot time, the source of the estimates, and each shard's specs with their predicted seconds. Then it uploads that file and emits a matrix of shard numbers. In GitHub Actions:
 
 ```yaml
 jobs:
@@ -305,25 +305,25 @@ jobs:
         run: node ci/ingest-results.ts --plan plan.json --attempt '${{ github.run_attempt }}' results
 ```
 
-Set `fail-fast: false`. The default is `true`, and then one failed shard cancels every other shard in the matrix, and you lose their results.
+Set `fail-fast: false`. The default is `true`, which means one failed shard cancels every other shard in the matrix and throws away their results.
 
 Azure Pipelines has the same shape. The plan job sets an output variable with `##vso[task.setVariable variable=legs;isOutput=true]`, with a JSON object that has one key for each leg. The test job uses `strategy: matrix: $[ dependencies.plan.outputs['plan.legs'] ]`, where the second `plan` is the step name. Publish `plan.json` as a pipeline artifact, and give the upload and aggregate steps `condition: always()`.
 
 ## Rerun only the shards that failed
 
-Say that one of eight shards fails because of one flaky spec or a lost agent. You do not want to run the other seven again.
+Say that one of eight shards fails. Maybe one spec is flaky, or an agent lost its connection. Either way, you do not want to run the other seven again.
 
 Both platforms can rerun only the failed jobs. In GitHub Actions, "Re-run failed jobs" runs the failed jobs and the jobs that depend on them, and jobs outside the rerun keep their outputs from the previous attempt. In Azure Pipelines, a retry of a failed stage runs the failed jobs and the jobs that depend on them.
 
-That only helps if the rerun shard gets the same specs. Here it does: the plan job passed, so it does not run again, and its output and `plan.json` are still there. If each shard instead queried the store itself, a main run ingested between attempts would give the rerun shard a different list. It would skip specs and go green with part of the suite untested.
+That only helps if the rerun shard gets the same specs, and here it does. The plan job passed, so it does not run again, and its output and `plan.json` are still there. Compare a design where each shard queries the store itself. A main run that lands between attempts changes the estimates, the rerun shard computes a different list, and the run goes green with part of the suite never tested.
 
 You can also rerun only the failed specs inside a shard. On a later attempt, `github.run_attempt` is greater than 1. The shard downloads its JUnit from the previous attempt and runs only the specs with failures. If that attempt left no report, because the agent died or setup failed, it runs its full list.
 
-A spec that fails and then passes on a rerun is flaky. The rerun made the pipeline green, but it fixed nothing. The aggregate job runs again after a rerun, because it depends on the shards, so the store gets both attempts. [Smarter Retries](/blog/smarter-retries) gives the same rule for HTTP clients: a retry needs a limit and a record, or it hides the problem that it works around.
+A spec that fails and then passes on a rerun is flaky. The rerun made the pipeline green. It did not fix anything. Because the aggregate job depends on the shards, it runs again after a rerun, and the store gets both attempts. [Smarter Retries](/blog/smarter-retries) makes the same point about HTTP clients: a retry needs a limit and a record, or it hides the problem that it works around.
 
 ## 6. Analyze and close the loop
 
-The store earns its place here. Three queries cover the feedback loop. The first gives plan accuracy, imbalance, and setup share for each main run:
+This is where the store earns its place. Three queries cover the feedback loop, and the first gives plan accuracy, imbalance, and setup share for each main run:
 
 ```sql
 SELECT ru.run_id, ru.started_at,
@@ -381,7 +381,7 @@ HAVING count(*) FILTER (WHERE flaky) > 0
 ORDER BY flaky_pct DESC;
 ```
 
-Each number has an action. A high plan error means stale or noisy estimates. Split a spec when its estimate is longer than the target duration. Raise the shard count when the shards are balanced but too long and setup is a small share. When setup is a large share, make setup faster before you add shards. Give the regression commit to the team that owns the spec. Quarantine a spec when its flaky rate passes a threshold: it still runs, but it cannot block a merge, and someone owns the fix.
+Each number has an action. A high plan error means stale or noisy estimates. When a spec's estimate is longer than the target duration, split the spec. When the shards are balanced but too long and setup is a small share, raise the shard count. When setup is a large share, make setup faster before you add shards. Send the regression commit to the team that owns the spec. And when a spec's flaky rate passes a threshold, quarantine it: it still runs, it cannot block a merge, and someone owns the fix.
 
 ## Operating the store
 
@@ -399,24 +399,24 @@ GRANT INSERT ON runs, shards, results TO ci_ingest;
 
 **Indexes.** The estimate and analysis queries filter runs by branch and time and look up results by spec. The indexes on `(branch, started_at)` and `(spec_path)` cover those paths.
 
-**Outages.** The store must never block the pipeline. The plan job connects with a short timeout. If the query fails, it uses the estimates that the last good main plan saved to the CI cache. If there is no cache, it falls back to a split by count. It records the source in `plan.json`. The ingest step has `continue-on-error`, and a backfill loads the missed artifacts later.
+**Outages.** The store must never block the pipeline. The plan job connects with a short timeout. If the query fails, it uses the estimates that the last good main plan saved to the CI cache, and if there is no cache, it falls back to a split by count. Either way, it records the source in `plan.json`. On the other end, the ingest step has `continue-on-error`, and a backfill loads any missed artifacts later.
 
 ## Bootstrap and earlier maturity levels
 
-On day one the store is empty, and the planner falls back to a split by count. Turn on instrumentation and ingest at the same time. After a week or two of main runs, the estimates take over. If your pipeline already uploads JUnit artifacts, a backfill script can load past main runs, and you do not have to wait.
+On day one the store is empty, and the planner falls back to a split by count. That is fine. Turn on instrumentation and ingest at the same time, and after a week or two of main runs the estimates take over. If your pipeline already uploads JUnit artifacts, you do not even have to wait: a backfill script can load past main runs.
 
-Teams often reach this design in steps. The first step keeps only the latest timings file in the CI system. In GitHub Actions, that file goes into `actions/cache` under a key with the run ID, and the plan restores it with a prefix restore key, or it downloads the artifact of the last successful main run. In Azure Pipelines, `DownloadPipelineArtifact@2` with `runVersion: latestFromBranch` gets it. This keeps no history, and GitHub removes cache entries that nobody has accessed in seven days. The second step writes one immutable JSON Lines file for each run attempt to blob storage. That gives you history, but each question needs a new script. A queryable store replaces both, and the cache stays as the fallback.
+Teams often reach this design in steps. The first step keeps only the latest timings file in the CI system. In GitHub Actions, that file goes into `actions/cache` under a key with the run ID, and the plan restores it with a prefix restore key, or it downloads the artifact of the last successful main run. In Azure Pipelines, `DownloadPipelineArtifact@2` with `runVersion: latestFromBranch` gets it. This keeps no history, and GitHub removes cache entries that nobody has accessed in seven days. The second step writes one immutable JSON Lines file for each run attempt to blob storage. Now you have history, but every new question needs a new script. A queryable store replaces both steps, and the cache stays on as the fallback.
 
 ## Static plans, queues, and managed tools
 
-This design is a static plan: the pipeline decides at the start which shard runs which specs. The alternative is a dynamic queue, where each machine takes the next spec when it is free. A queue handles bad estimates and slow agents well. But its coordinator is a service in the critical path of every pull request, and which machine ran which spec depends on timing, so a rerun cannot simply repeat the first attempt.
+This design is a static plan. The pipeline decides at the start which shard runs which specs. The alternative is a dynamic queue, where each machine takes the next spec when it is free. Queues handle bad estimates and slow agents well. They also put a coordinator service in the critical path of every pull request, and because which machine ran which spec depends on timing, a rerun cannot simply repeat the first attempt.
 
 Managed tools mostly use queues. Cypress Cloud balances specs with `cypress run --record --parallel`. Its documentation says that it decides which spec runs on each machine from data from previous runs, and that each machine pulls the next spec from a shared queue. It can also rerun only failed specs or tests. Knapsack Pro splits tests dynamically from the execution times of previous CI runs, and its "Retry only Failures" mode runs only the tests that failed on that node last time. Currents balances Playwright tests from historical execution data.
 
-For many teams these products are the right choice. But the duration history lives in the vendor's service, and the flags, reporters, and rerun behavior belong to the vendor. If you leave, you lose the history that made the split good.
+For many teams these products are the right choice. The catch is ownership. The duration history lives in the vendor's service, and the flags, reporters, and rerun behavior belong to the vendor. If you leave, you lose the history that made the split good.
 
 ## What owning it costs
 
-Owning this costs one database, three tables, two roles, and a few short scripts: shard metadata, ingest, and the planner. You also own the backups, the retention job, and a dashboard over three queries. A managed service gives you a queue and dashboards on the first day, and you pay in money and in data that lives somewhere else.
+Owning this costs one database, three tables, two roles, and a few short scripts for shard metadata, ingest, and planning. You also own the backups, the retention job, and a dashboard over three queries. A managed service gives you a queue and dashboards on the first day. You pay for them in money, and in data that lives somewhere else.
 
-In the terms of [CI Is a Framework, Not a Library](/blog/ci-is-a-framework-not-a-library), sharding belongs to the pipeline. Projects only promise to write JUnit and to accept a list of specs. The pipeline owns the record, the estimates, the plan, and the rerun. With the history in a store that you can query, the plan stops being a guess, and every question about the suite is one query away.
+In the terms of [CI Is a Framework, Not a Library](/blog/ci-is-a-framework-not-a-library), sharding belongs to the pipeline. Projects only promise to write JUnit and to accept a list of specs. The pipeline owns the rest: the record, the estimates, the plan, and the rerun. Put the history in a store that you can query, and the plan stops being a guess.
