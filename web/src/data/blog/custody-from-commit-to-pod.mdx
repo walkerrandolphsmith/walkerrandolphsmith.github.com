@@ -122,7 +122,7 @@ jobs:
       id-token: write
     steps:
       # ... build, push to the development registry, and set DIGEST
-      - uses: sigstore/cosign-installer@v3
+      - uses: sigstore/cosign-installer@v4
       - run: cosign sign --yes "$DEV_REGISTRY/orders-api@$DIGEST"
       - run: |
           cosign attest --yes --type slsaprovenance1 \
