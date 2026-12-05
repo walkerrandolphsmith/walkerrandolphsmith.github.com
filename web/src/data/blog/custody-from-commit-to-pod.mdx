@@ -167,6 +167,8 @@ The `main-only.cue` policy checks the ref that the predicate records:
 predicate: buildDefinition: externalParameters: workflow: ref: "refs/heads/main"
 ```
 
+A key-signed image from Azure DevOps verifies with `cosign verify --key azurekms://kv-signing.vault.azure.net/release-signing`, and `cosign verify-attestation --key` takes the same key. The admission policy then needs a key-based attestor instead of the keyless one.
+
 A common first design for this gate is a tag filter: mirror with skopeo only the tags that match `main-*`. That filter is still a useful cheap first pass, because it keeps feature-branch builds out of the work queue. It is not the control. The signature check is the control.
 
 Then the copy. A signature is a separate artifact in the registry. Cosign v3 stores signatures and attestations as OCI referrers of the image digest by default, and older versions used `.sig` and `.att` tags. `skopeo copy` copies the image and nothing that refers to it. After a plain skopeo copy, the production registry holds an unsigned image. Copy the image together with its referrers:
@@ -248,7 +250,7 @@ The application side starts at the pod. The container status records the image d
 kubectl get pod orders-api-7d9f6 -o jsonpath='{.status.containerStatuses[*].imageID}'
 ```
 
-Run `cosign verify` against that digest in the production registry. The certificate in the verified signature carries the source repository and the commit SHA, and the verified attestation carries the ref and the run that built it. A tag or a label can say the same thing, but no identity that only main can use has signed it.
+Run `cosign verify` against that digest in the production registry. For a keyless signature, the certificate carries the source repository and the commit SHA, and the verified attestation carries the ref and the run that built it. A key-based signature has no Fulcio certificate, so the commit comes only from the attestation, which the main-only signing identity signed. A tag or a label can say the same thing, but no identity that only main can use has signed it.
 
 The GitOps side starts at the Kustomization. Flux records the source revision that it last applied, in the form `branch@sha1:commit`:
 
@@ -263,7 +265,7 @@ status:
       message: 'Applied revision: main@sha1:3b9d0e7c41f2...'
 ```
 
-That commit is a merge on the protected main branch of the GitOps repository. The pull request that produced it shows the digest change, the reviewers, and the approval. If `lastAttemptedRevision` differs from `lastAppliedRevision`, the newest change has not converged, and production still runs the older revision. Check that first when someone says "but I merged it".
+That commit is a merge on the protected main branch of the GitOps repository. The pull request that produced it shows the digest change, the reviewers, and the approval. If `lastAttemptedRevision` differs from `lastAppliedRevision`, the newest change has not converged. The cluster may still run the older revision, or it may be partway through applying the new one. The pod's `imageID` is the ground truth for what runs. Check that first when someone says "but I merged it".
 
 Read forward, the chain is a reviewed application merge, a build on main, a signature from the main-branch identity, a verified promotion, a reviewed GitOps merge, and a reconcile. Read backward, each link names the one before it.
 
