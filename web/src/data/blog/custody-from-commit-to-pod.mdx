@@ -105,9 +105,9 @@ The GitOps repository needs the same rules. Its pull request is the approval to 
 
 ## Sign the digest on main
 
-With branch protection in place, "built from main" can become evidence instead of a naming convention. The release pipeline on main signs the digest that it pushed. The promotion job and the cluster check the signature and who produced it.
+With branch protection in place, "built from main" can become evidence instead of a naming convention. The release pipeline on main signs the digest that it pushed. The promotion job checks the signature and who produced it before anything reaches production.
 
-On GitHub Actions, keyless signing is the simplest form. The workflow requests an OIDC token, cosign exchanges it with Fulcio for a short-lived certificate, and the signature is recorded in the Rekor transparency log. The certificate's identity is the workflow file at the ref that ran it, for example `https://github.com/example-org/orders-api/.github/workflows/release.yml@refs/heads/main`. The certificate also carries the source repository ref and the commit SHA as extensions. GitHub's token sets those values, not the build script, so the builder cannot claim a different branch. The same workflow run from a feature branch gets a certificate that ends in that branch's ref, and the verifiers below reject it.
+On GitHub Actions, keyless signing is the simplest form. The workflow requests an OIDC token, cosign exchanges it with Fulcio for a short-lived certificate, and the signature is recorded in the Rekor transparency log. The certificate's identity is the workflow file at the ref that ran it, for example `https://github.com/example-org/orders-api/.github/workflows/release.yml@refs/heads/main`. The certificate also carries the source repository ref and the commit SHA as extensions. GitHub's token sets those values, not the build script, so the builder cannot claim a different branch. The same workflow run from a feature branch gets a certificate that ends in that branch's ref, and the promotion check below rejects it.
 
 ```yaml
 # .github/workflows/release.yml (excerpt)
@@ -167,7 +167,7 @@ The `main-only.cue` policy checks the ref that the predicate records:
 predicate: buildDefinition: externalParameters: workflow: ref: "refs/heads/main"
 ```
 
-A key-signed image from Azure DevOps verifies with `cosign verify --key azurekms://kv-signing.vault.azure.net/release-signing`, and `cosign verify-attestation --key` takes the same key. The admission policy then needs a key-based attestor instead of the keyless one.
+A key-signed image from Azure DevOps verifies with `cosign verify --key azurekms://kv-signing.vault.azure.net/release-signing`, and `cosign verify-attestation --key` takes the same key.
 
 A common first design for this gate is a tag filter: mirror with skopeo only the tags that match `main-*`. That filter is still a useful cheap first pass, because it keeps feature-branch builds out of the work queue. It is not the control. The signature check is the control.
 
@@ -179,66 +179,11 @@ oras copy -r "$DEV_REGISTRY/orders-api@$DIGEST" "$PROD_REGISTRY/orders-api:main-
 
 `cosign copy` did this for the tag-based layout, but cosign now marks it deprecated and points to `oras copy -r`. If you keep skopeo for the image bytes, copy the signature artifacts in a second step. Either way, run `cosign tree` against the production reference to confirm that they arrived. Azure Container Registry supports the OCI referrers API, so they still point at the same digest.
 
-## Verify again at admission
+## Only signed things arrive
 
-The promotion gate protects the normal path. Admission control protects the cluster from every other path: a manual `kubectl run`, a wrong overlay, or an image pushed into the production registry by hand.
+With the promotion gate in place, only verified digests reach production. The production registry is the only registry that production can pull from, as [One Registry for Production](/blog/one-registry-for-production) describes, and the promotion job is the only way into that registry. The job copies a digest only after its signature and provenance verify. So the bytes that can reach a pod are bytes that the main-branch identity signed.
 
-On AKS, the options are Kyverno, the Sigstore policy-controller, or Ratify with Gatekeeper. With Kyverno, an `ImageValidatingPolicy` checks every pod image from the production registry against the same anchored identity. It replaces the `verifyImages` rule in a `ClusterPolicy`:
-
-```yaml
-apiVersion: policies.kyverno.io/v1
-kind: ImageValidatingPolicy
-metadata:
-  name: require-main-signature
-spec:
-  validationActions: [Deny]
-  matchConstraints:
-    resourceRules:
-      - apiGroups: ['']
-        apiVersions: ['v1']
-        resources: ['pods']
-        operations: ['CREATE', 'UPDATE']
-  matchImageReferences:
-    - glob: 'prodregistry.azurecr.io/*'
-  attestors:
-    - name: main
-      cosign:
-        keyless:
-          identities:
-            - issuer: 'https://token.actions.githubusercontent.com'
-              subjectRegExp: '^https://github\.com/example-org/[^/]+/\.github/workflows/release\.yml@refs/heads/main$'
-        ctlog:
-          url: 'https://rekor.sigstore.dev'
-  validations:
-    - expression: >-
-        images.containers.map(image, verifyImageSignatures(image, [attestors.main])).all(e, e > 0)
-      message: 'Image is not signed by a main-branch release workflow'
-```
-
-Start the policy in `Audit` to find unsigned images that already run, and then switch it to `Deny`.
-
-Verify the inputs to Flux as well. When the manifests themselves ship as an OCI artifact, the `OCIRepository` can refuse an artifact that the GitOps repository's main branch did not sign. Both `matchOIDCIdentity` fields are regular expressions:
-
-```yaml
-apiVersion: source.toolkit.fluxcd.io/v1
-kind: OCIRepository
-metadata:
-  name: platform-manifests
-  namespace: flux-system
-spec:
-  interval: 5m
-  url: oci://prodregistry.azurecr.io/manifests/platform
-  ref:
-    tag: production
-  provider: azure
-  verify:
-    provider: cosign
-    matchOIDCIdentity:
-      - issuer: '^https://token\.actions\.githubusercontent\.com$'
-        subject: '^https://github\.com/example-org/gitops/\.github/workflows/publish\.yml@refs/heads/main$'
-```
-
-When Flux reads a `GitRepository` directly, it can verify OpenPGP signatures on commits instead.
+That is a property of the path, not of the cluster. Someone who can push to the production registry by hand steps around it. Admission control, such as a Kyverno policy that verifies the signature of every pod image, is the layer that makes the cluster itself enforce the signature. A follow-up post covers that layer: how to make the cosign signature respected at admission, alongside the exclusive-pull policy.
 
 ## Trace production back to both SHAs
 
@@ -275,12 +220,18 @@ An unanchored identity pattern is the most common mistake, and it fails open. A 
 
 Signing does not protect main. A team that adds cosign and skips branch protection has good proof that something reached main, and no proof that anyone reviewed it. If an administrator can bypass the ruleset, the signature inherits that gap. Branch protection carries the trust, and the signature only makes it checkable after the fact.
 
-Signatures that do not travel cause slow failures. The first copy with a tool that ignores referrers produces an unsigned production image. Admission then blocks it, and someone under pressure turns the policy to `Audit` to restore service. Test the copy step on purpose, and alert when admission is in audit mode for longer than a migration needs.
+Signatures that do not travel break the chain quietly. The first copy with a tool that ignores referrers produces an unsigned production image, and nothing in the promotion path notices. Run `cosign tree` against the production reference after every copy, and treat a missing signature as a failed promotion. Once admission control enforces signatures, the same gap becomes an outage, which the follow-up covers.
 
-Keys move the problem to custody. With key-based signing, anyone who can use the key can sign anything as main. Rotation needs an overlap window, because the promotion job and the admission policy must trust the old and the new public key until every running image is signed by the new one. Keyless signing has its own cost: the public Sigstore instance writes the certificate, with the repository name, into a public log. Check that this is acceptable for a private repository.
+Keys move the problem to custody. With key-based signing, anyone who can use the key can sign anything as main. Rotation needs an overlap window, because every verifier must trust the old and the new public key until every running image is signed by the new one. Keyless signing has its own cost: the public Sigstore instance writes the certificate, with the repository name, into a public log. Check that this is acceptable for a private repository.
 
-Mirrored third-party images have no main-branch identity to sign them. Keep them under a distinct prefix, pin their digests, and give the admission policy a separate rule for them on purpose.
+Mirrored third-party images have no main-branch identity to sign them. Keep them under a distinct prefix, pin their digests, and verify them under a separate rule on purpose.
+
+## The 2 AM question
+
+Mandatory independent review and a signature that only main can produce raise an obvious question. How does an emergency fix ship at 2 AM, when the only person awake is its author? The answer cannot be an administrator who quietly bypasses the ruleset, because that voids every claim in this post. It needs a defined break-glass path: a named bypass that few people hold, that logs who used it and why, and that triggers a review after the fact. That path deserves its own design, and it is part of the follow-up series.
 
 ## What the chain buys
 
-The pull model keeps cluster credentials inside the cluster and makes Git the only way to change what runs. The digest pin makes each deploy a one-line, reviewable diff. Branch protection makes main mean "reviewed by someone other than the author, and by an owner of the code". The signature makes "built from main" a fact that a machine checks at promotion and again at admission. The tag and the label are no longer part of the proof. When the auditor points at the pod, both answers are a command away.
+The move to the pull model also changed how often we ship. Release volume grew 14x after the move. I cannot honestly credit all of that to the pull model. Part of it came from the zero-downtime rollouts that Kubernetes provides, which made a deploy cheap enough to do often. The pull model made each of those deploys a reviewed merge instead of a pipeline that held cluster credentials.
+
+The pull model keeps cluster credentials inside the cluster and makes Git the only way to change what runs. The digest pin makes each deploy a one-line, reviewable diff. Branch protection makes main mean "reviewed by someone other than the author, and by an owner of the code". The signature makes "built from main" a fact that a machine checks before anything reaches the production registry. The tag and the label are no longer part of the proof. When the auditor points at the pod, both answers are a command away.
