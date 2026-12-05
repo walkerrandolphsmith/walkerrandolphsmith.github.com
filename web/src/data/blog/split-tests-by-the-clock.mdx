@@ -130,14 +130,16 @@ Each shard uploads its JUnit files and metadata as an artifact. The upload must 
 
 A final aggregate job waits for all shards and always runs. For every run, it merges the JUnit files into one report for the pull request. It also merges coverage before any threshold check, because no single shard has enough coverage to pass a threshold for the whole suite.
 
+After a rerun, the run still holds the artifacts of the earlier attempt. The merge keeps only the latest attempt of each shard, so a green rerun does not still show the old failure.
+
 On main only, it inserts the rows into the store. Each aggregator inserts only the rows of its own attempt, in one transaction. The primary keys reject a second copy, so a repeated ingest cannot count a run twice. The ingest step must not fail the pipeline. If the store is down, the artifacts are still there, and a backfill can load them later.
 
 ## 4. Estimate
 
-The plan job runs one query. It takes the 75th percentile of spec wall time over the last twenty passing first-attempt main runs of each spec, for the runner class that the shards will use:
+The plan job runs one query for each suite. It takes the 75th percentile of spec wall time over the last twenty passing first-attempt main runs of each spec in that suite, for the runner class that the shards will use:
 
 ```sql
--- $1 = the snapshot time for this plan, $2 = the runner class of the shards
+-- $1 = the snapshot time for this plan, $2 = the runner class of the shards, $3 = the suite
 WITH samples AS (
   SELECT r.suite, r.spec_path, r.wall_seconds,
          row_number() OVER (
@@ -152,6 +154,7 @@ WITH samples AS (
     AND ru.attempt = 1
     AND ru.ingested_at <= $1
     AND s.runner_class = $2
+    AND r.suite = $3
     AND r.test_title = ''
     AND r.status = 'passed'
 )
@@ -180,7 +183,7 @@ The planner uses an old algorithm called longest processing time first. Sort the
 Forty-seven minutes cannot fit into three shards in less than 16 whole minutes, so this is the best split here. The planner:
 
 ```ts
-type Estimates = Record<string, number> // spec path -> p75 seconds from the store
+type Estimates = Record<string, number> // spec path -> p75 seconds for this suite, from the store
 type Planned = { path: string; predictedSeconds: number }
 
 export function planShards(specs: string[], estimates: Estimates, shardCount: number) {
@@ -204,14 +207,16 @@ export function planShards(specs: string[], estimates: Estimates, shardCount: nu
   return shards
 }
 
-export function chooseShardCount(totalSeconds: number, targetSeconds: number, maxShards: number) {
-  return Math.min(maxShards, Math.max(1, Math.ceil(totalSeconds / targetSeconds)))
+export function chooseShardCount(totalSeconds: number, targetSeconds: number, maxShards: number, specCount: number) {
+  return Math.min(maxShards, specCount, Math.max(1, Math.ceil(totalSeconds / targetSeconds)))
 }
 ```
 
 The tie-break compares paths directly, not with `localeCompare`, because `localeCompare` can depend on the locale of the machine. With no estimates at all, every spec gets the same default, and the same planner becomes a split by count.
 
-For the shard count, divide the total by the duration that you want for the step, and cap the result at the number of agents that you can get at the same time. A shard that waits for an agent makes the run slower.
+For the shard count, divide the total by the duration that you want for the step, and cap the result at the number of agents that you can get at the same time. Also cap it at the number of specs, so that no shard is ever empty. A shard that waits for an agent makes the run slower.
+
+One plan covers one suite. With more than one suite, run the planner once for each.
 
 Every shard must agree on the plan. If two shards compute different plans, some specs run twice, some never run, and nothing fails. So one plan job plans at the start of the pipeline. It writes `plan.json` with the snapshot time, the source of the estimates, and each shard's specs with their predicted seconds. It uploads that file and emits a matrix of shard numbers. In GitHub Actions:
 
@@ -228,11 +233,12 @@ jobs:
           path: estimates.json
           key: e2e-estimates-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: e2e-estimates-
+      - run: npm ci
       - id: plan
         # Connects as ci_planner. Uses the store, then the cached estimates,
         # then a split by count. A store error never fails this step.
         run: |
-          node ci/plan-shards.ts --runner-class ubuntu-latest --target-minutes 10 --max-shards 8 > plan.json
+          node ci/plan-shards.ts --suite e2e --runner-class ubuntu-latest --target-minutes 10 --max-shards 8 > plan.json
           echo "matrix=$(jq -c '{shard: [range(0; .shards | length)]}' plan.json)" >> "$GITHUB_OUTPUT"
           echo "source=$(jq -r .source plan.json)" >> "$GITHUB_OUTPUT"
       - if: github.ref == 'refs/heads/main' && steps.plan.outputs.source == 'store'
@@ -278,6 +284,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+      - run: npm ci
       - uses: actions/download-artifact@v8
         with:
           pattern: results-shard-*
@@ -285,7 +292,9 @@ jobs:
       - uses: actions/download-artifact@v8
         with:
           name: shard-plan
-      - run: node ci/merge-junit.ts results > junit.xml
+      - name: Merge the latest attempt of each shard
+        # A rerun leaves the earlier attempt's artifacts in results/ too.
+        run: node ci/merge-junit.ts --latest-attempt-only results > junit.xml
       - name: Ingest this attempt
         if: github.ref == 'refs/heads/main'
         continue-on-error: true
@@ -330,41 +339,41 @@ The second finds, for each spec, the commit where it got slower. It compares the
 
 ```sql
 WITH spec_runs AS (
-  SELECT r.spec_path, ru.commit_sha, ru.started_at,
+  SELECT r.suite, r.spec_path, ru.commit_sha, ru.started_at,
          avg(r.wall_seconds) OVER before_run AS before_avg,
          avg(r.wall_seconds) OVER from_run   AS after_avg
   FROM results r
   JOIN runs ru ON ru.run_id = r.run_id AND ru.attempt = r.attempt
   WHERE ru.branch = 'main' AND r.attempt = 1
     AND r.test_title = '' AND r.status = 'passed'
-  WINDOW before_run AS (PARTITION BY r.spec_path ORDER BY ru.started_at
+  WINDOW before_run AS (PARTITION BY r.suite, r.spec_path ORDER BY ru.started_at
                         ROWS BETWEEN 10 PRECEDING AND 1 PRECEDING),
-         from_run   AS (PARTITION BY r.spec_path ORDER BY ru.started_at
+         from_run   AS (PARTITION BY r.suite, r.spec_path ORDER BY ru.started_at
                         ROWS BETWEEN CURRENT ROW AND 4 FOLLOWING)
 )
-SELECT DISTINCT ON (spec_path) spec_path, commit_sha, started_at, before_avg, after_avg
+SELECT DISTINCT ON (suite, spec_path) suite, spec_path, commit_sha, started_at, before_avg, after_avg
 FROM spec_runs
 WHERE after_avg > 1.3 * before_avg
-ORDER BY spec_path, after_avg / before_avg DESC;
+ORDER BY suite, spec_path, after_avg / before_avg DESC;
 ```
 
 The third gives the flaky rate for each spec: the share of runs in which the spec both failed and passed.
 
 ```sql
-SELECT spec_path,
+SELECT suite, spec_path,
        count(*) FILTER (WHERE flaky) AS flaky_runs,
        count(*) AS runs,
        round(100.0 * count(*) FILTER (WHERE flaky) / count(*), 1) AS flaky_pct
 FROM (
-  SELECT r.run_id, r.spec_path,
+  SELECT r.run_id, r.suite, r.spec_path,
          bool_or(r.status = 'failed') AND bool_or(r.status = 'passed') AS flaky
   FROM results r
   JOIN runs ru ON ru.run_id = r.run_id AND ru.attempt = r.attempt
   WHERE ru.branch = 'main' AND r.test_title = ''
     AND ru.started_at > now() - interval '30 days'
-  GROUP BY r.run_id, r.spec_path
+  GROUP BY r.run_id, r.suite, r.spec_path
 ) AS per_run
-GROUP BY spec_path
+GROUP BY suite, spec_path
 HAVING count(*) FILTER (WHERE flaky) > 0
 ORDER BY flaky_pct DESC;
 ```
