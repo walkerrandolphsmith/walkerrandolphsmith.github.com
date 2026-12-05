@@ -1,11 +1,11 @@
 {
-  "ci-cd": 11,
+  "ci-cd": 12,
   "platform-engineering": 25,
-  "developer-experience": 8,
+  "developer-experience": 9,
   "security-compliance": 15,
   "ai-engineering": 3,
   "system-design": 8,
   "distributed-systems": 6,
-  "performance-reliability": 6,
+  "performance-reliability": 7,
   "engineering-leadership": 3
 }
