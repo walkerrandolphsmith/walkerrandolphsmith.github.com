@@ -1,0 +1,225 @@
+---
+title: 'Custody From Commit to Pod: GitOps Pulls Only What Main Signed'
+date: 2026-12-05
+tags: ['ci-cd', 'security-compliance', 'platform-engineering']
+draft: false
+excerpt: |
+  GitOps is a pull model: a controller in the cluster reads the declared state and reconciles the live state toward it. That loop answers "what should run". It does not answer "did this build come from main". This post covers both. It walks through the reconciliation loop, digests pinned in Kustomizations, branch protection as the root of trust, and cosign signatures that travel with the image into a production ACR. It ends with how to trace a running pod back to the application commit and the GitOps change that shipped it.
+---
+
+An auditor points at a pod in production and asks two questions. Which commit of the application code is this? Who approved putting it here? On many platforms, the honest answer starts with "probably". The image tag says `main-3b9d0e7`, and the tag is the only evidence.
+
+A tag is a name, not evidence. Anyone with push rights on the registry can create a tag called `main-anything`, and an image label says whatever the builder wrote. This post describes a delivery path where each answer comes from something harder to forge: a reviewed merge, a signature that only the main branch can produce, and a reconciler that applies only what Git declares.
+
+## Push or pull
+
+In the push model, CI runs `kubectl apply` or `helm upgrade` at the end of a pipeline. So CI holds a credential for the cluster, outside the cluster. Every pipeline that can reach that credential can change production. The CI agents must also reach the cluster API.
+
+In the pull model, a controller runs inside the cluster. It reads manifests, custom resource definitions, and Kustomizations from a source, such as a GitHub repository or an OCI artifact. Then it applies the difference between that source and the live state. The controller needs only outbound read access to the source and the registry. Nothing outside the cluster holds a credential that can change the cluster. CI needs one right: to open a pull request.
+
+Flux is the controller on the platform I describe here. Its source controller fetches a `GitRepository` or an `OCIRepository`, and its kustomize controller applies `Kustomization` objects from that source. Each `Kustomization` can apply as a dedicated service account, so a tenant's manifests apply with that tenant's rights, not with the controller's.
+
+[Reconcilers Without Standing Privilege](/blog/reconcilers-without-standing-privilege) rejects a standing controller for rare work that needs administrator rights across several external systems. A GitOps controller has the other profile. Its work is constant, and its privilege stops at the edge of the cluster that it runs in.
+
+## The reconciliation loop
+
+The loop has three steps, and it repeats them on an interval and on every change to the source.
+
+1. Read the desired state at a specific revision of the source.
+2. Read the actual state of the objects that the desired state declares.
+3. Apply the difference, and report the result.
+
+Drift correction comes free with the loop. If someone runs `kubectl edit` on a deployment that Flux manages, the next reconcile puts the declared value back. A change that is not in Git does not survive. Flux also keeps an inventory of what it applied. With pruning on, an object that you remove from Git leaves the cluster too.
+
+"Converged" has a precise meaning. The kustomize controller applied a specific source revision. The health checks of the applied objects passed. The `Ready` condition is true. Until the reconciliation succeeds, the revision is attempted, not applied. That distinction matters later, when we trace production back to Git.
+
+## The loop is a concept, and Kubernetes is one runtime
+
+Flux itself runs as a set of Kubernetes controllers. The model does not need Kubernetes, though. Put a timer on a virtual machine that pulls a repository at a pinned revision and applies it, and you have the same loop. `ansible-pull` is that loop for configuration management: each host pulls a playbook from Git and runs it locally, and nothing pushes into the host.
+
+The reverse is also true. Flux in a cluster can reconcile things that are not Kubernetes workloads. A Terraform controller, such as tofu-controller, reconciles infrastructure from a custom resource on the same loop.
+
+Kubernetes gives you the runtime for the loop out of the box: a declarative API, status conditions, events, and a controller pattern that handles retries. The loop itself is the portable part. Desired state lives in a reviewed source. An agent close to the target pulls it, converges the target, and reports what it applied.
+
+## Pin digests, not tags
+
+The desired state must say exactly which bytes to run. A tag such as `1.4.2` or `main-3b9d0e7` is a mutable pointer. It can move to new bytes, and the manifest does not change when it moves. A digest is the hash of the image manifest. It cannot point to other bytes.
+
+Kustomize has a field for this. The `images` list in a Kustomization overrides the image reference without a patch:
+
+```yaml
+# overlays/production/orders-api/kustomization.yaml
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../../../base/orders-api
+images:
+  - name: orders-api
+    newName: prodregistry.azurecr.io/orders-api
+    digest: sha256:9f2c4e1a...
+```
+
+The Flux `Kustomization` resource has the same `images` field, with the same `name`, `newName`, `newTag`, and `digest` keys. You can set the pin there instead.
+
+A digest pin makes the deploy reviewable. The promotion pull request changes one line. The diff says that this overlay moves from one digest to another, and nothing else can change what runs. [Release Binding](/blog/release-binding-from-digest-to-deploy) describes how a build's digests get into those overlays. This post is about what makes a digest trustworthy enough to pin. A merged pin is a deploy, but not always a release. [Decoupling Deployments from Releases](/blog/decouple-deployments-from-releases) covers that difference.
+
+## Branch protection is the root of trust
+
+Everything after this section depends on one claim. Someone other than the author reviewed and approved everything on the main branch. If that claim is false, a signature from main proves only that someone pushed to main. Signing does not protect main. Branch protection does.
+
+People often quote SOC 2 here, so be accurate about it. The change management criterion, CC8.1, requires that changes to infrastructure, data, software, and procedures are authorized, tested, approved, and implemented in a controlled way. SOC 2 does not set a number of reviewers. Peer review by at least one person other than the author is the common way to meet the criterion, and auditors expect evidence of it. I treat one independent approval as the floor. A required review from a code owner of the changed paths is better, because the approval then comes from someone accountable for that code.
+
+On GitHub, use a ruleset on the default branch. Rulesets are the newer form of branch protection. They apply to administrators too, unless an administrator is on the bypass list. The settings that carry the claim:
+
+- Require a pull request before merging. No direct pushes to main.
+- Required approvals: at least 1. GitHub does not let a pull request's author approve it.
+- Require review from Code Owners.
+- Dismiss stale pull request approvals when new commits are pushed. An approval applies to the code that the reviewer saw.
+- Require approval of the most recent reviewable push. Without it, a reviewer can push a final commit to someone else's pull request and approve their own change.
+- Require status checks to pass before merging, with the build and the tests as required checks.
+- An empty bypass list. In classic branch protection, the equivalent is "Do not allow bypassing the above settings".
+- Block force pushes and restrict deletions.
+
+Azure DevOps has equivalent branch policies on `main`:
+
+- Require a minimum number of reviewers: at least 1.
+- Clear "Allow requestors to approve their own changes".
+- Turn on "Prohibit the most recent pusher from approving their own changes".
+- When new changes are pushed, reset all approval votes.
+- Automatically included reviewers, made required and scoped by path. This is how Azure DevOps expresses code owners, because it has no CODEOWNERS file.
+- Build validation, with the build pipeline as a required policy.
+- Deny "Bypass policies when completing pull requests", "Bypass policies when pushing", and "Force push (rewrite history, delete branches and tags)" to everyone, administrators included.
+
+Two files need more protection than the rest. The CODEOWNERS file decides who must review, and the release workflow decides what gets signed and how. Give both a narrow owner, such as the platform team, so that a change to either needs that team's approval:
+
+```text
+# .github/CODEOWNERS
+/.github/CODEOWNERS      @example-org/platform
+/.github/workflows/      @example-org/platform
+/src/                    @example-org/orders-team
+```
+
+In Azure DevOps, the same protection is a required reviewer policy on the paths of the pipeline YAML and its templates.
+
+The GitOps repository needs the same rules. Its pull request is the approval to deploy, and the merge is the event that Flux acts on.
+
+## Sign the digest on main
+
+With branch protection in place, "built from main" can become evidence instead of a naming convention. The release pipeline on main signs the digest that it pushed. The promotion job checks the signature and who produced it before anything reaches production.
+
+On GitHub Actions, keyless signing is the simplest form. The workflow requests an OIDC token. Cosign exchanges that token with Fulcio for a short-lived certificate, and it records the signature in the Rekor transparency log. The certificate's identity is the workflow file at the ref that ran it, for example `https://github.com/example-org/orders-api/.github/workflows/release.yml@refs/heads/main`. The certificate also carries the source repository ref and the commit SHA as extensions. GitHub's token sets those values, not the build script, so the builder cannot claim a different branch. The same workflow run from a feature branch gets a certificate that ends in that branch's ref, and the promotion check below rejects it.
+
+```yaml
+# .github/workflows/release.yml (excerpt)
+on:
+  push:
+    branches: [main]
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      # ... build, push to the development registry, and set DIGEST
+      - uses: sigstore/cosign-installer@v4
+      - run: cosign sign --yes "$DEV_REGISTRY/orders-api@$DIGEST"
+      - run: |
+          cosign attest --yes --type slsaprovenance1 \
+            --predicate provenance.json \
+            "$DEV_REGISTRY/orders-api@$DIGEST"
+```
+
+The attestation is an in-toto statement about the digest. The in-toto project defines an open format for software supply chain metadata. An in-toto statement names an artifact by its digest and attaches a typed claim about it, called the predicate. Here, the predicate records the source repository, the ref, the commit, and the run that built the image. For keyless signing on GitHub, most of that is already in the certificate, and the attestation adds the build details. For key-based signing, the attestation is where the commit and ref live.
+
+The public Sigstore instance does not accept Azure DevOps as an identity provider. So a pipeline there signs with a key. Keep the key in Azure Key Vault and sign with it in place. The private key never leaves the vault:
+
+```bash
+cosign sign --yes --key azurekms://kv-signing.vault.azure.net/release-signing \
+  "$DEV_REGISTRY/orders-api@$DIGEST"
+```
+
+Now the control is the custody of the key, not the key itself. Grant the sign permission on that key to one identity: the workload identity federation service connection that the main-branch release pipeline uses. Put a branch control check on that service connection that allows only `refs/heads/main` and verifies that the branch is protected. Limit which pipelines may use the connection. A pipeline on a feature branch then cannot get a token that can sign. [The Key Signs, the Token Works](/blog/the-key-signs-the-token-works) and [Custody, Not Cryptography](/blog/custody-not-cryptography) cover the custody side of keys in more depth.
+
+## Verify before promotion, copy what travels
+
+Production pulls from one registry, and a job promotes images into it, as [One Registry for Production](/blog/one-registry-for-production) describes. This design adds a gate: the promotion job verifies the signature and the provenance before it copies a digest.
+
+```bash
+IDENTITY='^https://github\.com/example-org/orders-api/\.github/workflows/release\.yml@refs/heads/main$'
+ISSUER='https://token.actions.githubusercontent.com'
+
+cosign verify \
+  --certificate-identity-regexp "$IDENTITY" \
+  --certificate-oidc-issuer "$ISSUER" \
+  "$DEV_REGISTRY/orders-api@$DIGEST"
+
+cosign verify-attestation --type slsaprovenance1 \
+  --certificate-identity-regexp "$IDENTITY" \
+  --certificate-oidc-issuer "$ISSUER" \
+  --policy main-only.cue \
+  "$DEV_REGISTRY/orders-api@$DIGEST"
+```
+
+The `main-only.cue` policy checks the ref that the predicate records:
+
+```text
+predicate: buildDefinition: externalParameters: workflow: ref: "refs/heads/main"
+```
+
+A key-signed image from Azure DevOps verifies with `cosign verify --key azurekms://kv-signing.vault.azure.net/release-signing`, and `cosign verify-attestation --key` takes the same key.
+
+A common first design for this gate is a tag filter: mirror with skopeo only the tags that match `main-*`. That filter is still a useful cheap first pass, because it keeps feature-branch builds out of the work queue. It is not the control. The signature check is the control.
+
+Then the copy. A signature is a separate artifact in the registry. By default, cosign v3 stores signatures and attestations as OCI referrers of the image digest. Older versions used `.sig` and `.att` tags. `skopeo copy` copies the image and nothing that refers to it. After a plain skopeo copy, the production registry holds an unsigned image. Copy the image together with its referrers:
+
+```bash
+oras copy -r "$DEV_REGISTRY/orders-api@$DIGEST" "$PROD_REGISTRY/orders-api:main-$SHORT_SHA"
+```
+
+`cosign copy` did this for the tag-based layout. Cosign now marks it deprecated and points to `oras copy -r`. If you keep skopeo for the image bytes, copy the signature artifacts in a second step. Either way, run `cosign tree` against the production reference to confirm that they arrived. Azure Container Registry supports the OCI referrers API, so they still point at the same digest.
+
+## Only signed things arrive
+
+With the promotion gate in place, only verified digests reach production. Production can pull from one registry only, as [One Registry for Production](/blog/one-registry-for-production) describes. The promotion job is the only way into that registry, and it copies a digest only after its signature and provenance verify. So every byte that can reach a pod is a byte that the main-branch identity signed.
+
+That is a property of the path, not of the cluster. Someone who can push to the production registry by hand steps around it. Admission control, such as a Kyverno policy that verifies the signature of every pod image, is the layer that makes the cluster itself enforce the signature. A follow-up post covers that layer: how to make the cosign signature respected at admission, alongside the exclusive-pull policy.
+
+## Trace production back to both SHAs
+
+Two commits explain any running pod: the application commit that produced the bytes, and the GitOps commit that put them there. The chain gives both.
+
+The application side starts at the pod. The container status records the image digest that the kubelet actually pulled:
+
+```bash
+kubectl get pod orders-api-7d9f6 -o jsonpath='{.status.containerStatuses[*].imageID}'
+```
+
+Run `cosign verify` against that digest in the production registry. For a keyless signature, the certificate carries the source repository and the commit SHA. The verified attestation adds the ref and the run that built the image. A key-based signature has no Fulcio certificate, so the commit comes only from the attestation, which the main-only signing identity signed. A tag or a label can say the same thing, but no identity that only main can use has signed it.
+
+The GitOps side starts at the Kustomization. Flux records the source revision that it last applied, in the form `branch@sha1:commit`:
+
+```yaml
+status:
+  lastAppliedRevision: main@sha1:3b9d0e7c41f2...
+  lastAttemptedRevision: main@sha1:3b9d0e7c41f2...
+  conditions:
+    - type: Ready
+      status: 'True'
+      reason: ReconciliationSucceeded
+      message: 'Applied revision: main@sha1:3b9d0e7c41f2...'
+```
+
+That commit is a merge on the protected main branch of the GitOps repository. The pull request that produced it shows the digest change, the reviewers, and the approval. If `lastAttemptedRevision` differs from `lastAppliedRevision`, the newest change has not converged. The cluster may still run the older revision, or it may be partway through applying the new one. The pod's `imageID` is the ground truth for what runs. Check that first when someone says "but I merged it".
+
+Read forward, the chain is a reviewed application merge, a build on main, a signature from the main-branch identity, a verified promotion, a reviewed GitOps merge, and a reconcile. Read backward, each link names the one before it.
+
+## What the chain buys
+
+The move to the pull model also changed how often we ship. Release volume grew 14x after the move. I cannot honestly credit all of that to the pull model. Part of it came from the zero-downtime rollouts that Kubernetes provides. They made a deploy cheap enough to do often. The pull model made each of those deploys a reviewed merge instead of a pipeline that held cluster credentials.
+
+The pull model keeps cluster credentials inside the cluster and makes Git the only way to change what runs. The digest pin makes each deploy a one-line, reviewable diff. Branch protection makes main mean "reviewed by someone other than the author, and by an owner of the code". The signature makes "built from main" a fact that a machine checks before anything reaches the production registry. The tag and the label are no longer part of the proof. When the auditor points at the pod, both answers are a command away.
+
+## The 2 AM question
+
+One question is left. Mandatory independent review and a signature that only main can produce make it urgent. How does an emergency fix ship at 2 AM, when the only person awake is its author? The answer cannot be an administrator who quietly bypasses the ruleset, because that voids every claim in this post. It needs a defined break-glass path: a named bypass that few people hold, that logs who used it and why, and that triggers a review after the fact. That path deserves its own design, and it is part of the follow-up series.
