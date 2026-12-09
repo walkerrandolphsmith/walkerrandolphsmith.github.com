@@ -220,6 +220,8 @@ The move to the pull model also changed how often we ship. Release volume grew 1
 
 The pull model keeps cluster credentials inside the cluster and makes Git the only way to change what runs. The digest pin makes each deploy a one-line, reviewable diff. Branch protection makes main mean "reviewed by someone other than the author, and by an owner of the code". The signature makes "built from main" a fact that a machine checks before anything reaches the production registry. The tag and the label are no longer part of the proof. When the auditor points at the pod, both answers are a command away.
 
+To try the chain yourself, run the [signed-promotion lab](https://github.com/walkerrandolphsmith/signed-promotion-lab). It runs locally. It signs the digest with provenance in CI, verifies the signature before promotion between registries, copies the signatures with the image, and enforces them at admission.
+
 ## The 2 AM question
 
 One question is left. Mandatory independent review and a signature that only main can produce make it urgent. How does an emergency fix ship at 2 AM, when the only person awake is its author? The answer cannot be an administrator who quietly bypasses the ruleset, because that voids every claim in this post. It needs a defined break-glass path: a named bypass that few people hold, that logs who used it and why, and that triggers a review after the fact. That path deserves its own design, and it is part of the follow-up series.
