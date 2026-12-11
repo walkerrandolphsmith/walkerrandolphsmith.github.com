@@ -20,7 +20,7 @@ const companyById = {
     image: null,
     logo: null,
     card: null,
-    link: null,
+    link: 'https://www.bluelinesolutions.com/',
   },
   microsoft: {
     title: 'Senior Software Engineer',

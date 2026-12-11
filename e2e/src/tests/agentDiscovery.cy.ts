@@ -1,10 +1,12 @@
 // Files and markup that let search engines and AI agents describe the site.
 
-const jsonLdTypes = (doc: Document) =>
+const jsonLdNodes = (doc: Document) =>
   Array.from(doc.querySelectorAll('script[type="application/ld+json"]'))
     .map((script) => JSON.parse(script.textContent || "{}"))
-    .flatMap((data) => data["@graph"] || [data])
-    .map((node) => node["@type"]);
+    .flatMap((data) => data["@graph"] || [data]);
+
+const jsonLdTypes = (doc: Document) =>
+  jsonLdNodes(doc).map((node) => node["@type"]);
 
 it("should serve llms.txt with the site name and articles", () => {
   cy.request("/llms.txt").then(({ body }) => {
@@ -102,13 +104,40 @@ it("should describe the person and the site on the homepage", () => {
   });
 });
 
+it("should name the current role and photo in the homepage Person node", () => {
+  cy.visit("/");
+  cy.title().should(
+    "eq",
+    "Walker Smith | Director of Engineering, Blue Line Solutions"
+  );
+  cy.document().then((doc) => {
+    const person = jsonLdNodes(doc).find((node) => node["@type"] === "Person");
+    expect(person.jobTitle).to.equal("Director of Engineering");
+    expect(person.alternateName).to.equal("Walker Randolph Smith");
+    expect(person.worksFor.url).to.equal("https://www.bluelinesolutions.com/");
+    expect(person.alumniOf.url).to.equal("https://www.columbusstate.edu/");
+    expect(person.hasCredential).to.have.length(2);
+    expect(person.image).to.include({
+      url: "https://walkersmith.me/headshot.jpg",
+      width: 800,
+      height: 800,
+    });
+    expect(
+      person.sameAs.filter((url) => url.includes("linkedin.com"))
+    ).to.deep.equal(["https://www.linkedin.com/in/walkerrandolphsmith"]);
+  });
+  // The hero keeps its tagline.
+  cy.get("h1").should(
+    "contain.text",
+    "Staff Engineer, Developer Experience and Platform"
+  );
+  cy.request("/headshot.jpg")
+    .its("headers.content-type")
+    .should("contain", "image/jpeg");
+});
+
 // The published record of the paper: Electronics 2024, 13(23), 4725.
 const paperDoi = "10.3390/electronics13234725";
-
-const jsonLdNodes = (doc: Document) =>
-  Array.from(doc.querySelectorAll('script[type="application/ld+json"]'))
-    .map((script) => JSON.parse(script.textContent || "{}"))
-    .flatMap((data) => data["@graph"] || [data]);
 
 it("should describe the co-authored paper on the resume", () => {
   cy.visit("/resume/");

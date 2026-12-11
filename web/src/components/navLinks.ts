@@ -1,3 +1,5 @@
+import sitemetadata from '@/data/sitemetadata'
+
 // Primary navigation follows the homepage reading path. Section links use
 // root-relative anchors so that they also work from the blog and resume pages.
 export const primaryNavLinks = [
@@ -9,8 +11,8 @@ export const primaryNavLinks = [
 ]
 
 export const externalNavLinks = [
-  { href: 'https://linkedin.com/in/walkerrandolphsmith', label: 'LinkedIn' },
-  { href: 'https://github.com/walkerrandolphsmith', label: 'GitHub' },
+  { href: sitemetadata.linkedin, label: 'LinkedIn' },
+  { href: sitemetadata.github, label: 'GitHub' },
 ]
 
 export const inlineNavLinkClassName =

@@ -32,6 +32,7 @@ export const absoluteUrl = (route = '') =>
 
 export const profile = {
   name: sitemetadata.author,
+  alternateName: sitemetadata.alternateName,
   jobTitle: sitemetadata.jobTitle,
   description: sitemetadata.description,
   headline:
@@ -60,8 +61,8 @@ export const profile = {
     'Compliance (CJIS)',
     'Machine learning',
   ],
-  worksFor: jobs[0].company,
-  alumniOf: education.degrees[0].school,
+  worksFor: sitemetadata.employer,
+  alumniOf: { name: education.degrees[0].school, url: education.schoolUrl },
 }
 
 export const contactLinks = [

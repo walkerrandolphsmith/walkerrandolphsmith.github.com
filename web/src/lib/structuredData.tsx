@@ -1,6 +1,7 @@
 import { education } from '@/data/resume'
 import sitemetadata from '@/data/sitemetadata'
 import { tagLabel } from '@/lib/discovery'
+import { buildPersonNode } from '@/lib/personNode'
 import { scholarlyArticleNode } from '@/lib/scholarlyArticle'
 import { absoluteUrl, profile } from '@/lib/siteContent'
 
@@ -16,18 +17,24 @@ const personId = absoluteUrl('/#person')
 const websiteId = absoluteUrl('/#website')
 const personRef = { '@id': personId }
 
-export const personNode = (): Node => ({
-  '@type': 'Person',
-  '@id': personId,
-  name: profile.name,
-  url: profile.url,
-  jobTitle: profile.jobTitle,
-  description: profile.description,
-  sameAs: profile.sameAs,
-  knowsAbout: profile.knowsAbout,
-  worksFor: { '@type': 'Organization', name: profile.worksFor },
-  alumniOf: { '@type': 'CollegeOrUniversity', name: profile.alumniOf },
-})
+export const personNode = (): Node =>
+  buildPersonNode({
+    id: personId,
+    name: profile.name,
+    alternateName: profile.alternateName,
+    url: profile.url,
+    jobTitle: profile.jobTitle,
+    description: profile.description,
+    image: {
+      ...sitemetadata.headshot,
+      url: absoluteUrl(sitemetadata.headshot.url),
+    },
+    sameAs: profile.sameAs,
+    knowsAbout: profile.knowsAbout,
+    worksFor: profile.worksFor,
+    alumniOf: profile.alumniOf,
+    degrees: education.degrees,
+  })
 
 export const websiteNode = (): Node => ({
   '@type': 'WebSite',

@@ -1,5 +1,7 @@
 import Link from 'next/link'
 
+import sitemetadata from '@/data/sitemetadata'
+
 import { resumeButtonClassName } from './navLinks'
 
 const headingClassName =
@@ -36,7 +38,7 @@ const Footer = () => (
       </Link>
       <Link
         className={linkClassName}
-        href="https://linkedin.com/in/walkerrandolphsmith"
+        href={sitemetadata.linkedin}
         target="_blank"
         rel="noopener noreferrer"
       >

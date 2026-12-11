@@ -139,6 +139,7 @@ export const education = {
       year: '2014',
     },
   ],
+  schoolUrl: 'https://www.columbusstate.edu/',
   publication: {
     title:
       'InsightForge: Deriving Entrepreneurial Insights from Open-Ended and Unstructured Survey Data Using NLP Techniques',
