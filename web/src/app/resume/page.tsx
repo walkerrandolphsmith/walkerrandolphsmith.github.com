@@ -6,6 +6,7 @@ import {
   JsonLd,
   personNode,
   profilePageNode,
+  publicationNode,
   websiteNode,
 } from '@/lib/structuredData'
 
@@ -27,6 +28,7 @@ const Page = () => (
         personNode(),
         profilePageNode('/resume/', `${profile.name} resume`),
         breadcrumbNode([{ name: 'Resume', route: '/resume/' }]),
+        publicationNode(),
       ]}
     />
     <Resume />

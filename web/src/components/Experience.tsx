@@ -3,6 +3,7 @@ import ExportedImage from 'next-image-export-optimizer'
 
 import { companyById } from '@/constants'
 import { education } from '@/data/resume'
+import { citationSource } from '@/lib/scholarlyArticle'
 
 import SectionHeader from './SectionHeader'
 
@@ -120,7 +121,8 @@ const Experience = () => (
         >
           {education.publication.title}
         </a>
-        , {education.publication.venue}, {education.publication.date}.
+        , {citationSource(education.publication)}. DOI:{' '}
+        {education.publication.doi}.
       </p>
     </section>
   </div>

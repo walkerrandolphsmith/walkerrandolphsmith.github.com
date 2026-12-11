@@ -82,12 +82,55 @@ it("should serve the site data that the WebMCP tools read", () => {
   });
 });
 
+it("should give each platform write-up its canonical URL", () => {
+  cy.request("/site-data.json").then(({ body }) => {
+    const writeUps = body.platformResults
+      .map((result) => result.writeUp)
+      .filter(Boolean);
+    expect(writeUps).to.have.length.greaterThan(0);
+    writeUps.forEach((url) => {
+      expect(url).to.match(/^https:\/\/walkersmith\.me\/blog\/[a-z0-9-]+\/$/);
+    });
+  });
+});
+
 it("should describe the person and the site on the homepage", () => {
   cy.visit("/");
   cy.get('link[rel="canonical"]').should("have.length", 1);
   cy.document().then((doc) => {
     expect(jsonLdTypes(doc)).to.include.members(["Person", "WebSite"]);
   });
+});
+
+// The published record of the paper: Electronics 2024, 13(23), 4725.
+const paperDoi = "10.3390/electronics13234725";
+
+const jsonLdNodes = (doc: Document) =>
+  Array.from(doc.querySelectorAll('script[type="application/ld+json"]'))
+    .map((script) => JSON.parse(script.textContent || "{}"))
+    .flatMap((data) => data["@graph"] || [data]);
+
+it("should describe the co-authored paper on the resume", () => {
+  cy.visit("/resume/");
+  cy.document().then((doc) => {
+    const nodes = jsonLdNodes(doc);
+    const person = nodes.find((node) => node["@type"] === "Person");
+    const paper = nodes.find((node) => node["@type"] === "ScholarlyArticle");
+    expect(person.sameAs).to.include.members([
+      "https://orcid.org/0009-0009-0357-2198",
+      "https://sciprofiles.com/profile/walkerrandolphsmith",
+    ]);
+    expect(paper.identifier.value).to.equal(paperDoi);
+    expect(paper.url).to.equal(`https://doi.org/${paperDoi}`);
+    expect(paper.isPartOf.name).to.equal("Electronics");
+    expect(paper.author).to.have.length(5);
+    expect(paper.author[3]).to.deep.equal({ "@id": person["@id"] });
+  });
+  cy.contains("a", `doi:${paperDoi}`).should(
+    "have.attr",
+    "href",
+    `https://doi.org/${paperDoi}`
+  );
 });
 
 it("should describe each article as a BlogPosting", () => {

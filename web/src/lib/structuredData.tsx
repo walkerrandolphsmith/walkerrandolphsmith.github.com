@@ -1,5 +1,7 @@
+import { education } from '@/data/resume'
 import sitemetadata from '@/data/sitemetadata'
 import { tagLabel } from '@/lib/discovery'
+import { scholarlyArticleNode } from '@/lib/scholarlyArticle'
 import { absoluteUrl, profile } from '@/lib/siteContent'
 
 /**
@@ -103,6 +105,13 @@ export const blogPostingNode = (post: {
   inLanguage: sitemetadata.locale,
   isPartOf: { '@id': websiteId },
 })
+
+/** The co-authored paper. Walker Smith points to the site's Person node. */
+export const publicationNode = (): Node =>
+  scholarlyArticleNode(education.publication, {
+    name: profile.name,
+    id: personId,
+  })
 
 // "<" is escaped so that text inside the JSON can never close the script
 // element early.

@@ -1,6 +1,7 @@
 import sitemetadata from '@/data/sitemetadata'
 import { renderAgentsPolicy } from '@/lib/agentsPolicy'
 import { tagLabel } from '@/lib/discovery'
+import { citationSource } from '@/lib/scholarlyArticle'
 import {
   absoluteUrl,
   contactLinks,
@@ -186,7 +187,7 @@ export const renderLlmsFullTxt = () => {
       '',
       '### Publication',
       '',
-      `- "${experience.publication.title}", ${experience.publication.venue}, ${experience.publication.date}. ${experience.publication.href}`,
+      `- ${experience.publication.authors.join(', ')}. "${experience.publication.title}". ${citationSource(experience.publication)}. ${experience.publication.href}`,
       '',
       '### Open source and community',
       '',

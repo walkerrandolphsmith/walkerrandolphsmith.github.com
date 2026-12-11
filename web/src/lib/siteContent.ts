@@ -37,7 +37,12 @@ export const profile = {
   headline:
     'I make large platforms fast and safe for teams to change. They serve 2B+ Microsoft users, 53% of the Fortune 100, and nationwide public safety programs.',
   url: absoluteUrl('/'),
-  sameAs: [sitemetadata.linkedin, sitemetadata.github],
+  sameAs: [
+    sitemetadata.linkedin,
+    sitemetadata.github,
+    sitemetadata.orcid,
+    sitemetadata.sciprofiles,
+  ],
   knowsAbout: [
     'Platform engineering',
     'Developer experience',
@@ -203,7 +208,7 @@ export const getPlatformResults = () =>
     headline,
     text,
     company,
-    writeUp: writeUp ? absoluteUrl(`${writeUp.href}/`) : undefined,
+    writeUp: writeUp ? absoluteUrl(writeUp.href) : undefined,
   }))
 
 export const getRecommendations = getRecommendationGroups

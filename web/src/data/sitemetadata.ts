@@ -25,6 +25,8 @@ const sitedata = {
   resumePdf: '/Walker_Smith_Resume.pdf',
   github: 'https://github.com/walkerrandolphsmith',
   linkedin: 'https://www.linkedin.com/in/walkerrandolphsmith',
+  orcid: 'https://orcid.org/0009-0009-0357-2198',
+  sciprofiles: 'https://sciprofiles.com/profile/walkerrandolphsmith',
   medium: 'https://medium.com',
   locale: 'en-US',
   search: {
