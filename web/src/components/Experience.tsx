@@ -3,11 +3,18 @@ import ExportedImage from 'next-image-export-optimizer'
 
 import { companyById } from '@/constants'
 import { education } from '@/data/resume'
+import { citationSource } from '@/lib/scholarlyArticle'
 
 import SectionHeader from './SectionHeader'
 
 const cardTileClassName =
   'flex justify-center w-full max-h-[150px] min-h-[150px] lg:max-h-[214px] lg:min-h-[214px] hidden md:flex overflow-hidden relative rounded-lg shadow-card-rest'
+
+const linkedTileClassName =
+  'cursor-pointer transition-shadow duration-300 hover:shadow-card'
+
+const nameTileClassName =
+  'items-center bg-navy-900 text-white text-3xl font-semibold tracking-tighter'
 
 const Company = ({ title, name, description, isActive, logo, card, link }) => (
   <>
@@ -56,7 +63,8 @@ const Company = ({ title, name, description, isActive, logo, card, link }) => (
           href={link}
           target="_blank"
           rel="noopener noreferrer"
-          className={`${cardTileClassName} cursor-pointer transition-shadow duration-300 hover:shadow-card`}
+          data-test="company-tile"
+          className={`${cardTileClassName} ${linkedTileClassName}`}
         >
           <ExportedImage
             src={card}
@@ -68,10 +76,22 @@ const Company = ({ title, name, description, isActive, logo, card, link }) => (
             placeholder="blur"
           />
         </Link>
+      ) : link ? (
+        <Link
+          href={link}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={`${name} website`}
+          data-test="company-tile"
+          className={`${cardTileClassName} ${nameTileClassName} ${linkedTileClassName}`}
+        >
+          {name}
+        </Link>
       ) : (
         <div
           aria-hidden="true"
-          className={`${cardTileClassName} items-center bg-navy-900 text-white text-3xl font-semibold tracking-tighter`}
+          data-test="company-tile"
+          className={`${cardTileClassName} ${nameTileClassName}`}
         >
           {name}
         </div>
@@ -120,7 +140,8 @@ const Experience = () => (
         >
           {education.publication.title}
         </a>
-        , {education.publication.venue}, {education.publication.date}.
+        , {citationSource(education.publication)}. DOI:{' '}
+        {education.publication.doi}.
       </p>
     </section>
   </div>

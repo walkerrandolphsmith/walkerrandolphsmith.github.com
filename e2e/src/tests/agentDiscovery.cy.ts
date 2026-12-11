@@ -1,10 +1,12 @@
 // Files and markup that let search engines and AI agents describe the site.
 
-const jsonLdTypes = (doc: Document) =>
+const jsonLdNodes = (doc: Document) =>
   Array.from(doc.querySelectorAll('script[type="application/ld+json"]'))
     .map((script) => JSON.parse(script.textContent || "{}"))
-    .flatMap((data) => data["@graph"] || [data])
-    .map((node) => node["@type"]);
+    .flatMap((data) => data["@graph"] || [data]);
+
+const jsonLdTypes = (doc: Document) =>
+  jsonLdNodes(doc).map((node) => node["@type"]);
 
 it("should serve llms.txt with the site name and articles", () => {
   cy.request("/llms.txt").then(({ body }) => {
@@ -51,25 +53,15 @@ it("should serve agents.txt at the root and the well-known path", () => {
   });
 });
 
-it("should tell AI training crawlers in agents.txt that the site is closed", () => {
+it("should let every agent read the site in agents.txt", () => {
   cy.request("/agents.txt").then(({ body }) => {
-    // Each rule block ends with the Agent lines it applies to.
-    const rulesFor = (agent) => {
-      const lines = body.split("\n").map((line) => line.trim());
-      const at = lines.indexOf(`Agent: ${agent}`);
-      const rules = [];
-      for (let i = at - 1; i >= 0 && !lines[i].startsWith("Capability:"); i--) {
-        if (/^(Allow|Disallow):/.test(lines[i])) rules.unshift(lines[i]);
-        else if (rules.length && lines[i].startsWith("Agent:")) break;
-      }
-      return rules;
-    };
-    expect(rulesFor("*")).to.include("Allow: /");
-    ["GPTBot", "ClaudeBot", "Google-Extended", "Applebot-Extended"].forEach(
-      (agent) => {
-        expect(rulesFor(agent)).to.deep.equal(["Disallow: /"]);
-      }
-    );
+    const lines = body.split("\n").map((line) => line.trim());
+    // A top-level "Disallow: /" would block every agent from the site.
+    expect(lines).not.to.include("Disallow: /");
+    expect(lines).to.include("Allow: /");
+    expect(lines.filter((line) => line.startsWith("Agent:"))).to.be.empty;
+    // robots.txt holds the rules for AI training crawlers.
+    expect(body).to.contain("/robots.txt");
   });
 });
 
@@ -92,12 +84,83 @@ it("should serve the site data that the WebMCP tools read", () => {
   });
 });
 
+it("should give each platform write-up its canonical URL", () => {
+  cy.request("/site-data.json").then(({ body }) => {
+    const writeUps = body.platformResults
+      .map((result) => result.writeUp)
+      .filter(Boolean);
+    expect(writeUps).to.have.length.greaterThan(0);
+    writeUps.forEach((url) => {
+      expect(url).to.match(/^https:\/\/walkersmith\.me\/blog\/[a-z0-9-]+\/$/);
+    });
+  });
+});
+
 it("should describe the person and the site on the homepage", () => {
   cy.visit("/");
   cy.get('link[rel="canonical"]').should("have.length", 1);
   cy.document().then((doc) => {
     expect(jsonLdTypes(doc)).to.include.members(["Person", "WebSite"]);
   });
+});
+
+it("should name the current role and photo in the homepage Person node", () => {
+  cy.visit("/");
+  cy.title().should(
+    "eq",
+    "Walker Smith | Director of Engineering, Blue Line Solutions"
+  );
+  cy.document().then((doc) => {
+    const person = jsonLdNodes(doc).find((node) => node["@type"] === "Person");
+    expect(person.jobTitle).to.equal("Director of Engineering");
+    expect(person.alternateName).to.equal("Walker Randolph Smith");
+    expect(person.worksFor.url).to.equal("https://www.bluelinesolutions.com/");
+    expect(person.alumniOf.url).to.equal("https://www.columbusstate.edu/");
+    expect(person.hasCredential).to.have.length(2);
+    expect(person.image).to.include({
+      url: "https://walkersmith.me/headshot.jpg",
+      width: 800,
+      height: 800,
+    });
+    expect(
+      person.sameAs.filter((url) => url.includes("linkedin.com"))
+    ).to.deep.equal(["https://www.linkedin.com/in/walkerrandolphsmith"]);
+  });
+  // The hero keeps its tagline.
+  cy.get("h1").should(
+    "contain.text",
+    "Staff Engineer, Developer Experience and Platform"
+  );
+  cy.request("/headshot.jpg")
+    .its("headers.content-type")
+    .should("contain", "image/jpeg");
+});
+
+// The published record of the paper: Electronics 2024, 13(23), 4725.
+const paperDoi = "10.3390/electronics13234725";
+
+it("should describe the co-authored paper on the resume", () => {
+  cy.visit("/resume/");
+  cy.document().then((doc) => {
+    const nodes = jsonLdNodes(doc);
+    const person = nodes.find((node) => node["@type"] === "Person");
+    const paper = nodes.find((node) => node["@type"] === "ScholarlyArticle");
+    expect(person.sameAs).to.include.members([
+      "https://orcid.org/0009-0009-0357-2198",
+      "https://sciprofiles.com/profile/walkerrandolphsmith",
+      "https://www.npmjs.com/~walkerrandolphsmith",
+    ]);
+    expect(paper.identifier.value).to.equal(paperDoi);
+    expect(paper.url).to.equal(`https://doi.org/${paperDoi}`);
+    expect(paper.isPartOf.name).to.equal("Electronics");
+    expect(paper.author).to.have.length(5);
+    expect(paper.author[3]).to.deep.equal({ "@id": person["@id"] });
+  });
+  cy.contains("a", `doi:${paperDoi}`).should(
+    "have.attr",
+    "href",
+    `https://doi.org/${paperDoi}`
+  );
 });
 
 it("should describe each article as a BlogPosting", () => {

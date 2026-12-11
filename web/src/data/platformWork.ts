@@ -19,7 +19,7 @@ export const platformResults: PlatformResult[] = [
     text: 'I scaled verification so that teams can release AI-assisted code safely. Each change gets an ephemeral environment with environment and request isolation. A custom CI queue batches changes to raise CI throughput.',
     company: 'Blue Line Solutions',
     writeUp: {
-      href: '/blog/environment-vs-request-isolation',
+      href: '/blog/environment-vs-request-isolation/',
       dataTestId: 'read-ephemeral-environments',
     },
   },
@@ -38,7 +38,7 @@ export const platformResults: PlatformResult[] = [
     text: 'I led the design and rollout of an event-driven system across five organizations at Microsoft.',
     company: 'Microsoft',
     writeUp: {
-      href: '/blog/reduced-content-latency-event-driven-cache-invalidation',
+      href: '/blog/reduced-content-latency-event-driven-cache-invalidation/',
       dataTestId: 'read-content-latency',
     },
   },
@@ -47,7 +47,7 @@ export const platformResults: PlatformResult[] = [
     text: 'I led the webhooks feature at Digital.ai. Hundreds of engineering teams used it to automate their delivery workflows on a platform that served 53% of the Fortune 100.',
     company: 'Digital.ai',
     writeUp: {
-      href: '/blog/webhooks-for-the-fortune-500',
+      href: '/blog/webhooks-for-the-fortune-500/',
       dataTestId: 'read-webhooks',
     },
   },

@@ -32,12 +32,19 @@ export const absoluteUrl = (route = '') =>
 
 export const profile = {
   name: sitemetadata.author,
+  alternateName: sitemetadata.alternateName,
   jobTitle: sitemetadata.jobTitle,
   description: sitemetadata.description,
   headline:
     'I make large platforms fast and safe for teams to change. They serve 2B+ Microsoft users, 53% of the Fortune 100, and nationwide public safety programs.',
   url: absoluteUrl('/'),
-  sameAs: [sitemetadata.linkedin, sitemetadata.github],
+  sameAs: [
+    sitemetadata.linkedin,
+    sitemetadata.github,
+    sitemetadata.orcid,
+    sitemetadata.sciprofiles,
+    sitemetadata.npm,
+  ],
   knowsAbout: [
     'Platform engineering',
     'Developer experience',
@@ -54,8 +61,8 @@ export const profile = {
     'Compliance (CJIS)',
     'Machine learning',
   ],
-  worksFor: jobs[0].company,
-  alumniOf: education.degrees[0].school,
+  worksFor: sitemetadata.employer,
+  alumniOf: { name: education.degrees[0].school, url: education.schoolUrl },
 }
 
 export const contactLinks = [
@@ -203,7 +210,7 @@ export const getPlatformResults = () =>
     headline,
     text,
     company,
-    writeUp: writeUp ? absoluteUrl(`${writeUp.href}/`) : undefined,
+    writeUp: writeUp ? absoluteUrl(writeUp.href) : undefined,
   }))
 
 export const getRecommendations = getRecommendationGroups

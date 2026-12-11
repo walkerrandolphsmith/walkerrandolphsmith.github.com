@@ -79,7 +79,7 @@ The same thinking applies to secret rotation. For a static secret, a new value i
 
 This is not an argument against controllers. Before you write one, ask how much privilege the work needs and how often the work happens.
 
-When the work happens constantly, needs a network position that only the cluster has, and can be scoped to a narrow set of resources, a controller in the cluster is the better choice. Preparing data for short-lived test environments is a good example, and the post [Split the Environment Along the Network Boundary](/blog/split-the-environment-along-the-network-boundary) describes one. Its identity can only write to non-production resources.
+When the work happens constantly, needs a network position that only the cluster has, and can be scoped to a narrow set of resources, a controller in the cluster is the better choice. Preparing data for short-lived test environments is a good example, and the post [Split the Environment Along the Network Boundary](/blog/split-the-environment-along-the-network-boundary/) describes one. Its identity can only write to non-production resources.
 
 When the work is rare and needs administrator rights across several systems, a standing controller is a large, permanent target that does very little work. The reconciler should run when a person runs it.
 

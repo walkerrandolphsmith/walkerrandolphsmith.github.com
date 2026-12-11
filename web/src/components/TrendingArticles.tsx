@@ -42,7 +42,7 @@ const TrendingArticles = () => (
         isLight
       />
       <CallToAction
-        href="/blog"
+        href="/blog/"
         title="Browse articles"
         dataTestId="browse-articles"
         includeArrow
@@ -54,7 +54,7 @@ const TrendingArticles = () => (
     <section>
       <div className="guide-grid gap-y-8">
         <ArticleCard
-          slug="blog/one-registry-for-production"
+          slug="/blog/one-registry-for-production/"
           tags={['ci-cd', 'security-compliance', 'platform-engineering']}
           title="One Registry for Production: Promoting Images Across a Trust Boundary"
         >
@@ -64,7 +64,7 @@ const TrendingArticles = () => (
           the chain when it breaks.
         </ArticleCard>
         <ArticleCard
-          slug="blog/nothing-holds-a-secret"
+          slug="/blog/nothing-holds-a-secret/"
           tags={['security-compliance', 'platform-engineering']}
           title="Nothing Holds a Secret: Identity Instead of Keys"
         >
@@ -73,7 +73,7 @@ const TrendingArticles = () => (
           also shows how to handle the places where federation is not possible.
         </ArticleCard>
         <ArticleCard
-          slug="blog/environment-vs-request-isolation"
+          slug="/blog/environment-vs-request-isolation/"
           tags={['ci-cd', 'platform-engineering', 'developer-experience']}
           title="From Preview Links to Full Ephemeral Environments: Scalable Testing in Microservice Architectures"
         >
@@ -82,7 +82,7 @@ const TrendingArticles = () => (
           post shows the steps to set up these environments for microservices.
         </ArticleCard>
         <ArticleCard
-          slug="blog/ci-is-a-framework-not-a-library"
+          slug="/blog/ci-is-a-framework-not-a-library/"
           tags={['ci-cd', 'platform-engineering', 'developer-experience']}
           title="CI Is a Framework, Not a Library"
         >

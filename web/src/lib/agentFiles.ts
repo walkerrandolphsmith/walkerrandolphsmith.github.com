@@ -1,5 +1,7 @@
 import sitemetadata from '@/data/sitemetadata'
+import { renderAgentsPolicy } from '@/lib/agentsPolicy'
 import { tagLabel } from '@/lib/discovery'
+import { citationSource } from '@/lib/scholarlyArticle'
 import {
   absoluteUrl,
   contactLinks,
@@ -185,7 +187,7 @@ export const renderLlmsFullTxt = () => {
       '',
       '### Publication',
       '',
-      `- "${experience.publication.title}", ${experience.publication.venue}, ${experience.publication.date}. ${experience.publication.href}`,
+      `- ${experience.publication.authors.join(', ')}. "${experience.publication.title}". ${citationSource(experience.publication)}. ${experience.publication.href}`,
       '',
       '### Open source and community',
       '',
@@ -242,19 +244,6 @@ export const renderLlmsFullTxt = () => {
 
   return `${sections.join('\n\n')}\n`
 }
-
-// Rules that robots.production.txt sets. agents.txt repeats them so that
-// both files give agents the same answer: the paths every agent may not
-// fetch, and the AI training crawlers that may not fetch anything.
-const disallowedPaths = ['/api', '/contactus', '/contactuserror', '/notfound']
-const trainingCrawlers = [
-  'GPTBot',
-  'ClaudeBot',
-  'Google-Extended',
-  'Applebot-Extended',
-  'CCBot',
-  'Meta-ExternalAgent',
-]
 
 const capability = (id: string, endpoint: string, description: string) =>
   [
@@ -319,14 +308,7 @@ export const renderAgentsTxt = (generatedAt = new Date()) => {
       'XML sitemap of every page and article.',
     ),
     '',
-    'Allow: /',
-    ...disallowedPaths.map(path => `Disallow: ${path}`),
-    '',
-    'Agent: *',
-    '',
-    'Disallow: /',
-    '',
-    ...trainingCrawlers.map(agent => `Agent: ${agent}`),
+    ...renderAgentsPolicy(),
     '',
   ]
   return lines.join('\n')

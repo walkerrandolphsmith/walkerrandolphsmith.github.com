@@ -9,7 +9,7 @@ excerpt: |
 
 When I set up GitOps for a platform from scratch, two automations needed access to GitHub. Flux reads the GitOps repository on every reconcile, so every deploy in the cluster depends on its credential. The release pipeline writes to the same repository: it opens a pull request to promote an image, merges it when the checks pass, and posts a comment with the link to the ephemeral environment for that change.
 
-Inside Azure, the platform already had a rule that no workload holds a stored secret. [Nothing Holds a Secret](/blog/nothing-holds-a-secret) describes that rule. GitHub is outside that boundary. An Entra identity means nothing to github.com, so some other identity had to represent these machines there.
+Inside Azure, the platform already had a rule that no workload holds a stored secret. [Nothing Holds a Secret](/blog/nothing-holds-a-secret/) describes that rule. GitHub is outside that boundary. An Entra identity means nothing to github.com, so some other identity had to represent these machines there.
 
 The usual answer is a personal access token, sometimes on a bot account. That works, and nothing in Flux or the pipeline requires more. I chose GitHub Apps instead. Maybe that is table stakes for a GitOps workflow. It was not required to get the loop working, but it gave benefits that I want to explain, together with what it did not fix.
 
@@ -110,7 +110,7 @@ With the Flux Operator, the same secret goes into the `sync.pullSecret` field of
 
 ## CI mints a token per job
 
-The pipeline does the exchange as a step. The pipeline identity reads the CI private key from Key Vault, signs the JWT, and gets an installation token at the start of each job that needs GitHub. The token dies with the job, or within the hour if the job runs longer. [One CI Identity for Two Control Planes](/blog/one-ci-identity-for-two-control-planes) describes that pipeline identity. One consequence is worth saying directly: the right to read the CI key from the vault is the right to write to the GitOps repository, so that vault permission is more powerful than it looks.
+The pipeline does the exchange as a step. The pipeline identity reads the CI private key from Key Vault, signs the JWT, and gets an installation token at the start of each job that needs GitHub. The token dies with the job, or within the hour if the job runs longer. [One CI Identity for Two Control Planes](/blog/one-ci-identity-for-two-control-planes/) describes that pipeline identity. One consequence is worth saying directly: the right to read the CI key from the vault is the right to write to the GitOps repository, so that vault permission is more powerful than it looks.
 
 The installation endpoint accepts a request body that narrows the token further. A job that only posts a comment can ask for a token with Pull requests write on one repository. A promotion job asks for Contents write and Pull requests write. The App sets the ceiling, and each job takes only what it needs.
 
@@ -158,6 +158,6 @@ The setup costs more than a token. You register the Apps, set the permissions, i
 
 Flux needs the PEM in a Kubernetes secret, so the cluster holds a private key. Anyone who can read secrets in `flux-system` can mint tokens as the Flux App. Keep read access to that namespace narrow, and turn on encryption at rest for etcd. The read-only App limits what that key can do, but it does not make the key harmless.
 
-Automatic merge must not bypass branch protection. The CI App can merge, so the repository rules must require the checks to pass before any merge, and the App must not be on the bypass list. If the writer App can skip the rules, then the vault permission that reads its key is a path to deploy anything. A time limit on access is good, but [Least Privilege Has a Clock](/blog/least-privilege-has-a-clock) makes the point that time is only one axis. The other axis is what the identity can do while its token is alive, and the branch rules decide that.
+Automatic merge must not bypass branch protection. The CI App can merge, so the repository rules must require the checks to pass before any merge, and the App must not be on the bypass list. If the writer App can skip the rules, then the vault permission that reads its key is a path to deploy anything. A time limit on access is good, but [Least Privilege Has a Clock](/blog/least-privilege-has-a-clock/) makes the point that time is only one axis. The other axis is what the identity can do while its token is alive, and the branch rules decide that.
 
 The private key signs, the token does the work, and neither one needs a person. The Flux App can only read what the cluster should run. The CI App can propose and merge changes only through the same checks that a person must pass.

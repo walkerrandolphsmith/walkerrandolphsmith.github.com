@@ -4,10 +4,15 @@ const heroMessage = 'I make large platforms fast and safe for teams to change.'
 const sitedata = {
   title: 'Walker Smith',
   author: 'Walker Smith',
-  jobTitle: 'Staff Engineer, Developer Experience and Platform',
+  alternateName: 'Walker Randolph Smith',
+  jobTitle: 'Director of Engineering',
+  employer: {
+    name: 'Blue Line Solutions',
+    url: 'https://www.bluelinesolutions.com/',
+  },
   headerTitle: 'Walker Smith',
   description:
-    'Staff Engineer for developer experience and platform. I make large platforms fast and safe for teams to change.',
+    'Director of Engineering at Blue Line Solutions. I make large platforms fast and safe for teams to change.',
   language: 'en-us',
   theme: 'system',
   siteUrl: 'https://walkersmith.me',
@@ -22,9 +27,15 @@ const sitedata = {
     height: 630,
     alt: `Walker Smith. ${heroMessage}`,
   },
+  // The Person image in structured data. headshot.webp is a smaller copy
+  // for the command palette and the social cards.
+  headshot: { url: '/headshot.jpg', width: 800, height: 800 },
   resumePdf: '/Walker_Smith_Resume.pdf',
   github: 'https://github.com/walkerrandolphsmith',
   linkedin: 'https://www.linkedin.com/in/walkerrandolphsmith',
+  orcid: 'https://orcid.org/0009-0009-0357-2198',
+  sciprofiles: 'https://sciprofiles.com/profile/walkerrandolphsmith',
+  npm: 'https://www.npmjs.com/~walkerrandolphsmith',
   medium: 'https://medium.com',
   locale: 'en-US',
   search: {

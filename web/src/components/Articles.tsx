@@ -40,7 +40,7 @@ function Pagination({ totalPages, currentPage }: PaginationProps) {
             href={
               currentPage - 1 === 1
                 ? `/${basePath}/`
-                : `/${basePath}/page/${currentPage - 1}`
+                : `/${basePath}/page/${currentPage - 1}/`
             }
             rel="prev"
             className="font-medium transition-colors hover:text-zinc-950 dark:text-white dark:hover:text-gray-400"
@@ -61,7 +61,7 @@ function Pagination({ totalPages, currentPage }: PaginationProps) {
         )}
         {nextPage && (
           <Link
-            href={`/${basePath}/page/${currentPage + 1}`}
+            href={`/${basePath}/page/${currentPage + 1}/`}
             rel="next"
             className="font-medium transition-colors hover:text-zinc-950 dark:text-white dark:hover:text-gray-400"
           >

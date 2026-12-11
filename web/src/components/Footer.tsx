@@ -1,5 +1,7 @@
 import Link from 'next/link'
 
+import sitemetadata from '@/data/sitemetadata'
+
 import { resumeButtonClassName } from './navLinks'
 
 const headingClassName =
@@ -36,7 +38,7 @@ const Footer = () => (
       </Link>
       <Link
         className={linkClassName}
-        href="https://linkedin.com/in/walkerrandolphsmith"
+        href={sitemetadata.linkedin}
         target="_blank"
         rel="noopener noreferrer"
       >
@@ -45,10 +47,10 @@ const Footer = () => (
     </div>
     <div className="section-inset col-span-full md:col-span-2 min-[72rem]:col-span-1">
       <div className={headingClassName}>Resources</div>
-      <Link className={linkClassName} href="/resume" scroll={true}>
+      <Link className={linkClassName} href="/resume/" scroll={true}>
         Resume
       </Link>
-      <Link className={linkClassName} href="/blog">
+      <Link className={linkClassName} href="/blog/">
         Writing
       </Link>
       <Link className={linkClassName} href="/tags/">

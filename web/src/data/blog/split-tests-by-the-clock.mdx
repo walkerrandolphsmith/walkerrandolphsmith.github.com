@@ -7,7 +7,7 @@ excerpt: |
   A slow end-to-end suite is often the longest step in a pull request pipeline. Parallel shards help, but a naive split puts the slow specs together, and a rerun after one failure often runs everything again. This post builds the system that fixes both around a queryable store: the pipeline records every spec's duration in PostgreSQL, plans balanced shards from a query, reruns only the shards that failed, and uses the same tables to measure whether the plan was right.
 ---
 
-On one platform, each pull request got its own ephemeral environment, and the end-to-end suite ran against it. [From Preview Links to Full Ephemeral Environments](/blog/environment-vs-request-isolation) describes that setup. The suite ran in one job, one spec after another. It was the longest step in the pipeline. Every new spec made it a little longer.
+On one platform, each pull request got its own ephemeral environment, and the end-to-end suite ran against it. [From Preview Links to Full Ephemeral Environments](/blog/environment-vs-request-isolation/) describes that setup. The suite ran in one job, one spec after another. It was the longest step in the pipeline. Every new spec made it a little longer.
 
 The first fix is obvious. Run the specs in parallel. The next two take more thought, because a naive split does not give the shortest run, and one failed shard should not make the whole suite run again. When a shard fails, the rerun must run only that shard, with exactly the specs it had the first time.
 
@@ -319,7 +319,7 @@ That only helps if the rerun shard gets the same specs, and here it does. The pl
 
 You can also rerun only the failed specs inside a shard. On a later attempt, `github.run_attempt` is greater than 1. The shard downloads its JUnit from the previous attempt and runs only the specs with failures. If that attempt left no report, because the agent died or setup failed, it runs its full list.
 
-A spec that fails and then passes on a rerun is flaky. The rerun made the pipeline green. It did not fix anything. Because the aggregate job depends on the shards, it runs again after a rerun, and the store gets both attempts. [Smarter Retries](/blog/smarter-retries) makes the same point about HTTP clients: a retry needs a limit and a record, or it hides the problem that it works around.
+A spec that fails and then passes on a rerun is flaky. The rerun made the pipeline green. It did not fix anything. Because the aggregate job depends on the shards, it runs again after a rerun, and the store gets both attempts. [Smarter Retries](/blog/smarter-retries/) makes the same point about HTTP clients: a retry needs a limit and a record, or it hides the problem that it works around.
 
 ## 6. Analyze and close the loop
 
@@ -385,7 +385,7 @@ Each number has an action. A high plan error means stale or noisy estimates. Whe
 
 ## Operating the store
 
-**Credentials.** The plan job connects as `ci_planner`, which has only `SELECT`. The aggregator connects as `ci_ingest`, which has only `INSERT`. Neither can change history. Where the database supports it, use short-lived tokens from the pipeline's identity instead of passwords. Azure Database for PostgreSQL, for example, accepts Microsoft Entra tokens. [Nothing Holds a Secret](/blog/nothing-holds-a-secret) describes that kind of chain.
+**Credentials.** The plan job connects as `ci_planner`, which has only `SELECT`. The aggregator connects as `ci_ingest`, which has only `INSERT`. Neither can change history. Where the database supports it, use short-lived tokens from the pipeline's identity instead of passwords. Azure Database for PostgreSQL, for example, accepts Microsoft Entra tokens. [Nothing Holds a Secret](/blog/nothing-holds-a-secret/) describes that kind of chain.
 
 ```sql
 CREATE ROLE ci_planner LOGIN;
@@ -419,7 +419,7 @@ For many teams these products are the right choice. The catch is ownership. The 
 
 Owning this costs one database, three tables, two roles, and a few short scripts for shard metadata, ingest, and planning. You also own the backups, the retention job, and a dashboard over three queries. A managed service gives you a queue and dashboards on the first day. You pay for them in money, and in data that lives somewhere else.
 
-In the terms of [CI Is a Framework, Not a Library](/blog/ci-is-a-framework-not-a-library), sharding belongs to the pipeline. Projects only promise to write JUnit and to accept a list of specs. The pipeline owns the rest: the record, the estimates, the plan, and the rerun. Put the history in a store that you can query, and the plan stops being a guess.
+In the terms of [CI Is a Framework, Not a Library](/blog/ci-is-a-framework-not-a-library/), sharding belongs to the pipeline. Projects only promise to write JUnit and to accept a list of specs. The pipeline owns the rest: the record, the estimates, the plan, and the rerun. Put the history in a store that you can query, and the plan stops being a guess.
 
 To see the splits side by side, run the [sharding lab](https://github.com/walkerrandolphsmith/ci-sharding-lab). It is an Nx monorepo with a Next.js app, a Rails app, and a Go timing API backed by PostgreSQL. Every project has a `test:unit` target, and each shard runs `nx affected -t test:unit` on its share of the files, so one shard can hold tests from more than one project. The GitHub Actions workflow plans four shards in three ways: by file count, by recorded test time, and by test time plus setup, where a shard pays the setup of each of its projects once. The [first run](https://github.com/walkerrandolphsmith/ci-sharding-lab/actions/runs/48398462230) had test times from earlier lab runs but no recorded setup times, so the setup-aware plan was the same as the timing plan. The [second run](https://github.com/walkerrandolphsmith/ci-sharding-lab/actions/runs/48399259034) also had the setup times that the first run recorded.
 

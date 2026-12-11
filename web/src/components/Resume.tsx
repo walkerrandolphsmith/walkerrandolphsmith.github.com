@@ -154,8 +154,16 @@ const Resume = () => (
               “{education.publication.title},”{' '}
               <span className={`font-semibold`}>
                 {education.publication.venue}
-              </span>
-              , {education.publication.date}
+              </span>{' '}
+              {education.publication.volume}({education.publication.issue}),{' '}
+              {education.publication.articleNumber},{' '}
+              {education.publication.date}.{' '}
+              <a
+                href={education.publication.href}
+                className="underline underline-offset-4"
+              >
+                doi:{education.publication.doi}
+              </a>
             </p>
           </section>
 

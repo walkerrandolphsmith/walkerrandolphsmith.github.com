@@ -24,9 +24,9 @@ const configuration = {
   appName: 'Walker Randolph Smith',
   appShortName: 'Walker Smith',
   appDescription:
-    'Staff Engineer for developer experience and platform. I make large platforms fast and safe for teams to change.',
+    'Director of Engineering at Blue Line Solutions. I make large platforms fast and safe for teams to change.',
   developerName: 'Walker Smith',
-  developerURL: 'https://walkerrandolphsmith.com',
+  developerURL: 'https://walkersmith.me',
   background: '#ffffff',
   theme_color: '#ffffff',
   display: 'standalone',

@@ -32,7 +32,7 @@ const LevelingUp = () => (
         <CallToAction
           justify="justify-start"
           includeArrow
-          href="/blog/work-in-progress-the-missing-agile-ceremony"
+          href="/blog/work-in-progress-the-missing-agile-ceremony/"
           title="Read the write-up"
           dataTestId="read-work-in-progress"
           color="text-white"
