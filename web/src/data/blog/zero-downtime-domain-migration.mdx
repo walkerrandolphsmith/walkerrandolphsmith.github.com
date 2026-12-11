@@ -28,7 +28,7 @@ Azure Static Web Apps hosts the site. I managed the old domain through App Servi
 
 The simplest option was to point the apex (`@`) of the new domain at the static IP address of the Static Web App. I rejected it for two reasons. Traffic would bypass Azure Front Door, so the site would lose the performance and security of a global edge. Both domains would also serve the same content, and duplicate content is a large search ranking risk.
 
-I chose to put Azure Front Door in front of both domains. Front Door holds the HTTPS certificate for each custom domain and serves the site from its global edge. It also redirects the old domain to the new one. One entry point then controls every request, so certificates and redirects live in one place. I managed the Front Door profile, the DNS zones, and the redirect rules with Terraform.
+I chose to put Azure Front Door in front of both domains. Front Door holds the HTTPS certificate for each custom domain and serves the site from its global edge. It also redirected the old domain to the new one. One entry point then controls every request, so certificates and redirects live in one place. I managed the Front Door profile, the DNS zones, and the redirect rules with Terraform.
 
 {/* Gap: other options considered and the cost of Front Door. See domain-migration-questions.md. */}
 
@@ -36,7 +36,7 @@ I chose to put Azure Front Door in front of both domains. Front Door holds the H
 
 ### Separate the edge change from the domain change
 
-I moved the old domain behind Front Door before I touched the new domain. I created a Front Door profile and added `walkerrandolphsmith.com` and `www.walkerrandolphsmith.com` as custom domains. Front Door verified ownership and issued the TLS certificates. In the Azure DNS zone, an alias A record points the apex at the Front Door endpoint, and a CNAME record points `www` at it.
+I moved the old domain behind Front Door before I touched the new domain. I created a Front Door profile and added `walkerrandolphsmith.com` and `www.walkerrandolphsmith.com` as custom domains. Front Door verified ownership and issued the TLS certificates. In the Azure DNS zone, an alias A record pointed the apex at the Front Door endpoint, and a CNAME record pointed `www` at it.
 
 After this step, all traffic to the old domain already went through Front Door. If anything had failed, the failure would have belonged to one change, not two.
 
@@ -56,7 +56,7 @@ During the cutover, I watched traffic in Plausible Analytics and in a Log Analyt
 
 ### Keep every existing link working
 
-A rule set named `redirect-legacy` in Front Door matches requests where the `Host` is `walkerrandolphsmith.com` or `www.walkerrandolphsmith.com`. It returns a 301 redirect to the same path on `walkersmith.me`. Because the rule keeps the path, deep links such as `/blog` and `/about` reach the same page, not only the homepage. A 301 marks the move as permanent for browsers and search engines.
+A rule set named `redirect-legacy` in Front Door matched requests where the `Host` was `walkerrandolphsmith.com` or `www.walkerrandolphsmith.com`. It returned a 301 redirect to the same path on `walkersmith.me`. Because the rule kept the path, deep links such as `/blog` and `/about` reached the same page, not only the homepage. A 301 marks the move as permanent for browsers and search engines.
 
 ### Protect search ranking
 
@@ -75,8 +75,8 @@ The canonical tag tells search engines which URL is the primary copy of the cont
 
 I checked the result with two commands:
 
-1. `nslookup walkersmith.me` shows the Azure DNS name servers.
-2. `curl -I -L -v http://walkerrandolphsmith.com/blog` shows the redirect chain. A 307 redirect moves HTTP to HTTPS, a 301 redirect goes to `walkersmith.me/blog`, and the new domain returns 200.
+1. `nslookup walkersmith.me` showed the Azure DNS name servers.
+2. `curl -I -L -v http://walkerrandolphsmith.com/blog` showed the redirect chain at the time. A 307 redirect moved HTTP to HTTPS, a 301 redirect went to `walkersmith.me/blog`, and the new domain returned 200.
 
 I announced the move on social media and noted that the old domain still redirected automatically.
 
