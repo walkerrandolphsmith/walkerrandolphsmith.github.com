@@ -27,6 +27,7 @@ const sitedata = {
   linkedin: 'https://www.linkedin.com/in/walkerrandolphsmith',
   orcid: 'https://orcid.org/0009-0009-0357-2198',
   sciprofiles: 'https://sciprofiles.com/profile/walkerrandolphsmith',
+  npm: 'https://www.npmjs.com/~walkerrandolphsmith',
   medium: 'https://medium.com',
   locale: 'en-US',
   search: {

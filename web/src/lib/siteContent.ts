@@ -42,6 +42,7 @@ export const profile = {
     sitemetadata.github,
     sitemetadata.orcid,
     sitemetadata.sciprofiles,
+    sitemetadata.npm,
   ],
   knowsAbout: [
     'Platform engineering',

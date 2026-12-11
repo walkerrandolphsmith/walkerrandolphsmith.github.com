@@ -119,6 +119,7 @@ it("should describe the co-authored paper on the resume", () => {
     expect(person.sameAs).to.include.members([
       "https://orcid.org/0009-0009-0357-2198",
       "https://sciprofiles.com/profile/walkerrandolphsmith",
+      "https://www.npmjs.com/~walkerrandolphsmith",
     ]);
     expect(paper.identifier.value).to.equal(paperDoi);
     expect(paper.url).to.equal(`https://doi.org/${paperDoi}`);
