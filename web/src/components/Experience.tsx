@@ -10,6 +10,12 @@ import SectionHeader from './SectionHeader'
 const cardTileClassName =
   'flex justify-center w-full max-h-[150px] min-h-[150px] lg:max-h-[214px] lg:min-h-[214px] hidden md:flex overflow-hidden relative rounded-lg shadow-card-rest'
 
+const linkedTileClassName =
+  'cursor-pointer transition-shadow duration-300 hover:shadow-card'
+
+const nameTileClassName =
+  'items-center bg-navy-900 text-white text-3xl font-semibold tracking-tighter'
+
 const Company = ({ title, name, description, isActive, logo, card, link }) => (
   <>
     <li className="relative border-l-2 border-l-transparent pl-[calc(1rem-2px)] sm:pl-[calc(2rem-2px)] pr-2">
@@ -57,7 +63,8 @@ const Company = ({ title, name, description, isActive, logo, card, link }) => (
           href={link}
           target="_blank"
           rel="noopener noreferrer"
-          className={`${cardTileClassName} cursor-pointer transition-shadow duration-300 hover:shadow-card`}
+          data-test="company-tile"
+          className={`${cardTileClassName} ${linkedTileClassName}`}
         >
           <ExportedImage
             src={card}
@@ -69,10 +76,22 @@ const Company = ({ title, name, description, isActive, logo, card, link }) => (
             placeholder="blur"
           />
         </Link>
+      ) : link ? (
+        <Link
+          href={link}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={`${name} website`}
+          data-test="company-tile"
+          className={`${cardTileClassName} ${nameTileClassName} ${linkedTileClassName}`}
+        >
+          {name}
+        </Link>
       ) : (
         <div
           aria-hidden="true"
-          className={`${cardTileClassName} items-center bg-navy-900 text-white text-3xl font-semibold tracking-tighter`}
+          data-test="company-tile"
+          className={`${cardTileClassName} ${nameTileClassName}`}
         >
           {name}
         </div>
