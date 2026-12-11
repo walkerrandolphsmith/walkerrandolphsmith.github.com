@@ -51,25 +51,15 @@ it("should serve agents.txt at the root and the well-known path", () => {
   });
 });
 
-it("should tell AI training crawlers in agents.txt that the site is closed", () => {
+it("should let every agent read the site in agents.txt", () => {
   cy.request("/agents.txt").then(({ body }) => {
-    // Each rule block ends with the Agent lines it applies to.
-    const rulesFor = (agent) => {
-      const lines = body.split("\n").map((line) => line.trim());
-      const at = lines.indexOf(`Agent: ${agent}`);
-      const rules = [];
-      for (let i = at - 1; i >= 0 && !lines[i].startsWith("Capability:"); i--) {
-        if (/^(Allow|Disallow):/.test(lines[i])) rules.unshift(lines[i]);
-        else if (rules.length && lines[i].startsWith("Agent:")) break;
-      }
-      return rules;
-    };
-    expect(rulesFor("*")).to.include("Allow: /");
-    ["GPTBot", "ClaudeBot", "Google-Extended", "Applebot-Extended"].forEach(
-      (agent) => {
-        expect(rulesFor(agent)).to.deep.equal(["Disallow: /"]);
-      }
-    );
+    const lines = body.split("\n").map((line) => line.trim());
+    // A top-level "Disallow: /" would block every agent from the site.
+    expect(lines).not.to.include("Disallow: /");
+    expect(lines).to.include("Allow: /");
+    expect(lines.filter((line) => line.startsWith("Agent:"))).to.be.empty;
+    // robots.txt holds the rules for AI training crawlers.
+    expect(body).to.contain("/robots.txt");
   });
 });
 

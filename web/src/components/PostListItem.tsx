@@ -7,7 +7,7 @@ import type { PostCardData } from '@/lib/blogContent'
 
 /** One post in a list of posts: the blog index and the tag pages. */
 const PostListItem = ({ post }: { post: PostCardData }) => {
-  const href = `/blog/${post.slug}`
+  const href = `/blog/${post.slug}/`
   return (
     <li className="py-12 first:pt-0">
       <article>

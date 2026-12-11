@@ -24,7 +24,7 @@ const RelatedPosts = ({ posts }: { posts: PostCardData[] }) =>
             <PostMeta date={post.date} readingMinutes={post.readingMinutes} />
             <h3 className="text-lg font-semibold text-zinc-950 dark:text-white">
               <Link
-                href={`/blog/${post.slug}`}
+                href={`/blog/${post.slug}/`}
                 className="break-words hover:opacity-70"
                 data-test="related-post-link"
               >

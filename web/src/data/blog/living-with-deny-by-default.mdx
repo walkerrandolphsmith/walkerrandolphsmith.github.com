@@ -7,7 +7,7 @@ excerpt: |
   A floor that denies every call by default in an Istio mesh is one small policy. The work is everything after it: how a new service gets its first allowed call, how an engineer tells a mesh denial from an application error, and how a cluster's worth of allow rules stays readable. This post covers the floor, workload identity, AuthorizationPolicy, and the habits that make deny by default livable.
 ---
 
-An [earlier post](/blog/the-network-floor-under-an-identity-mesh) argued that the coarse network still has a job under an identity-aware mesh, because it holds when the mesh's assumptions break. This post is about the layer above that floor. A mesh that denies by default is easy to switch on. The harder question is how a team of engineers ships features every day with it switched on, without the policy turning into either a wall or a rubber stamp.
+An [earlier post](/blog/the-network-floor-under-an-identity-mesh/) argued that the coarse network still has a job under an identity-aware mesh, because it holds when the mesh's assumptions break. This post is about the layer above that floor. A mesh that denies by default is easy to switch on. The harder question is how a team of engineers ships features every day with it switched on, without the policy turning into either a wall or a rubber stamp.
 
 ## The identity the mesh checks
 

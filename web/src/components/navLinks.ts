@@ -3,9 +3,9 @@
 export const primaryNavLinks = [
   { href: '/#recommendations', label: 'Recommendations' },
   { href: '/#platform-work', label: 'Platform work' },
-  { href: '/blog', label: 'Writing' },
+  { href: '/blog/', label: 'Writing' },
   { href: '/#experience', label: 'Experience' },
-  { href: '/resume', label: 'Resume' },
+  { href: '/resume/', label: 'Resume' },
 ]
 
 export const externalNavLinks = [

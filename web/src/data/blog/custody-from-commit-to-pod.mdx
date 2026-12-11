@@ -19,7 +19,7 @@ In the pull model, a controller runs inside the cluster. It reads manifests, cus
 
 Flux is the controller on the platform I describe here. Its source controller fetches a `GitRepository` or an `OCIRepository`, and its kustomize controller applies `Kustomization` objects from that source. Each `Kustomization` can apply as a dedicated service account, so a tenant's manifests apply with that tenant's rights, not with the controller's.
 
-[Reconcilers Without Standing Privilege](/blog/reconcilers-without-standing-privilege) rejects a standing controller for rare work that needs administrator rights across several external systems. A GitOps controller has the other profile. Its work is constant, and its privilege stops at the edge of the cluster that it runs in.
+[Reconcilers Without Standing Privilege](/blog/reconcilers-without-standing-privilege/) rejects a standing controller for rare work that needs administrator rights across several external systems. A GitOps controller has the other profile. Its work is constant, and its privilege stops at the edge of the cluster that it runs in.
 
 ## The reconciliation loop
 
@@ -61,7 +61,7 @@ images:
 
 The Flux `Kustomization` resource has the same `images` field, with the same `name`, `newName`, `newTag`, and `digest` keys. You can set the pin there instead.
 
-A digest pin makes the deploy reviewable. The promotion pull request changes one line. The diff says that this overlay moves from one digest to another, and nothing else can change what runs. [Release Binding](/blog/release-binding-from-digest-to-deploy) describes how a build's digests get into those overlays. This post is about what makes a digest trustworthy enough to pin. A merged pin is a deploy, but not always a release. [Decoupling Deployments from Releases](/blog/decouple-deployments-from-releases) covers that difference.
+A digest pin makes the deploy reviewable. The promotion pull request changes one line. The diff says that this overlay moves from one digest to another, and nothing else can change what runs. [Release Binding](/blog/release-binding-from-digest-to-deploy/) describes how a build's digests get into those overlays. This post is about what makes a digest trustworthy enough to pin. A merged pin is a deploy, but not always a release. [Decoupling Deployments from Releases](/blog/decouple-deployments-from-releases/) covers that difference.
 
 ## Branch protection is the root of trust
 
@@ -139,11 +139,11 @@ cosign sign --yes --key azurekms://kv-signing.vault.azure.net/release-signing \
   "$DEV_REGISTRY/orders-api@$DIGEST"
 ```
 
-Now the control is the custody of the key, not the key itself. Grant the sign permission on that key to one identity: the workload identity federation service connection that the main-branch release pipeline uses. Put a branch control check on that service connection that allows only `refs/heads/main` and verifies that the branch is protected. Limit which pipelines may use the connection. A pipeline on a feature branch then cannot get a token that can sign. [The Key Signs, the Token Works](/blog/the-key-signs-the-token-works) and [Custody, Not Cryptography](/blog/custody-not-cryptography) cover the custody side of keys in more depth.
+Now the control is the custody of the key, not the key itself. Grant the sign permission on that key to one identity: the workload identity federation service connection that the main-branch release pipeline uses. Put a branch control check on that service connection that allows only `refs/heads/main` and verifies that the branch is protected. Limit which pipelines may use the connection. A pipeline on a feature branch then cannot get a token that can sign. [The Key Signs, the Token Works](/blog/the-key-signs-the-token-works/) and [Custody, Not Cryptography](/blog/custody-not-cryptography/) cover the custody side of keys in more depth.
 
 ## Verify before promotion, copy what travels
 
-Production pulls from one registry, and a job promotes images into it, as [One Registry for Production](/blog/one-registry-for-production) describes. This design adds a gate: the promotion job verifies the signature and the provenance before it copies a digest.
+Production pulls from one registry, and a job promotes images into it, as [One Registry for Production](/blog/one-registry-for-production/) describes. This design adds a gate: the promotion job verifies the signature and the provenance before it copies a digest.
 
 ```bash
 IDENTITY='^https://github\.com/example-org/orders-api/\.github/workflows/release\.yml@refs/heads/main$'
@@ -181,7 +181,7 @@ oras copy -r "$DEV_REGISTRY/orders-api@$DIGEST" "$PROD_REGISTRY/orders-api:main-
 
 ## Only signed things arrive
 
-With the promotion gate in place, only verified digests reach production. Production can pull from one registry only, as [One Registry for Production](/blog/one-registry-for-production) describes. The promotion job is the only way into that registry, and it copies a digest only after its signature and provenance verify. So every byte that can reach a pod is a byte that the main-branch identity signed.
+With the promotion gate in place, only verified digests reach production. Production can pull from one registry only, as [One Registry for Production](/blog/one-registry-for-production/) describes. The promotion job is the only way into that registry, and it copies a digest only after its signature and provenance verify. So every byte that can reach a pod is a byte that the main-branch identity signed.
 
 That is a property of the path, not of the cluster. Someone who can push to the production registry by hand steps around it. Admission control, such as a Kyverno policy that verifies the signature of every pod image, is the layer that makes the cluster itself enforce the signature. A follow-up post covers that layer: how to make the cosign signature respected at admission, alongside the exclusive-pull policy.
 

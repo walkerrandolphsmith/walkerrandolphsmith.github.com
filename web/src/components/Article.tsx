@@ -25,7 +25,8 @@ export default function PostLayout({
   related = [],
   children,
 }: LayoutProps) {
-  const { title, date, tags = [], readingTime } = content
+  const { title, excerpt, date, tags = [], readingTime } = content
+  const summary = excerpt?.replace(/\s+/g, ' ').trim()
 
   return (
     <article>
@@ -39,6 +40,14 @@ export default function PostLayout({
             >
               {title}
             </h1>
+            {summary && (
+              <p
+                className="text-lg leading-relaxed text-pretty text-zinc-700 sm:text-xl dark:text-zinc-300"
+                data-test="post-summary"
+              >
+                {summary}
+              </p>
+            )}
             <PostMeta
               date={date}
               readingMinutes={readingMinutes(readingTime)}
@@ -56,7 +65,7 @@ export default function PostLayout({
         </div>
         <div className="section-inset">
           <CallToAction
-            href="/blog"
+            href="/blog/"
             title="Browse articles"
             dataTestId="browse-articles"
             includeArrow

@@ -1,13 +1,16 @@
 ---
 title: 'Zero-Downtime Domain Migration: A Story of Rebranding This Site'
 date: 2025-06-27
+lastmod: 2026-12-10
 tags: ['platform-engineering', 'performance-reliability']
 draft: false
 excerpt: |
-  You can change your full domain, modernize your brand, and keep every backlink, with zero downtime. I did it with Azure Front Door, a careful DNS strategy, and canonical best practices. This post shows how you can do it too.
+  You can change your full domain, modernize your brand, and keep old links working through the move, with zero downtime. I did it with Azure Front Door, a careful DNS strategy, and canonical best practices. This post shows how you can do it too. I let the old domain go in 2026, so its links no longer reach this site.
 ---
 
-I moved this site from `walkerrandolphsmith.com` to `walkersmith.me` with zero downtime. Every old link still lands on the same page, every request uses HTTPS, and search ranking did not drop. The order of the work made that possible, more than any single tool.
+**Update, December 2026:** I kept the old domain for a while so that its redirect kept working. Holding it cost money every month. In 2026 I was finally okay letting that cost go, so I let the domain go. The old domain now belongs to an unrelated party. Do not follow links to `walkerrandolphsmith.com`.
+
+I moved this site from `walkerrandolphsmith.com` to `walkersmith.me` with zero downtime. During the move, every old link landed on the same page, every request used HTTPS, and search ranking did not drop. The order of the work made that possible, more than any single tool.
 
 ## Why the domain changed
 
@@ -75,10 +78,10 @@ I checked the result with two commands:
 1. `nslookup walkersmith.me` shows the Azure DNS name servers.
 2. `curl -I -L -v http://walkerrandolphsmith.com/blog` shows the redirect chain. A 307 redirect moves HTTP to HTTPS, a 301 redirect goes to `walkersmith.me/blog`, and the new domain returns 200.
 
-I announced the move on social media and noted that the old domain still redirects automatically.
+I announced the move on social media and noted that the old domain still redirected automatically.
 
 ## What the result proved
 
-The site had no downtime, every old link redirects to the same page on the new domain, and every request uses HTTPS. Search ranking did not drop.
+The site had no downtime, every old link redirected to the same page on the new domain, and every request used HTTPS. Search ranking did not drop.
 
 The order of the work is what made the move safe. Move the edge first, so that the domain change is the only change left. Build and verify the new domain before you delegate it. Keep certificates and redirects at one entry point, so that one rule set protects every link.

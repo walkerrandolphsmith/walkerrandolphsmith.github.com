@@ -45,10 +45,10 @@ const Footer = () => (
     </div>
     <div className="section-inset col-span-full md:col-span-2 min-[72rem]:col-span-1">
       <div className={headingClassName}>Resources</div>
-      <Link className={linkClassName} href="/resume" scroll={true}>
+      <Link className={linkClassName} href="/resume/" scroll={true}>
         Resume
       </Link>
-      <Link className={linkClassName} href="/blog">
+      <Link className={linkClassName} href="/blog/">
         Writing
       </Link>
       <Link className={linkClassName} href="/tags/">

@@ -40,7 +40,7 @@ const Testimonials = ({
       />
       {includeCallToAction && (
         <CallToAction
-          href="/recommendations"
+          href="/recommendations/"
           title="Read all recommendations"
           dataTestId="browse-recommendations"
           includeArrow
