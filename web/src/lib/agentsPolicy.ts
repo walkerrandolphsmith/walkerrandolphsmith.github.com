@@ -12,7 +12,7 @@
  */
 
 // The paths that robots.production.txt disallows for every crawler.
-export const disallowedPaths = [
+const disallowedPaths = [
   '/api',
   '/contactus',
   '/contactuserror',
