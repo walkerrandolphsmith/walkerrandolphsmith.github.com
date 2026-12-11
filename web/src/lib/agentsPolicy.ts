@@ -12,12 +12,7 @@
  */
 
 // The paths that robots.production.txt disallows for every crawler.
-const disallowedPaths = [
-  '/api',
-  '/contactus',
-  '/contactuserror',
-  '/notfound',
-]
+const disallowedPaths = ['/api', '/contactus', '/contactuserror', '/notfound']
 
 export const renderAgentsPolicy = () => [
   '# Every agent may fetch the site, except the paths below. They are not',
