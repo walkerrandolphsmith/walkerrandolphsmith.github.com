@@ -60,7 +60,7 @@ Run these commands from the repository root.
 2. `bundle` runs three steps at the same time: `optimize:images`, `build:favicons` and `build:app` (`next build`).
 3. `export:images` writes the optimized images into `web/out`.
 4. `build:social-cards` makes the social cards. See [Social cards](#social-cards).
-5. `package` runs `web/scripts/build.ts`. It copies the favicons to the root of `web/out` and writes `robots.txt`. When the `ENVIRONMENT` variable is set, it uses `robots.preproduction.txt`. When it is not set, it uses `robots.production.txt`.
+5. `package` runs `web/scripts/build.ts`. It copies the favicons to the root of `web/out` and writes `robots.txt`. When the `ENVIRONMENT` variable is set, it uses `robots.preproduction.txt`. When it is not set, it uses `robots.production.txt`. It also writes a Markdown copy of each post that is not a draft to `web/out/blog/<slug>/index.md`, made from the MDX source by `web/src/lib/postMarkdown.ts`.
 
 ## Pipelines
 
@@ -155,7 +155,7 @@ flowchart LR
 
 - **The `/resume` page.** `web/src/components/Resume.tsx` renders the data.
 - **`siteContent.ts`.** `web/src/lib/siteContent.ts` combines the resume data with the posts, the platform results (`web/src/data/platformWork.ts`) and the recommendations. The files below read it.
-- **`llms.txt` and `llms-full.txt`.** Route handlers in `web/src/app/llms.txt` and `web/src/app/llms-full.txt` call `web/src/lib/agentFiles.ts`. The static export writes them as text files.
+- **`llms.txt` and `llms-full.txt`.** Route handlers in `web/src/app/llms.txt` and `web/src/app/llms-full.txt` call `web/src/lib/agentFiles.ts`. The static export writes them as text files. `web/src/app/llms-full/[file]` also writes one file for each topic at `/llms-full/<file>`, with the articles whose first tag is that topic.
 - **`agents.txt`.** The handlers in `web/src/app/agents.txt` and `web/src/app/.well-known/agents.txt` serve the same file. It lists the WebMCP tools.
 - **WebMCP.** `web/src/app/site-data.json` writes the site data as JSON. `web/src/components/WebMCPTools.tsx` runs on every page. If the browser has a WebMCP model context, it loads `web/src/webmcp/registerTools.ts`, which registers read-only tools that read `/site-data.json`. `web/src/webmcp/toolCatalog.ts` lists the tools. If the browser has no model context, the component does nothing.
 
