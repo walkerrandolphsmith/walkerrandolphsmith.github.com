@@ -61,7 +61,6 @@ export const profile = {
     'Compliance (CJIS)',
     'Machine learning',
   ],
-  worksFor: sitemetadata.employer,
   alumniOf: { name: education.degrees[0].school, url: education.schoolUrl },
 }
 

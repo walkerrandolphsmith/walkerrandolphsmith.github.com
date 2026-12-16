@@ -19,7 +19,7 @@ const roboto = localFont({
   variable: '--font-roboto',
 })
 
-const homeTitle = `${sitemetadata.author} | ${sitemetadata.jobTitle}, ${sitemetadata.employer.name}`
+const homeTitle = `${sitemetadata.author} | ${sitemetadata.jobTitle}, Developer Experience and Platform Engineering`
 
 export const viewport = {
   themeColor: '#ffffff',

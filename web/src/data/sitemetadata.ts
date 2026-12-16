@@ -5,14 +5,10 @@ const sitedata = {
   title: 'Walker Smith',
   author: 'Walker Smith',
   alternateName: 'Walker Randolph Smith',
-  jobTitle: 'Director of Engineering',
-  employer: {
-    name: 'Blue Line Solutions',
-    url: 'https://www.bluelinesolutions.com/',
-  },
+  jobTitle: 'Staff Engineer',
   headerTitle: 'Walker Smith',
   description:
-    'Director of Engineering at Blue Line Solutions. I make large platforms fast and safe for teams to change.',
+    'Staff Engineer focused on developer experience and platform engineering. I make large platforms fast and safe for teams to change.',
   language: 'en-us',
   theme: 'system',
   siteUrl: 'https://walkersmith.me',

@@ -15,7 +15,6 @@ export type PersonInput = {
   image: { url: string; width: number; height: number }
   sameAs: string[]
   knowsAbout: string[]
-  worksFor: { name: string; url: string }
   alumniOf: { name: string; url: string }
   degrees: { degree: string; school: string }[]
 }
@@ -43,11 +42,6 @@ export const buildPersonNode = (person: PersonInput) => {
     },
     sameAs: person.sameAs,
     knowsAbout: person.knowsAbout,
-    worksFor: {
-      '@type': 'Organization',
-      name: person.worksFor.name,
-      url: person.worksFor.url,
-    },
     alumniOf: school,
     hasCredential: person.degrees.map(({ degree, school: name }) => ({
       '@type': 'EducationalOccupationalCredential',

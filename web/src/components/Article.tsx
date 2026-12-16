@@ -87,7 +87,7 @@ export default function PostLayout({
                 {authorName}
               </p>
               <p className="text-sm text-zinc-600 dark:text-zinc-300">
-                Staff Engineer at Blue Line Solutions
+                {siteMetadata.jobTitle}
               </p>
               <p className="mt-2 flex flex-wrap gap-x-4 text-sm">
                 <Link className="underline underline-offset-4" href="/resume/">
