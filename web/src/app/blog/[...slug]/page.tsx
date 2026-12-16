@@ -14,6 +14,7 @@ import MDXContent from '@/components/MDXContent'
 import Nav from '@/components/Nav'
 import siteMetadata from '@/data/sitemetadata'
 import { getRelatedPostCards } from '@/lib/blogContent'
+import { linkedLabRepository } from '@/lib/blogPosting'
 import { tagLabel } from '@/lib/discovery'
 import { toPostSummary } from '@/lib/siteContent'
 import {
@@ -61,6 +62,7 @@ export async function generateMetadata(props: {
     },
     alternates: {
       canonical: url,
+      types: { 'text/markdown': `${url}index.md` },
     },
     twitter: {
       card: 'summary_large_image',
@@ -106,7 +108,12 @@ export default async function Page(props: {
           personNode(),
           blogPostingNode({
             ...toPostSummary(post),
-            image: socialCard(post.slug, post.title).url,
+            wordCount: post.readingTime.words,
+            labRepository: linkedLabRepository(post.body.raw),
+            image: {
+              ...socialCard(post.slug, post.title),
+              alt: `${post.title} by ${siteMetadata.author}`,
+            },
           }),
           breadcrumbNode([
             { name: 'Writing', route: '/blog/' },
