@@ -77,39 +77,34 @@ const handle = (url: string) =>
 
 /**
  * The palette's Social info view. It uses only the profiles in the site
- * metadata, and the current role from the resume data.
+ * metadata.
  */
-export const getSocialInfo = () => {
-  const job = jobs[0]
-  const role = job.roles?.[0]?.title ?? job.title
-  return {
-    name: profile.name,
-    jobTitle: profile.jobTitle,
-    headline: profile.headline,
-    currentRole: role ? `${role}, ${job.company}` : job.company,
-    avatar: '/headshot.webp',
-    website: absoluteUrl('/'),
-    profiles: [
-      {
-        id: 'linkedin',
-        label: 'LinkedIn',
-        url: sitemetadata.linkedin,
-        handle: handle(sitemetadata.linkedin),
-        description: 'Work history and recommendations',
-      },
-      {
-        id: 'github',
-        label: 'GitHub',
-        url: sitemetadata.github,
-        handle: handle(sitemetadata.github),
-        description: 'Open source code and contributions',
-      },
-    ],
-    resumePdf: sitemetadata.resumePdf,
-    resumePage: '/resume/',
-    qrPage: '/qr/',
-  }
-}
+export const getSocialInfo = () => ({
+  name: profile.name,
+  jobTitle: profile.jobTitle,
+  headline: profile.headline,
+  avatar: '/headshot.webp',
+  website: absoluteUrl('/'),
+  profiles: [
+    {
+      id: 'linkedin',
+      label: 'LinkedIn',
+      url: sitemetadata.linkedin,
+      handle: handle(sitemetadata.linkedin),
+      description: 'Work history and recommendations',
+    },
+    {
+      id: 'github',
+      label: 'GitHub',
+      url: sitemetadata.github,
+      handle: handle(sitemetadata.github),
+      description: 'Open source code and contributions',
+    },
+  ],
+  resumePdf: sitemetadata.resumePdf,
+  resumePage: '/resume/',
+  qrPage: '/qr/',
+})
 
 export const pages = [
   {

@@ -96,7 +96,6 @@ export type SocialInfo = {
   name: string
   jobTitle: string
   headline: string
-  currentRole: string
   avatar: string
   website: string
   profiles: SocialProfile[]

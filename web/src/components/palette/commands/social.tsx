@@ -12,7 +12,7 @@ import {
 import { filterByLabel } from '@/lib/paletteSearch'
 
 import { downloadFile } from '../download'
-import { Badge, DetailGrid } from '../parts'
+import { DetailGrid } from '../parts'
 import type {
   PaletteActions,
   PaletteCommand,
@@ -55,9 +55,6 @@ const SocialPanel = ({ info }: { info: SocialInfo }) => {
           </p>
         </div>
       </header>
-      <div className="flex flex-wrap gap-2">
-        <Badge tone="accent">{info.currentRole}</Badge>
-      </div>
       <p className="text-[15px] leading-relaxed text-zinc-700 dark:text-zinc-300">
         {info.headline}
       </p>

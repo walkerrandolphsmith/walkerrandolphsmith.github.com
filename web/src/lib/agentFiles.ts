@@ -25,11 +25,6 @@ import { webMcpTools } from '@/webmcp/toolCatalog'
  * readers. Route handlers in src/app call these during the static export.
  */
 
-const currentRole = () => {
-  const [latest] = getExperience().jobs
-  return `${latest.roles[0].title} at ${latest.company}`
-}
-
 const intro = () =>
   [
     `# ${sitemetadata.title}`,
@@ -37,8 +32,6 @@ const intro = () =>
     `> ${profile.description}`,
     '',
     `This is the personal website of ${profile.name}. It has his platform results, recommendations from people who worked with him, his resume, and his articles about platform engineering and developer experience.`,
-    '',
-    `Current role: ${currentRole()}.`,
     '',
     `In his words: "${profile.headline}"`,
   ].join('\n')
