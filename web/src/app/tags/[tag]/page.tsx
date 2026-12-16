@@ -8,7 +8,12 @@ import GuidedSection from '@/components/GuidedSection'
 import Nav from '@/components/Nav'
 import PostListItem from '@/components/PostListItem'
 import { displayHeadingClassName } from '@/components/SectionHeader'
-import { getPostCardsForTag, getTag, getTagCatalog } from '@/lib/blogContent'
+import {
+  getFirstReads,
+  getPostCardsForTag,
+  getTag,
+  getTagCatalog,
+} from '@/lib/blogContent'
 import {
   breadcrumbNode,
   collectionPageNode,
@@ -22,8 +27,6 @@ export const dynamicParams = false
 export const generateStaticParams = async () =>
   getTagCatalog().map(tag => ({ tag: tag.slug }))
 
-const describe = (label: string) => `Posts by Walker Smith about ${label}.`
-
 export async function generateMetadata(props: {
   params: Promise<{ tag: string }>
 }): Promise<Metadata> {
@@ -33,7 +36,7 @@ export async function generateMetadata(props: {
   return genPageMetadata({
     title: `Posts about ${tag.label}`,
     route: `tags/${tag.slug}`,
-    description: describe(tag.label),
+    description: tag.intro.split(/(?<=[.!?])\s/)[0],
   })
 }
 
@@ -56,7 +59,7 @@ export default async function TagPage(props: {
           collectionPageNode(
             route,
             `Posts about ${tag.label}`,
-            describe(tag.label),
+            tag.intro,
           ),
           breadcrumbNode([
             { name: 'Topics', route: '/tags/' },
@@ -91,8 +94,20 @@ export default async function TagPage(props: {
               Posts about {tag.label}
             </h1>
             <p className="text-lg text-gray-600 dark:text-gray-300">
-              {describe(tag.label)}
+              {tag.intro}
             </p>
+            <ol className="list-decimal space-y-2 pl-6 text-gray-600 dark:text-gray-300">
+              {getFirstReads(tag.firstReads).map(({ slug, title }) => (
+                <li key={slug}>
+                  <Link
+                    href={`/blog/${slug}/`}
+                    className="underline underline-offset-4 hover:text-zinc-950 dark:hover:text-white"
+                  >
+                    {title}
+                  </Link>
+                </li>
+              ))}
+            </ol>
           </header>
           <ul
             className="section-inset divide-y divide-gray-200 dark:divide-gray-600"

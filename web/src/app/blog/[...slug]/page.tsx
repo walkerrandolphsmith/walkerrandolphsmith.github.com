@@ -14,6 +14,7 @@ import MDXContent from '@/components/MDXContent'
 import Nav from '@/components/Nav'
 import siteMetadata from '@/data/sitemetadata'
 import { getRelatedPostCards } from '@/lib/blogContent'
+import { linkedLabRepository } from '@/lib/blogPosting'
 import { tagLabel } from '@/lib/discovery'
 import { toPostSummary } from '@/lib/siteContent'
 import {
@@ -38,16 +39,19 @@ export async function generateMetadata(props: {
   }
 
   const url = `${siteMetadata.siteUrl}/blog/${slug}/`
-  const description = post.excerpt.replace(/\s+/g, ' ').trim()
+  const description = (post.description ?? post.excerpt)
+    .replace(/\s+/g, ' ')
+    .trim()
+  const title = post.seoTitle ?? post.title
   const images = [socialCard(post.slug, post.title)]
 
   return {
-    title: post.title,
+    title,
     description,
     keywords: post.tags?.map(tagLabel),
     authors: [{ name: siteMetadata.author, url: siteMetadata.siteUrl }],
     openGraph: {
-      title: post.title,
+      title,
       description,
       siteName: siteMetadata.title,
       locale: 'en_US',
@@ -61,10 +65,11 @@ export async function generateMetadata(props: {
     },
     alternates: {
       canonical: url,
+      types: { 'text/markdown': `${url}index.md` },
     },
     twitter: {
       card: 'summary_large_image',
-      title: post.title,
+      title,
       description,
       images,
     },
@@ -106,7 +111,12 @@ export default async function Page(props: {
           personNode(),
           blogPostingNode({
             ...toPostSummary(post),
-            image: socialCard(post.slug, post.title).url,
+            wordCount: post.readingTime.words,
+            labRepository: linkedLabRepository(post.body.raw),
+            image: {
+              ...socialCard(post.slug, post.title),
+              alt: `${post.title} by ${siteMetadata.author}`,
+            },
           }),
           breadcrumbNode([
             { name: 'Writing', route: '/blog/' },

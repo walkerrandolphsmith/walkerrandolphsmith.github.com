@@ -1,5 +1,6 @@
 import { education } from '@/data/resume'
 import sitemetadata from '@/data/sitemetadata'
+import { blogPostingDetails } from '@/lib/blogPosting'
 import { tagLabel } from '@/lib/discovery'
 import { buildPersonNode } from '@/lib/personNode'
 import { scholarlyArticleNode } from '@/lib/scholarlyArticle'
@@ -90,7 +91,9 @@ export const blogPostingNode = (post: {
   datePublished: string
   dateModified: string
   tags: string[]
-  image: string
+  wordCount: number
+  image: { url: string; width: number; height: number; alt?: string }
+  labRepository?: string
 }): Node => ({
   '@type': 'BlogPosting',
   '@id': post.url,
@@ -107,10 +110,18 @@ export const blogPostingNode = (post: {
     url: profile.url,
   },
   publisher: personRef,
-  image: absoluteUrl(post.image),
   keywords: post.tags.map(tagLabel),
   inLanguage: sitemetadata.locale,
   isPartOf: { '@id': websiteId },
+  ...blogPostingDetails(
+    {
+      wordCount: post.wordCount,
+      tags: post.tags,
+      image: { ...post.image, url: absoluteUrl(post.image.url) },
+      labRepository: post.labRepository,
+    },
+    personRef,
+  ),
 })
 
 /** The co-authored paper. Walker Smith points to the site's Person node. */

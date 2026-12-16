@@ -1,9 +1,11 @@
 ---
+seoTitle: 'Event-Driven Cache Invalidation Cut Latency by 99%'
 title: How We Reduced Content Publication Latency by 99% Using Event-Driven Cache Invalidation
 date: 2025-06-05
 tags: ['distributed-systems', 'performance-reliability', 'system-design']
 draft: false
-excerpt: Cache invalidation is difficult, but it does not have to be. We reduced content latency by 99% and kept our CDN. We also built a real-time publishing system that enabled dashboards, workflows, and trust across teams.
+excerpt: |
+  Our CDN and backend caches each held content for 30 minutes, so a published change could take an hour to appear. This post explains how versioned publish events clear each cache at once, which cut publication latency by 99%.
 ---
 
 We cut content publication latency by 99% when we replaced TTL-based cache expiry with events that invalidate each cache at the moment content is published.

@@ -106,7 +106,13 @@ export const Blog = defineDocumentType(() => ({
   contentType: 'mdx',
   fields: {
     title: { type: 'string', required: true },
+    // The <title> and the social titles when the H1 is too long for a
+    // search result. The H1 keeps `title`.
+    seoTitle: { type: 'string' },
     excerpt: { type: 'string', required: true },
+    // The search description, at most 155 characters. The page lead,
+    // llms.txt and the feed keep `excerpt`.
+    description: { type: 'string' },
     date: { type: 'date', required: true },
     tags: { type: 'list', of: { type: 'string' }, default: [] },
     lastmod: { type: 'date' },
