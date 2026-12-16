@@ -5,10 +5,10 @@ tags: ['ai-engineering', 'performance-reliability']
 draft: false
 description: 'A Chromium leak in jsreport was fixed by building tests and a k6 load scenario first, then letting a coding agent investigate inside that harness.'
 excerpt: |
-  Our report service leaked Chromium processes until its containers ran out of memory. I gave the bug to a coding agent only after I built two guardrails: tests that defined correct behavior and a k6 scenario that made the leak appear on demand. This post describes that harness, the three defects it found, and why the fix kept the browser pool.
+  A document generation service leaked Chromium processes until its containers ran out of memory. I gave the bug to a coding agent only after I built two guardrails: tests that defined correct behavior and a k6 scenario that made the leak appear on demand. This post describes that harness, the three defects it found, and why the fix kept the browser pool.
 ---
 
-Our report service renders PDFs with jsreport, which drives headless Chromium. For a long time the service ran on a Windows VM. Chromium processes collected on that VM, and someone had to clean them up by hand. Then we moved the service to AKS. The manual cleanup did not move with it. Containers reached their memory limit, and Kubernetes restarted the pods.
+The service generates PDF documents with jsreport, which drives headless Chromium. For a long time it ran on a Windows VM. Memory use on that VM climbed over time, and when it came near its threshold, someone cleaned up the leftover Chromium processes by hand. This happened regularly. Then the service moved to AKS. The manual cleanup did not move with it. Pods reached their memory limit, and Kubernetes killed and restarted them for running out of memory, again and again.
 
 It is easy to call that a memory leak. That name is not precise, and an imprecise name leads to a fix that misses. The real problem was that browser processes survived after the worker that owned them closed. Each one held about 49 MiB. With the browser pool, a burst of canceled requests could fill a container's memory limit in minutes.
 
@@ -34,13 +34,17 @@ These tests do not find the leak. Their job is to stop a fix from breaking somet
 
 ## Guardrail 2: a scenario that makes the failure appear
 
-The second guardrail made the failure show up on demand. I wrote a k6 scenario that runs against the jsreport Docker image. It uses the `chrome-pool` strategy with 2 workers and 2 browsers each, which is a pool of 4. Over 3 minutes it causes about 52 failed renders. Some fail because the client aborts the request. Others fail because the report reaches its timeout.
+The second guardrail made the failure show up on demand. I wrote k6 scenarios that run against the real jsreport Docker image, with every service it calls replaced by a stub that answers at once. The container gets the same limits as the pod: 0.75 CPU, a 3 GiB memory limit, 2 jsreport workers, and the `chrome-pool` strategy with 2 browsers for each worker, which is a pool of 4.
 
-During the run I measured three things: the number of live browsers compared to the pool size, the number of defunct processes, and anonymous memory. Before any change, the scenario ended with 14 live browsers for a pool of 4, 10 defunct processes, and 2.5 GiB of anonymous memory.
+The failure scenario runs 3 closed loops for 3 minutes. Each loop starts a render and then makes it fail. Some renders fail because the client cancels the request after 1.5 seconds. Others fail because the engine stops the render at its 2 second timeout. After each failure, the loop sends a normal render and checks that a document comes back. One run produced about 52 failed renders.
+
+The scenario also had to test a fix before any image carried it. The harness can mount a patched copy of the chrome-pdf package over the one in the image, read-only. So each candidate fix ran under the same load in minutes, with no image build.
+
+A sampler read the container every 5 seconds and recorded three things: the number of live browsers compared to the pool size, the number of defunct processes, and anonymous memory. The scenario failed if a browser or a defunct process outlived the render that started it. Before any change, the scenario ended with 14 live browsers for a pool of 4, 10 defunct processes, and 2.5 GiB of anonymous memory.
 
 Those numbers became the acceptance test. A fix was real only if live browsers stayed at the pool size and memory stayed flat.
 
-I added a second, steady scenario: 31 renders a minute for 5 minutes, which matches our production peak. It measured p95 latency and CPU-seconds for each render. Its job was to stop a fix that traded the leak for slower renders or more CPU.
+I added a second, steady scenario that sends renders at a fixed rate of 31 a minute for 5 minutes, whether or not the engine keeps up. That rate sets the upper boundary the service must hold. The scenario measured p95 latency and CPU-seconds for each render. Its job was to stop a fix that traded the leak for slower renders or more CPU.
 
 ## What the harness found
 
@@ -58,9 +62,9 @@ The tests also found three smaller defects in the pool. A render that arrived du
 
 The usual answer to this leak is the `dedicated-process` strategy, which starts a new browser for each render and closes it after. I measured it with the same scenario on the same hardware. It removed the leak. It also cost 2.03 CPU-seconds for each render, compared to 0.66 with the pool.
 
-That difference decides the question. A container with 0.75 CPU can serve about 22 renders a minute with dedicated processes. Our production peak is 31. The pool is the only strategy that fits our CPU budget, so the pool had to close its browsers correctly.
+That difference decides the question. A container with 0.75 CPU can serve about 22 renders a minute with dedicated processes. The steady scenario requires 31. Inside those boundaries, the pool is the only strategy that fits the CPU budget, so the pool had to close its browsers correctly.
 
-An agent can run that measurement. It cannot decide what the measurement means for a specific workload, budget, and peak. That decision belongs to the engineer who owns the service.
+An agent can run that measurement. It cannot decide what the measurement means for a specific workload, CPU budget, and target rate. That decision belongs to the engineer who owns the service.
 
 I made a second decision for the upstream project. The forced kill is a new option, `killOnClose`, and it is off by default. Other jsreport users run other workloads, and their graceful close may work well. The fixes that need no option apply to everyone. The option is there for the services that need it.
 
@@ -77,11 +81,11 @@ To separate the effect of the fixes from the effect of the option, I ran the sam
 
 So the fixes alone stopped the memory growth. The option removed the chrome-pdf defunct processes that a slow graceful close still left behind.
 
-The steady scenario showed the cost. With the option on, p95 latency was 1.28 seconds and CPU was 0.66 CPU-seconds for each render. Before the change, p95 was 1.13 seconds at the same CPU. That is a 0.15 second increase at p95. For our service that is a good trade, because the alternative was pods that restarted under load.
+The steady scenario showed the cost. With the option on, p95 latency was 1.28 seconds and CPU was 0.66 CPU-seconds for each render. Before the change, p95 was 1.13 seconds at the same CPU. That is a 0.15 second increase at p95. For this service that is a good trade, because the alternative was pods that ran out of memory and restarted under load.
 
 ## How the harness changed the work with the agent
 
-The agent's job was to investigate inside the harness. It proposed a cause, changed the code, and ran the tests and the scenarios. The numbers decided whether the idea worked. A plausible explanation was not enough. A change that passed the tests but still left extra browsers in the k6 run was not a fix.
+The agent's job was to investigate inside the harness. It proposed a cause, changed the code, and ran the tests and the scenarios. The numbers decided whether the idea worked. A plausible explanation was not enough. A change that passed the tests but still left extra browsers in the k6 run was not a fix. One early candidate connected to Chrome over a pipe instead of a WebSocket. It sounded reasonable, and the failure scenario showed it had no effect, so it was dropped.
 
 My job was different. I named the failure, built the harness, set the acceptance numbers, and made the decisions that depended on context: keep the pool, make the kill opt-in, and accept the latency cost. I also reviewed the diagnosis against the traces before the change went upstream.
 
@@ -92,7 +96,7 @@ You can use this approach on any hard reliability bug, with or without an agent:
 - **Name the failure precisely.** "Memory leak" pointed at the wrong layer. "Browser processes survive worker close" pointed at the code that closes them.
 - **Build two kinds of checks.** One kind limits what a fix may change. The other kind makes the failure appear on demand. You need both.
 - **Make the acceptance test a number.** Live browsers at pool size is a result you can check. "Looks fixed" is not.
-- **Measure the common advice before you take it.** The usual fix removed the leak and did not fit our CPU budget.
+- **Measure the common advice before you take it.** The usual fix removed the leak and did not fit the CPU budget.
 - **Keep the context decisions with the owner.** An agent can explore and measure. The person who owns the service decides what the measurements mean.
 
 A coding agent does not make a vague bug clear. A harness does. With the harness in place, the agent can do useful work quickly, and you can trust the result because the evidence supports it.
