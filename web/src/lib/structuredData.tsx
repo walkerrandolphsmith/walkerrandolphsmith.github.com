@@ -32,7 +32,6 @@ export const personNode = (): Node =>
     },
     sameAs: profile.sameAs,
     knowsAbout: profile.knowsAbout,
-    worksFor: profile.worksFor,
     alumniOf: profile.alumniOf,
     degrees: education.degrees,
   })

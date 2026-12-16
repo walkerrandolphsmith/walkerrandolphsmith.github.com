@@ -104,17 +104,17 @@ it("should describe the person and the site on the homepage", () => {
   });
 });
 
-it("should name the current role and photo in the homepage Person node", () => {
+it("should name the Staff Engineer role and photo in the homepage Person node", () => {
   cy.visit("/");
   cy.title().should(
     "eq",
-    "Walker Smith | Director of Engineering, Blue Line Solutions"
+    "Walker Smith | Staff Engineer, Developer Experience and Platform Engineering"
   );
   cy.document().then((doc) => {
     const person = jsonLdNodes(doc).find((node) => node["@type"] === "Person");
-    expect(person.jobTitle).to.equal("Director of Engineering");
+    expect(person.jobTitle).to.equal("Staff Engineer");
     expect(person.alternateName).to.equal("Walker Randolph Smith");
-    expect(person.worksFor.url).to.equal("https://www.bluelinesolutions.com/");
+    expect(person).not.to.have.property("worksFor");
     expect(person.alumniOf.url).to.equal("https://www.columbusstate.edu/");
     expect(person.hasCredential).to.have.length(2);
     expect(person.image).to.include({

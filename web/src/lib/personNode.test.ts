@@ -5,8 +5,8 @@ import { education } from '../data/resume.ts'
 import sitemetadata from '../data/sitemetadata.ts'
 import { buildPersonNode } from './personNode.ts'
 
-// The oracle is the author's public identity: his current role on the
-// resume and LinkedIn, his employer's and school's websites, and his
+// The oracle is the author's public identity: the role the site presents
+// (Staff Engineer, with no employer named), his school's website, and his
 // published profile URLs.
 const person = buildPersonNode({
   id: 'https://walkersmith.me/#person',
@@ -27,19 +27,14 @@ const person = buildPersonNode({
     sitemetadata.npm,
   ],
   knowsAbout: [],
-  worksFor: sitemetadata.employer,
   alumniOf: { name: education.degrees[0].school, url: education.schoolUrl },
   degrees: education.degrees,
 })
 
 describe('buildPersonNode', () => {
-  it('names the current role and employer', () => {
-    assert.equal(person.jobTitle, 'Director of Engineering')
-    assert.deepEqual(person.worksFor, {
-      '@type': 'Organization',
-      name: 'Blue Line Solutions',
-      url: 'https://www.bluelinesolutions.com/',
-    })
+  it('names the role and no employer', () => {
+    assert.equal(person.jobTitle, 'Staff Engineer')
+    assert.equal('worksFor' in person, false)
   })
 
   it('gives the full name as an alternate name', () => {
