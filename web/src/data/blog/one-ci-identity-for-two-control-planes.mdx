@@ -89,3 +89,5 @@ Treat the bootstrap as a documented procedure. The first apply needs elevated ri
 Keep the two authorization systems visibly separate in documentation and code review. A request to add a feed permission through a Terraform role assignment is a sign that someone has merged them in their head. The fix is to point them to the reconciler, not to make Terraform reach further.
 
 The goal is short enough to repeat at every review. CI is a named identity with a reviewed set of permissions. It is not an ambient token that every step happens to hold.
+
+Platform documentation: [Azure DevOps workload identity federation](https://learn.microsoft.com/en-us/azure/devops/pipelines/release/configure-workload-identity?view=azure-devops) and [Microsoft Entra workload identity federation](https://learn.microsoft.com/en-us/entra/workload-id/workload-identity-federation).

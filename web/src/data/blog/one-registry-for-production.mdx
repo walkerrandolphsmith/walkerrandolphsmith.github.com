@@ -19,7 +19,7 @@ The cost is that every image, third-party images included, must first land in a 
 
 A rule follows directly from the policy. The fix for an `ErrImagePull` on a public image is never a firewall allow rule. The fix is always to mirror the image into the development registry and reference the production copy.
 
-## One direction of flow
+## How should images flow into production?
 
 Images move in one direction only: from a public registry, to the development registry, to the production registry, and then to the pod. Each hop has its own control.
 
@@ -27,7 +27,7 @@ The two registries are deliberately different. The development registry is reach
 
 One detail in this design looks like an oversight and is not. The development registry has no private endpoint. Adding one would put a `privatelink` name into the public DNS resolution chain of that registry. That name collides with the private DNS zone in the production tenant, so production pods can no longer resolve the development registry to anything usable, and the promotion job stops. This failure is not hypothetical. A well-meaning hardening change to the "less secure" registry can break the path that keeps production supplied. The configuration value that prevents it should carry a comment that explains why, because the next reviewer will want to "fix" it.
 
-## Two lanes for two kinds of image
+## How do application images and third-party images differ?
 
 Images that the team builds and images that the team borrows use the same chain, but they move through it differently.
 
@@ -91,3 +91,19 @@ The two lanes also have different strengths. The application lane pins digests, 
 Finally, notice the latency that a scheduled copy adds. The application lane avoids it with a webhook that copies ahead of the GitOps change. The mirror lane accepts it. That is a reasonable split, because third-party upgrades are rarely urgent, but an urgent vulnerability fix to a mirrored image will wait for the next cycle unless someone runs the job by hand. The runbook should say how.
 
 Read forward, the chain lets you say where any production image came from and which controls it passed. Read backward, it takes you from any symptom to the link that broke. Both directions are the point of designing it as a chain. The pod that never started on a public image, at the top of this post, is the chain read backward: the first link refused it, and the firewall log says why.
+
+Platform documentation: [Azure Container Registry private link](https://learn.microsoft.com/en-us/azure/container-registry/container-registry-private-link) and [Kubernetes image digests](https://kubernetes.io/docs/concepts/containers/images/#image-names).
+
+## Common questions
+
+### Why should production avoid public registries?
+
+A single controlled registry path keeps production pulls inside the platform’s supply chain and avoids runtime dependence on public registry availability.
+
+### Why pin application images by digest?
+
+A digest identifies the exact image bytes, so a tag cannot move production to different bytes without a reviewed manifest change.
+
+### How do third-party images reach production?
+
+The described mirror lane copies approved upstream images into the development registry and then promotes them to the production registry.

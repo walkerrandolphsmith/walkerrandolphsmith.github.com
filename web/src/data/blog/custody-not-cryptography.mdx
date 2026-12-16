@@ -13,7 +13,7 @@ So why do regulated platforms make customer-managed keys mandatory? Because the 
 
 The requirement was never about the strength of the encryption, because the platform already provides strong encryption. It is about custody, which is a different property.
 
-## Envelope encryption in one picture
+## How do customer-managed keys change key custody?
 
 Customer-managed keys use the same cipher. What changes is who holds the key that protects the other keys. That becomes clear once the layers are named.
 
@@ -34,7 +34,7 @@ resource "azurerm_key_vault_key" "storage_cmk" {
 
 The key cannot encrypt a document. It can only encrypt a DEK. Every wrap and unwrap also produces an audit event in your vault, which is what makes custody provable rather than asserted.
 
-## Dedicated keys for sensitive stores
+## What does a dedicated key add for sensitive stores?
 
 Platform-managed keys are the right default for most workloads. They need no configuration, the encryption is strong, and they add no operational overhead. They fail on exactly one property: the provider holds the key material, so there is no usage audit, no revocation control, and nothing to demonstrate to an auditor.
 
@@ -71,3 +71,19 @@ Drift exclusions need their own check. The `ignore_changes` entry on the SQL ser
 Finally, read key membership from code, not from documents. The set of stores that have dedicated keys tends to vary by environment and change over time. A list in a design document will be out of date before the next review. The key vault module is the source of truth.
 
 The default answers whether data is encrypted. Only customer-managed keys let you answer, and prove, who holds the key. That answer comes with a tier-0 dependency that the team now owns, and it is worth saying so in the same sentence.
+
+Platform documentation: [Azure Storage customer-managed keys](https://learn.microsoft.com/en-us/azure/storage/common/customer-managed-keys-overview) and [Azure Key Vault key types and protection](https://learn.microsoft.com/en-us/azure/key-vault/keys/about-keys).
+
+## Common questions
+
+### Do customer-managed keys use stronger encryption?
+
+No. The data encryption key and AES-256 stay the same. Customer-managed keys change who controls the key that wraps each data key.
+
+### What happens when the wrapping key is disabled?
+
+The service cannot unwrap its data keys, so the data becomes unreadable until the key is available again.
+
+### Why use a separate key for each store?
+
+A dedicated key gives each store an independent boundary. Revoking or compromising one key then affects that store.

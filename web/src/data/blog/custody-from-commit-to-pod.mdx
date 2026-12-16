@@ -11,7 +11,7 @@ An auditor points at a pod in production and asks two questions. Which commit of
 
 A tag is a name, not evidence. Anyone with push rights on the registry can create a tag called `main-anything`, and an image label says whatever the builder wrote. This post describes a delivery path where each answer comes from something harder to forge: a reviewed merge, a signature that only the main branch can produce, and a reconciler that applies only what Git declares.
 
-## Push or pull
+## Why does pull-based GitOps reduce deployment credentials?
 
 In the push model, CI runs `kubectl apply` or `helm upgrade` at the end of a pipeline. So CI holds a credential for the cluster, outside the cluster. Every pipeline that can reach that credential can change production. The CI agents must also reach the cluster API.
 
@@ -41,7 +41,7 @@ The reverse is also true. Flux in a cluster can reconcile things that are not Ku
 
 Kubernetes gives you the runtime for the loop out of the box: a declarative API, status conditions, events, and a controller pattern that handles retries. The loop itself is the portable part. Desired state lives in a reviewed source. An agent close to the target pulls it, converges the target, and reports what it applied.
 
-## Pin digests, not tags
+## Why pin an image digest instead of a tag?
 
 The desired state must say exactly which bytes to run. A tag such as `1.4.2` or `main-3b9d0e7` is a mutable pointer. It can move to new bytes, and the manifest does not change when it moves. A digest is the hash of the image manifest. It cannot point to other bytes.
 
@@ -225,3 +225,17 @@ To try the chain yourself, run the [signed-promotion lab](https://github.com/wal
 ## The 2 AM question
 
 One question is left. Mandatory independent review and a signature that only main can produce make it urgent. How does an emergency fix ship at 2 AM, when the only person awake is its author? The answer cannot be an administrator who quietly bypasses the ruleset, because that voids every claim in this post. It needs a defined break-glass path: a named bypass that few people hold, that logs who used it and why, and that triggers a review after the fact. That path deserves its own design, and it is part of the follow-up series.
+
+## Common questions
+
+### What evidence connects a running pod to its source commit?
+
+The image digest identifies the bytes, the signature and provenance identify the build, and the GitOps commit records which digest was deployed.
+
+### Why does a GitOps controller use a pull model?
+
+The controller runs inside the cluster and reads declared state. CI can publish an image and update Git without holding credentials that can change the cluster.
+
+### Does a signature alone protect the main branch?
+
+No. Branch protection establishes who can approve changes to main. A signature then identifies what the protected release workflow produced.

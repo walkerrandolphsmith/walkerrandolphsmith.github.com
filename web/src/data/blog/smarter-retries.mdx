@@ -15,7 +15,7 @@ Badly designed retries can overload healthy services and use unnecessary resourc
 
 In one system, a downstream API failed for only a few seconds. Clients started to retry, all with the same short, fixed delay. They all retried at the same moment, again and again, in sync. A short disruption became a long outage. The clients did not help the service recover. They kept it down.
 
-## Exponential backoff
+## Why use exponential backoff for retries?
 Advanced retry techniques start with the basic concept of exponential backoff.
 
 Exponential backoff is a retry strategy where the delay between attempts increases over time. For example, you retry after 1 second, then 2 seconds, then 4 seconds, and so on. The goal is to give a failing service or connection more time to recover before each new attempt.
@@ -24,7 +24,7 @@ It works because most transient failures behave this way. A broken system does n
 
 But exponential backoff alone is not sufficient.
 
-## The thundering herd
+## How does jitter reduce a thundering herd?
 Thousands of clients can retry the same request at the same intervals. Even if those intervals increase, the retries still occur in coordinated bursts. These synchronized requests can overload the target system, especially if it is already recovering from stress. This pattern is the thundering herd problem.
 
 To prevent this, add randomness to your retry intervals. This randomness is called **jitter**. One client waits 1.7 seconds before the next attempt, and another waits 2.3 seconds, instead of exactly 2 seconds. Jitter spreads the retry traffic across time. It decreases the chance that a flood of requests arrives at the same moment.
@@ -70,3 +70,19 @@ Smarter retries start with exponential backoff. They improve with jitter. They b
 Do not treat retry logic as boilerplate. It is a critical part of the resilience of your application. It needs careful design.  
 
 Think back to the outage at the start of this post, where the clients kept a failed API down. When you build retries well, they do the opposite: they help the system recover instead of causing damage.
+
+Platform documentation: [RFC 9110 Retry-After](https://www.rfc-editor.org/rfc/rfc9110.html#name-retry-after) and [Azure transient fault handling](https://learn.microsoft.com/en-us/azure/architecture/best-practices/transient-faults).
+
+## Common questions
+
+### Why is a fixed retry delay risky?
+
+Many clients can retry together at the same interval, keeping pressure on a service while it recovers.
+
+### What does jitter add to exponential backoff?
+
+Jitter varies the delay between clients, which spreads retry attempts instead of keeping them synchronized.
+
+### Should a client follow Retry-After?
+
+When the server provides Retry-After, the client should treat that value as guidance for when to try again, subject to its own retry limit.

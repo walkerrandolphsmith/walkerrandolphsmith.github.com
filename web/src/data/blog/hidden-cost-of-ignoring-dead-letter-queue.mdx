@@ -19,7 +19,7 @@ Service buses such as Azure Service Bus, AWS SQS, and Google Pub/Sub often suppl
 
 In all cases, the DLQ is a checkpoint, not an endpoint. The messages in it are not failures. They are facts. How your organization responds to those facts shows if it is operationally mature or always reacting to chaos.
 
-## Treat the DLQ like an incident feed
+## How should a team treat the dead-letter queue?
 
 Engineers often ask, “What’s the point of monitoring DLQs if the messages are already broken?” That question is like asking why you should read your error logs after a deployment. In the DLQ, your system tells you what it does not know how to handle yet.
 
@@ -27,7 +27,7 @@ High-performing teams tag each message with metadata about why it failed, such a
 
 Now imagine a team that says, “We have 3 million messages in our DLQ, but it’s fine. We just dump it monthly.” This is not fine. It is a liability that you postpone. Your DLQ shows you the limits of the failure modes of your system. If you do not look, you do not see them.
 
-## Guardrails before retry
+## What should happen before a dead-lettered message is retried?
 
 One of the most destructive patterns in production systems is naive re-queuing of poison messages. The idea is to replay everything in the DLQ back into the main queue, because maybe the failures were transient.
 
@@ -52,3 +52,19 @@ To develop senior engineers, give them ownership of the exceptions of the system
 For CTOs, the DLQ is a high-value signal that you probably do not use enough. If your product depends on messages for orders, emails, events, fulfillment, or tracking, your DLQ is the early warning system for product erosion and infrastructure drift.
 
 Do not think of it as technical debt. Think of it as customer feedback that you have not read yet. When you read that feedback and make it visible, your systems and your engineers grow.
+
+Platform documentation: [Azure Service Bus dead-letter queues](https://learn.microsoft.com/en-us/azure/service-bus-messaging/service-bus-dead-letter-queues) and [Azure Service Bus message expiration](https://learn.microsoft.com/en-us/azure/service-bus-messaging/message-expiration).
+
+## Common questions
+
+### Why do messages enter a dead-letter queue?
+
+A message can be dead-lettered after delivery attempts fail or when it expires, depending on the broker and its configured rules.
+
+### Should every dead-lettered message be replayed?
+
+No. Inspect the reason and correct the cause first. Replaying without a fix can put the same message back into the failure loop.
+
+### What can a dead-letter queue reveal?
+
+Its messages can expose recurring application errors, bad inputs, dependency failures, and gaps in operational handling.

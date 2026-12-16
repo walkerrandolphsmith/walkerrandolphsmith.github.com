@@ -94,3 +94,5 @@ The operator side of the boundary carries new weight. When privilege lives in hu
 And keep the desired-state files authoritative. A reconciler is only as good as the file it reads. If people go back to changing state in the portal and then running `plan` to see what happened, the file stops being the source of truth, and the tool becomes a diff viewer.
 
 A person holds the rights, for minutes. Every removal is a reviewed tombstone. State that the tool was never told about stays untouched. That is a reconciler without standing privilege.
+
+Platform documentation: [Kubernetes RBAC](https://kubernetes.io/docs/reference/access-authn-authz/rbac/) and [Kubernetes service accounts](https://kubernetes.io/docs/concepts/security/service-accounts/).

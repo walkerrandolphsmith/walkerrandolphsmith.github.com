@@ -13,7 +13,7 @@ A private endpoint changes the address. The service gets a network interface wit
 
 The security argument is short. Authentication decides who succeeds. Network position decides who can try. A private endpoint removes most of the people who can try. The rest of this post is about what that removal costs, because the cost is spread across many teams and it is easy to underestimate.
 
-## DNS pays first
+## How does private endpoint DNS change name resolution?
 
 A private endpoint does not change the name of the service. The vault is still `example.vault.azure.net`. What changes is the answer. Azure adds a `privatelink` alias to the public name, and a private DNS zone that is linked to your virtual network answers that alias with the private IP. A resolver that does not know about the private zone follows the public chain and gets the public address, which now refuses the connection.
 
@@ -43,7 +43,7 @@ Every engineer who needs to see data plane state now needs a network path first.
 
 This changes how a team should build its tools. Diagnostics that run inside the cluster, such as dashboards, health endpoints, and log queries in a workspace that the team can reach, become more valuable than ad hoc access to each resource. A good test is to ask how an on-call engineer would answer "is the vault reachable from the workload?" without connecting to the network first. If the only answer is to connect and try, the team will spend the first minutes of every incident on the network instead of the problem.
 
-## The invoice
+## What costs come with private endpoints?
 
 Private endpoints have a direct price. Each endpoint has an hourly charge and a charge for the data that passes through it. One endpoint is cheap. A platform with many resources, several sub-resources that each need their own endpoint, and more than one environment has many endpoints.
 
@@ -66,3 +66,19 @@ Guard the self-hosted pool. Once it exists, it becomes the easy answer to every 
 Then review the paths that humans use. The VPN and any jump host are part of the security boundary, not conveniences beside it. Their access should be reviewed with the same care as role assignments, and their failure should be in the incident plan.
 
 Before the network goes private, write down who needs to reach each resource, from which network, through which resolver, and how the team will see its state when something breaks. Then the bill is a budget line instead of a surprise.
+
+Platform documentation: [Azure private endpoint overview](https://learn.microsoft.com/en-us/azure/private-link/private-endpoint-overview) and [Azure private endpoint DNS](https://learn.microsoft.com/en-us/azure/private-link/private-endpoint-dns).
+
+## Common questions
+
+### Can a client outside the virtual network reach a private endpoint?
+
+No. The service resolves to a private IP for clients using the linked private DNS zone, and clients without a route to that network cannot reach it.
+
+### Why can private networking break CI?
+
+A hosted agent outside the virtual network cannot route to private addresses. Deployment work then needs a network path, such as an in-network agent or a pull-based controller.
+
+### When is a private endpoint worth the cost?
+
+It is a strong fit for regulated or sensitive data where network position is a required control. It adds less value to public assets and short-lived sandboxes.

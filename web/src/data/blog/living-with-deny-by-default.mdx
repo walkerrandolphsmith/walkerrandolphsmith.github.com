@@ -115,3 +115,5 @@ The convention for which side declares a call can fail in two directions. If bot
 Then there is what the mesh does not see. The floor governs traffic that the mesh captures and that the waypoint reads. Anything outside that set needs a different control, which is the job of the network floor described in the earlier post.
 
 Deny by default asks each chart to say which service account the service runs as, which services it calls, and who may call it. When the chart matches the traffic, deny by default stops being an obstacle and becomes a map of the system that the cluster enforces.
+
+Platform documentation: [Istio AuthorizationPolicy](https://istio.io/latest/docs/reference/config/security/authorization-policy/) and [Istio security concepts](https://istio.io/latest/docs/concepts/security/).

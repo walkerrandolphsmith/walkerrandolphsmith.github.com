@@ -161,3 +161,5 @@ Flux needs the PEM in a Kubernetes secret, so the cluster holds a private key. A
 Automatic merge must not bypass branch protection. The CI App can merge, so the repository rules must require the checks to pass before any merge, and the App must not be on the bypass list. If the writer App can skip the rules, then the vault permission that reads its key is a path to deploy anything. A time limit on access is good, but [Least Privilege Has a Clock](/blog/least-privilege-has-a-clock/) makes the point that time is only one axis. The other axis is what the identity can do while its token is alive, and the branch rules decide that.
 
 The private key signs, the token does the work, and neither one needs a person. The Flux App can only read what the cluster should run. The CI App can propose and merge changes only through the same checks that a person must pass.
+
+Platform documentation: [Flux image automation](https://fluxcd.io/flux/guides/image-update/) and [Cosign container signing](https://docs.sigstore.dev/cosign/signing/signing_with_containers/).

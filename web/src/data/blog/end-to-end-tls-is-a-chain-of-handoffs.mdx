@@ -11,7 +11,7 @@ excerpt: |
 
 The useful way to think about this is as a chain of trust handoffs. Each layer decrypts, makes a decision, and opens a new TLS connection to the next layer. For that new connection to mean anything, the receiving layer must present a certificate, and the sending layer must verify it. Every handoff therefore needs its own answer to two questions: what certificate does the receiver present, and why does the sender trust it?
 
-## One issuer, several consumers
+## How can one certificate issuer serve several TLS layers?
 
 The layers want certificates in different places. Application Gateway reads its listener certificate from Key Vault, through a managed identity and a secret URI. It has no knowledge of Kubernetes. An Istio ingress gateway reads its certificate from a Kubernetes Secret, which it names in the `credentialName` field of a Gateway resource. It has no knowledge of Key Vault.
 
@@ -46,7 +46,7 @@ Two details in that resource are easy to get wrong. cert-manager writes PEM, and
 
 The result is one issuance, one renewal schedule, and one place to look when a certificate is wrong. cert-manager is the source of truth. Every other copy is downstream of it.
 
-## The edge must trust what the ingress presents
+## What must the edge verify on its connection to ingress?
 
 The edge terminates the client connection with its own certificate. It then opens a new connection to the ingress gateway, and the ingress presents its certificate. Application Gateway verifies that certificate against a list of trusted roots in its backend settings, and it checks the host name.
 
@@ -89,3 +89,19 @@ Watch the permissions. cert-manager needs to write challenge records, ESO needs 
 Watch the format. Certificates change shape as they move between systems, from PEM in Kubernetes to PKCS12 in Key Vault. Each conversion is a place where a value can land in the wrong form and still look present.
 
 So "we use TLS" is where the description starts, not where it ends. It names the first connection. End-to-end TLS names every handoff after it: who issued each certificate, where each copy lives, how each copy is refreshed, and what each layer trusts. When each handoff has an answer, end-to-end TLS is a property you can check, not a sentence on a slide.
+
+Platform documentation: [cert-manager Certificate resources](https://cert-manager.io/docs/usage/certificate/) and [Istio Gateway TLS configuration](https://istio.io/latest/docs/tasks/traffic-management/ingress/secure-ingress/).
+
+## Common questions
+
+### Does TLS at the edge prove end-to-end TLS?
+
+No. Each connection after the edge is a separate handoff. Every sender must verify the certificate presented by the next layer.
+
+### Why can a healthy certificate still fail at the edge?
+
+The edge may not trust its issuing root, or the certificate name may not match the backend host name.
+
+### What is a useful signal for certificate renewal failures?
+
+Compare the expiry date served publicly with the expiry date held by the issuer. A persistent gap can show that a downstream copy is stale.

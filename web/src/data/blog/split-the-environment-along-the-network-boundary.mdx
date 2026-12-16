@@ -112,3 +112,5 @@ The confirmation checks are concrete. No step that runs on a hosted agent should
 The decision also names when to revisit it. Hosted agents that can join a private network would make the split between hosted and self-hosted compute less important. A GitOps controller with its own story for data preparation could remove the need for a custom one. Sustained demand for more than a handful of slots would point toward per-pull-request databases.
 
 The broader lesson is about reading decisions together. A cost model in one record can be a premise in another, and a change to the network can quietly invalidate both. This design follows the network boundary, so it should survive the next change to the network. The question it leaves open is the one that caught the first design: which other record is a quiet premise for this one?
+
+Platform documentation: [Flux GitRepository source](https://fluxcd.io/flux/components/source/gitrepositories/) and [Flux Kustomization](https://fluxcd.io/flux/components/kustomize/kustomizations/).
