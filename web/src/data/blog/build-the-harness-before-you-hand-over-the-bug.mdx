@@ -10,7 +10,7 @@ excerpt: |
 
 Our report service renders PDFs with jsreport, which drives headless Chromium. For a long time the service ran on a Windows VM. Chromium processes collected on that VM, and someone had to clean them up by hand. Then we moved the service to AKS. The manual cleanup did not move with it. Containers reached their memory limit, and Kubernetes restarted the pods.
 
-It is easy to call that a memory leak. That name is not precise, and an imprecise name leads to a fix that misses. The real problem was that browser processes survived after the worker that owned them closed. Each one held about 49 MiB. With the browser pool, a burst of cancelled requests could fill a container's memory limit in minutes.
+It is easy to call that a memory leak. That name is not precise, and an imprecise name leads to a fix that misses. The real problem was that browser processes survived after the worker that owned them closed. Each one held about 49 MiB. With the browser pool, a burst of canceled requests could fill a container's memory limit in minutes.
 
 The fix is now upstream as [jsreport#1301](https://github.com/jsreport/jsreport/pull/1301). This post is about how I got there. The important work was not the patch. It was the harness I built before I asked a coding agent to touch the code.
 
@@ -20,7 +20,7 @@ I could have described the symptom to an agent and asked for a fix. The agent wo
 
 Three things made this bug hard to judge:
 
-- The leak appeared only under load, when clients cancelled requests or reports timed out.
+- The leak appeared only under load, when clients canceled requests or reports timed out.
 - The close path crossed three layers: the jsreport worker, the chrome-pdf extension, and puppeteer.
 - A patch could stop one leak path and leave another open, and the service would still look healthy for a while.
 
