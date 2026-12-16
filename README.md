@@ -57,7 +57,7 @@ Run these commands from the repository root.
 ### What `yarn workspace web build` does
 
 1. `build:sequences` runs `web/scripts/generateSequences.ts`. It highlights the code samples with Shiki and writes `web/src/tokenized-tabs.ts`.
-2. `bundle` runs three steps at the same time: `optimize:images`, `build:favicons` and `build:app` (`next build`).
+2. `bundle` runs three steps at the same time: `optimize:images`, `build:favicons` and `build:app`. `build:app` first runs `check:post-links` (`web/scripts/checkPostOutboundLinks.cjs`), which warns about posts with no outbound links but does not fail the build, and then runs `next build`.
 3. `export:images` writes the optimized images into `web/out`.
 4. `build:social-cards` makes the social cards. See [Social cards](#social-cards).
 5. `package` runs `web/scripts/build.ts`. It copies the favicons to the root of `web/out` and writes `robots.txt`. When the `ENVIRONMENT` variable is set, it uses `robots.preproduction.txt`. When it is not set, it uses `robots.production.txt`.
