@@ -1,0 +1,98 @@
+---
+title: 'Build the Harness Before You Hand Over the Bug'
+date: 2026-12-16
+tags: ['ai-engineering', 'performance-reliability']
+draft: false
+description: 'A Chromium leak in jsreport was fixed by building tests and a k6 load scenario first, then letting a coding agent investigate inside that harness.'
+excerpt: |
+  A document generation service leaked Chromium processes until its containers ran out of memory. I gave the bug to a coding agent only after I built two guardrails: tests that defined correct behavior and a k6 scenario that made the leak appear on demand. This post describes that harness, the three defects it found, and why the fix kept the browser pool.
+---
+
+The service generates PDF documents with jsreport, which drives headless Chromium. For a long time it ran on a Windows VM. Memory use on that VM climbed over time, and when it came near its threshold, someone cleaned up the leftover Chromium processes by hand. This happened regularly. Then the service moved to AKS. The manual cleanup did not move with it. Pods reached their memory limit, and Kubernetes killed and restarted them for running out of memory, again and again.
+
+It is easy to call that a memory leak. That name is not precise, and an imprecise name leads to a fix that misses. The real problem was that browser processes survived after the worker that owned them closed. Each one held about 49 MiB. With the browser pool, a burst of canceled requests could fill a container's memory limit in minutes.
+
+The fix is now upstream as [jsreport#1301](https://github.com/jsreport/jsreport/pull/1301). This post is about how I got there. The important work was not the patch. It was the harness I built before I asked a coding agent to touch the code.
+
+## Why I did not just ask for a fix
+
+I could have described the symptom to an agent and asked for a fix. The agent would have returned a plausible patch. I would have had no way to know whether it worked.
+
+Three things made this bug hard to judge:
+
+- The leak appeared only under load, when clients canceled requests or reports timed out.
+- The close path crossed three layers: the jsreport worker, the chrome-pdf extension, and puppeteer.
+- A patch could stop one leak path and leave another open, and the service would still look healthy for a while.
+
+Without a way to make the leak happen on demand, neither the agent nor I could tell a real fix from a good guess. So I built that way first. It had two parts, and each part had a different job.
+
+## Guardrail 1: tests that define correct behavior
+
+The first guardrail set limits on what a fix could change. The existing chrome-pdf suite had to pass with no change in behavior when a browser closes normally. I added `test/closeTest.js`, which uses a fake puppeteer to test the close path, the proxy, and the browser pool's recycle logic. A fake puppeteer makes these tests fast and repeatable. They run in seconds, not minutes, so they can run after every candidate change.
+
+These tests do not find the leak. Their job is to stop a fix from breaking something else. They gave the agent room to try ideas, because a bad idea failed quickly and visibly.
+
+## Guardrail 2: a scenario that makes the failure appear
+
+The second guardrail made the failure show up on demand. I wrote k6 scenarios that run against the real jsreport Docker image, with every service it calls replaced by a stub that answers at once. The container gets the same limits as the pod: 0.75 CPU, a 3 GiB memory limit, 2 jsreport workers, and the `chrome-pool` strategy with 2 browsers for each worker, which is a pool of 4.
+
+The failure scenario runs 3 closed loops for 3 minutes. Each loop starts a render and then makes it fail. Some renders fail because the client cancels the request after 1.5 seconds. Others fail because the engine stops the render at its 2 second timeout. After each failure, the loop sends a normal render and checks that a document comes back. One run produced about 52 failed renders.
+
+The scenario also had to test a fix before any image carried it. The harness can mount a patched copy of the chrome-pdf package over the one in the image, read-only. So each candidate fix ran under the same load in minutes, with no image build.
+
+A sampler read the container every 5 seconds and recorded three things: the number of live browsers compared to the pool size, the number of defunct processes, and anonymous memory. The scenario failed if a browser or a defunct process outlived the render that started it. Before any change, the scenario ended with 14 live browsers for a pool of 4, 10 defunct processes, and 2.5 GiB of anonymous memory.
+
+Those numbers became the acceptance test. A fix was real only if live browsers stayed at the pool size and memory stayed flat.
+
+I added a second, steady scenario that sends renders at a fixed rate of 31 a minute for 5 minutes, whether or not the engine keeps up. That rate sets the upper boundary the service must hold. The scenario measured p95 latency and CPU-seconds for each render. Its job was to stop a fix that traded the leak for slower renders or more CPU.
+
+## What the harness found
+
+The harness found three defects. Each one hid behind the one before it.
+
+1. **The close listener threw before it could kill anything.** When a worker closed, the chrome-pdf listener called `proxy.close()`. If no `jsreport://` proxy had started, the server was undefined and the call threw at once. The listener rejected before it called the code that kills browsers. The worker exited with its browsers still alive.
+2. **The graceful close had no time limit.** With the first defect fixed, the listener called `browser.close()` on each browser and waited for the process to exit. A page in the middle of a render did not always exit. After 5 seconds the worker thread was terminated, and the browser continued without it. On our hardware this happened in 4 of 54 failed renders.
+3. **The fix for the first two created a third path.** When the kill ended the browser of a render that was still running, the render's error path recycled its slot. It then launched a new browser from a thread that was about to exit. Puppeteer's exit hook killed that browser, but nothing reaped it, so it stayed as a defunct process.
+
+The third defect matters most for this story. It did not exist until I fixed the first two. If I had stopped at the first fix, the service would have looked better and still leaked. The load scenario kept showing defunct processes, so the investigation continued.
+
+The tests also found three smaller defects in the pool. A render that arrived during a recycle waited in a queue that was never flushed, so with one worker it waited forever. A failed browser launch left a busy slot with no browser in it. A recycle that threw did not release its slot.
+
+## The decision the agent could not make
+
+The usual answer to this leak is the `dedicated-process` strategy, which starts a new browser for each render and closes it after. I measured it with the same scenario on the same hardware. It removed the leak. It also cost 2.03 CPU-seconds for each render, compared to 0.66 with the pool.
+
+That difference decides the question. A container with 0.75 CPU can serve about 22 renders a minute with dedicated processes. The steady scenario requires 31. Inside those boundaries, the pool is the only strategy that fits the CPU budget, so the pool had to close its browsers correctly.
+
+An agent can run that measurement. It cannot decide what the measurement means for a specific workload, CPU budget, and target rate. That decision belongs to the engineer who owns the service.
+
+I made a second decision for the upstream project. The forced kill is a new option, `killOnClose`, and it is off by default. Other jsreport users run other workloads, and their graceful close may work well. The fixes that need no option apply to everyone. The option is there for the services that need it.
+
+## Results
+
+All numbers come from the k6 scenarios above.
+
+| Scenario | Live browsers (pool of 4) | Defunct processes | Memory |
+| --- | --- | --- | --- |
+| Before the change | 14 | 10 | 2.5 GiB anonymous |
+| With `killOnClose` | At pool size | Only from another extension | 974 MiB peak |
+
+To separate the effect of the fixes from the effect of the option, I ran the same scenario on one image twice. With the fixes and the option off, browsers stayed at the pool size and 6 defunct processes remained. With the option on, browsers stayed at the pool size and 2 defunct processes remained. Both of those came from the `html-to-xlsx` extension, which has its own leak. I filed it separately as [jsreport#1302](https://github.com/jsreport/jsreport/issues/1302). The working-set peak was 42 percent in both runs.
+
+So the fixes alone stopped the memory growth. The option removed the chrome-pdf defunct processes that a slow graceful close still left behind.
+
+The steady scenario showed the cost. With the option on, p95 latency was 1.28 seconds and CPU was 0.66 CPU-seconds for each render. Before the change, p95 was 1.13 seconds at the same CPU. That is a 0.15 second increase at p95. For this service that is a good trade, because the alternative was pods that ran out of memory and restarted under load.
+
+## How the harness changed the work with the agent
+
+The agent's job was to investigate inside the harness. It proposed a cause, changed the code, and ran the tests and the scenarios. The numbers decided whether the idea worked. A plausible explanation was not enough. A change that passed the tests but still left extra browsers in the k6 run was not a fix. One early candidate connected to Chrome over a pipe instead of a WebSocket. It sounded reasonable, and the failure scenario showed it had no effect, so it was dropped.
+
+My job was different. I named the failure, built the harness, set the acceptance numbers, and made the decisions that depended on context: keep the pool, make the kill opt-in, and accept the latency cost. I also reviewed the diagnosis against the traces before the change went upstream.
+
+## What generalizes
+
+None of this depends on the agent, and the same approach works on any hard reliability bug. Start by naming the failure precisely. "Memory leak" pointed at the wrong layer, while "browser processes survive the close of their worker" pointed straight at the code that closes them. Then build two kinds of checks: one that limits what a fix may change, and one that makes the failure appear when you ask for it and reports a number you can compare, such as live browsers against the pool size. Measure the usual advice before you take it. Here, the common fix removed the leak but did not fit the CPU budget. And keep the decisions that depend on context with the person who owns the service.
+
+A coding agent does not make a vague bug clear. A harness does. With the harness in place, the agent can work quickly, and you can trust the result because the evidence supports it.
+
+Platform documentation: [jsreport chrome-pdf](https://jsreport.net/learn/chrome-pdf), [puppeteer Browser.close](https://pptr.dev/api/puppeteer.browser.close) and [Grafana k6](https://grafana.com/docs/k6/latest/).
