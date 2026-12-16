@@ -91,14 +91,8 @@ My job was different. I named the failure, built the harness, set the acceptance
 
 ## What generalizes
 
-You can use this approach on any hard reliability bug, with or without an agent:
+None of this depends on the agent, and the same approach works on any hard reliability bug. Start by naming the failure precisely. "Memory leak" pointed at the wrong layer, while "browser processes survive the close of their worker" pointed straight at the code that closes them. Then build two kinds of checks: one that limits what a fix may change, and one that makes the failure appear when you ask for it and reports a number you can compare, such as live browsers against the pool size. Measure the usual advice before you take it. Here, the common fix removed the leak but did not fit the CPU budget. And keep the decisions that depend on context with the person who owns the service.
 
-- **Name the failure precisely.** "Memory leak" pointed at the wrong layer. "Browser processes survive worker close" pointed at the code that closes them.
-- **Build two kinds of checks.** One kind limits what a fix may change. The other kind makes the failure appear on demand. You need both.
-- **Make the acceptance test a number.** Live browsers at pool size is a result you can check. "Looks fixed" is not.
-- **Measure the common advice before you take it.** The usual fix removed the leak and did not fit the CPU budget.
-- **Keep the context decisions with the owner.** An agent can explore and measure. The person who owns the service decides what the measurements mean.
-
-A coding agent does not make a vague bug clear. A harness does. With the harness in place, the agent can do useful work quickly, and you can trust the result because the evidence supports it.
+A coding agent does not make a vague bug clear. A harness does. With the harness in place, the agent can work quickly, and you can trust the result because the evidence supports it.
 
 Platform documentation: [jsreport chrome-pdf](https://jsreport.net/learn/chrome-pdf), [puppeteer Browser.close](https://pptr.dev/api/puppeteer.browser.close) and [Grafana k6](https://grafana.com/docs/k6/latest/).
