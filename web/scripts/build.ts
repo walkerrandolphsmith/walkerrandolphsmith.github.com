@@ -1,6 +1,9 @@
-import { copyFile, readdir } from 'fs/promises'
-import { dirname, resolve } from 'path'
+import { copyFile, mkdir, readFile, readdir, writeFile } from 'fs/promises'
+import matter from 'gray-matter'
+import { dirname, relative, resolve } from 'path'
 import { fileURLToPath } from 'url'
+import { renderPostMarkdown } from '../src/lib/postMarkdown.ts'
+import siteMetadata from '../src/data/sitemetadata.ts'
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = dirname(__filename)
 
@@ -29,6 +32,66 @@ const run = async () => {
   )
 
   await copyFile(resolve(robotsTxtFilePath), resolve(outputDir, 'robots.txt'))
+
+  const author = { name: siteMetadata.author, url: siteMetadata.siteUrl }
+  const blogSourceDir = resolve(webDir, 'src', 'data', 'blog')
+  const findMarkdownFiles = async (directory: string): Promise<string[]> => {
+    const entries = await readdir(directory, { withFileTypes: true })
+    const nested = await Promise.all(
+      entries.map(entry => {
+        const path = resolve(directory, entry.name)
+        return entry.isDirectory()
+          ? findMarkdownFiles(path)
+          : entry.name.endsWith('.mdx')
+            ? [path]
+            : []
+      }),
+    )
+    return nested.flat()
+  }
+  const posts = await Promise.all(
+    (await findMarkdownFiles(blogSourceDir)).map(async file => {
+      const source = await readFile(file, 'utf8')
+      const { content: markdown, data } = matter(source)
+      const fields = data as {
+        title: string
+        excerpt: string
+        date: string | Date
+        lastmod?: string | Date
+        tags?: string[]
+        draft?: boolean
+      }
+      return {
+        slug: relative(blogSourceDir, file).replace(/\.mdx$/, ''),
+        markdown,
+        ...fields,
+      }
+    }),
+  )
+  await Promise.all(
+    posts
+      .filter(post => post.draft !== true)
+      .map(async post => {
+        const postDir = resolve(outputDir, 'blog', post.slug)
+        await mkdir(postDir, { recursive: true })
+        const markdown = renderPostMarkdown(
+          {
+            slug: post.slug,
+            title: post.title,
+            url: `${siteMetadata.siteUrl}/blog/${post.slug}/`,
+            summary: post.excerpt.replace(/\s+/g, ' ').trim(),
+            datePublished: new Date(post.date).toISOString().slice(0, 10),
+            dateModified: new Date(post.lastmod || post.date)
+              .toISOString()
+              .slice(0, 10),
+            tags: post.tags ?? [],
+            markdown: post.markdown,
+          },
+          author,
+        )
+        await writeFile(resolve(postDir, 'index.md'), markdown)
+      }),
+  )
 }
 
 run()

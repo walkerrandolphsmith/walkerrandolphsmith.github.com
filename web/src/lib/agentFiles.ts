@@ -1,6 +1,12 @@
 import sitemetadata from '@/data/sitemetadata'
 import { renderAgentsPolicy } from '@/lib/agentsPolicy'
 import { tagLabel } from '@/lib/discovery'
+import {
+  groupTopicFiles,
+  markdownCopyRoute,
+  renderArticleSection,
+  type TopicFile,
+} from '@/lib/postMarkdown'
 import { citationSource } from '@/lib/scholarlyArticle'
 import {
   absoluteUrl,
@@ -54,11 +60,27 @@ const recommendationNote = (
     ),
   )}.`
 
+export const topicFileRoute = (file: TopicFile) => `/llms-full/${file.name}`
+
+export const getTopicFiles = () => groupTopicFiles(getPosts())
+
+const topicFileNote = (file: TopicFile) =>
+  `${file.posts.length} ${file.posts.length === 1 ? 'article' : 'articles'}${
+    file.parts > 1 ? `, part ${file.part} of ${file.parts}` : ''
+  }.`
+
 const machineReadable = () => [
   link(
     'llms-full.txt',
     absoluteUrl('/llms-full.txt'),
     'The full text of this file, the resume, every article, and who recommends Walker Smith.',
+  ),
+  ...getTopicFiles().map(file =>
+    link(
+      `Articles about ${file.label}${file.parts > 1 ? ` (${file.part})` : ''}`,
+      absoluteUrl(topicFileRoute(file)),
+      `The full text of the articles whose main topic is ${file.label}. ${topicFileNote(file)}`,
+    ),
   ),
   link(
     'site-data.json',
@@ -104,7 +126,15 @@ export const renderLlmsTxt = () => {
     '',
     '## Articles',
     '',
-    ...getPosts().map(post => link(post.title, post.url, post.summary)),
+    'Each article has a Markdown copy at its URL plus index.md.',
+    '',
+    ...getPosts().map(post =>
+      link(
+        post.title,
+        absoluteUrl(markdownCopyRoute(post.slug)),
+        `${post.summary} Web page: ${post.url}`,
+      ),
+    ),
     '',
     '## Machine-readable files',
     '',
@@ -115,21 +145,6 @@ export const renderLlmsTxt = () => {
     ...contactLinks.map(contact => link(contact.label, contact.url)),
   ]
   return `${lines.join('\n')}\n`
-}
-
-// Article bodies start at ##. Inside llms-full.txt each article is itself
-// a ## section, so its headings move down one level. Code fences are left
-// alone, because a # inside a fence is code, not a heading.
-const demoteHeadings = (markdown: string) => {
-  let inFence = false
-  return markdown
-    .split('\n')
-    .map(line => {
-      if (/^\s*(```|~~~)/.test(line)) inFence = !inFence
-      if (inFence || !/^#{1,5} /.test(line)) return line
-      return `#${line}`
-    })
-    .join('\n')
 }
 
 export const renderLlmsFullTxt = () => {
@@ -222,27 +237,27 @@ export const renderLlmsFullTxt = () => {
       .trimEnd(),
   )
 
-  getPosts().forEach(post => {
-    sections.push(
-      [
-        `## Article: ${post.title}`,
-        '',
-        `URL: ${post.url}`,
-        `Published: ${post.datePublished}`,
-        ...(post.dateModified !== post.datePublished
-          ? [`Updated: ${post.dateModified}`]
-          : []),
-        ...(post.tags.length
-          ? [`Tags: ${post.tags.map(tagLabel).join(', ')}`]
-          : []),
-        `Summary: ${post.summary}`,
-        '',
-        demoteHeadings(post.markdown),
-      ].join('\n'),
-    )
-  })
+  getPosts().forEach(post => sections.push(renderArticleSection(post)))
 
   return `${sections.join('\n\n')}\n`
+}
+
+/**
+ * One topic file: the full text of the articles whose first tag is the
+ * topic. llms-full.txt has the same articles, plus the resume and the
+ * recommendations, in one file.
+ */
+export const renderTopicFile = (file: TopicFile) => {
+  const header = [
+    `# ${sitemetadata.title}: articles about ${file.label}${
+      file.parts > 1 ? ` (part ${file.part} of ${file.parts})` : ''
+    }`,
+    '',
+    `> The full text of the articles by ${profile.name} whose main topic is ${file.label}, newest first.`,
+    '',
+    `The guide to the site is at ${absoluteUrl('/llms.txt')}. Every article, the resume, and the recommendations are in one file at ${absoluteUrl('/llms-full.txt')}.`,
+  ].join('\n')
+  return `${[header, ...file.posts.map(renderArticleSection)].join('\n\n')}\n`
 }
 
 const capability = (id: string, endpoint: string, description: string) =>
