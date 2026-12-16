@@ -1,9 +1,10 @@
 ---
-seoTitle: 'Balancing Transactional Integrity and Scale'
+seoTitle: 'Evolving Our CMS with CQRS and Federated GraphQL'
 title: 'Balancing Transactional Integrity and Scale: Evolving Our CMS with CQRS and Federated GraphQL'
 date: 2025-06-06
 tags: ['system-design', 'distributed-systems']
-excerpt: We changed our CMS architecture to use CQRS and federated GraphQL. The change kept editorial precision, scaled content delivery, and improved the editor experience.
+excerpt: |
+  Our CMS used one model for editorial writes and for content delivery. This post explains how CQRS separated the two, how federated GraphQL put one schema over many read sources, and how we replaced the layer without a rewrite.
 ---
 
 We split our CMS into a transactional write model and a fast read model with CQRS, and put the read sources behind a federated GraphQL gateway. Editors got current data, and readers kept fast delivery.

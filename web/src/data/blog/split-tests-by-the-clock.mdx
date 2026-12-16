@@ -3,7 +3,7 @@ title: 'Split Tests by the Clock'
 date: 2026-12-05
 tags: ['ci-cd', 'performance-reliability', 'developer-experience']
 draft: false
-description: 'A slow end-to-end suite is often the longest step in a pull request pipeline.'
+description: 'Record the duration of each end-to-end spec in PostgreSQL, plan balanced CI shards from a query, and rerun only the shards that failed.'
 excerpt: |
   A slow end-to-end suite is often the longest step in a pull request pipeline. Parallel shards help, but a naive split puts the slow specs together, and a rerun after one failure often runs everything again. This post builds the system that fixes both around a queryable store: the pipeline records every spec's duration in PostgreSQL, plans balanced shards from a query, reruns only the shards that failed, and uses the same tables to measure whether the plan was right.
 ---

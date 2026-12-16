@@ -4,9 +4,9 @@ title: 'Decoupling Deployments from Releases: Turning Technical Decisions into B
 date: 2025-06-08
 tags: ['ci-cd', 'platform-engineering']
 draft: false
-description: 'Decoupling deployment from release lets teams deploy code separately from enabling a feature.'
+description: 'Deploy code at any time and release features when the business is ready. This post compares feature flags, traffic routing, canary, and blue-green.'
 excerpt: |
-  Modern software teams ask more than “how do we deploy this?” They ask “how do we deploy this with confidence, speed, and minimal risk?” Business leaders ask a parallel question: “How do we align product delivery with our go-to-market strategy?” Success requires more than shipping code. Engineering, product, and marketing must coordinate so that features do not launch too early, too late, or without the right support.
+  A deployment puts code in production. A release makes a feature available to users. This post explains why the two should be separate, and compares feature flags, traffic routing, and the recreate, ramped, blue-green, and canary strategies.
 ---
 
 Decoupling deployments from releases lets a team deploy code at any time and release features when the business is ready, with feature flags, traffic routing, and deployment strategies such as canary and blue-green.

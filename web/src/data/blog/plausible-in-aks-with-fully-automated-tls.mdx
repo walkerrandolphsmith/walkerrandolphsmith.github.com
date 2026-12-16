@@ -1,9 +1,11 @@
 ---
+seoTitle: 'Self-Hosting Plausible Analytics on AKS'
 title: 'Self-Hosting Plausible Analytics on AKS Behind Azure Front Door'
 date: 2025-07-17
 tags: ['security-compliance']
 draft: false
-excerpt: Google Analytics was too much for my needs. I wanted lightweight analytics that respect privacy, with full control. So I built a fully automated Plausible deployment with AKS, Helm, cert-manager, and Azure Front Door. This post shows how it works.
+excerpt: |
+  I wanted analytics that respect privacy and that I control, so I replaced Google Analytics with Plausible. This post walks through the deployment on AKS with Helm, automatic TLS from cert-manager, and Azure Front Door in front of the cluster.
 ---
 
 I do not like to give all my site analytics to Google. So I decided to self-host [Plausible Analytics](https://plausible.io/). The goal was more than tracking page views. I wanted to own my data, learn more about the infrastructure, and test a modern, privacy-first approach.

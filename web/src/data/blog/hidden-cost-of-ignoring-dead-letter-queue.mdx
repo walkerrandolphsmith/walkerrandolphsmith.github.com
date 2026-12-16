@@ -3,9 +3,9 @@ title: 'The Hidden Cost of Ignoring Your Dead Letter Queue'
 date: 2025-07-07
 tags: ['distributed-systems', 'performance-reliability']
 draft: false
-description: 'Most teams use their dead letter queue as a trash bin.'
+description: 'A dead letter queue is an early warning system, not a trash bin. Classify failed messages before you replay them. Blind re-queuing hurts healthy queues.'
 excerpt: |
-  Most teams use their dead letter queue as a trash bin. It is really an early warning system. It shows blind spots, broken assumptions, and operational weaknesses. This post shows how bad DLQ handling can damage your healthy queues, increase infrastructure costs, and reduce user trust. It also shows what mature engineering teams do instead.
+  Most teams use their dead letter queue as a trash bin. It is an early warning system. This post explains how to treat the DLQ like an incident feed, why blind re-queuing of poison messages hurts healthy queues, and which guardrails to add before a retry.
 ---
 
 At scale, everything breaks eventually. A distributed system makes a promise, and then it shows you how brittle that promise is. The dead letter queue (DLQ) gets too little attention and investment. A DLQ holds messages that the system could not process successfully. It is not a trash bin. It is a mirror that shows the edge cases and unhandled assumptions in your systems.

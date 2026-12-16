@@ -8,7 +8,12 @@ import GuidedSection from '@/components/GuidedSection'
 import Nav from '@/components/Nav'
 import PostListItem from '@/components/PostListItem'
 import { displayHeadingClassName } from '@/components/SectionHeader'
-import { getPostCardsForTag, getTag, getTagCatalog } from '@/lib/blogContent'
+import {
+  getFirstReads,
+  getPostCardsForTag,
+  getTag,
+  getTagCatalog,
+} from '@/lib/blogContent'
 import {
   breadcrumbNode,
   collectionPageNode,
@@ -92,16 +97,13 @@ export default async function TagPage(props: {
               {tag.intro}
             </p>
             <ol className="list-decimal space-y-2 pl-6 text-gray-600 dark:text-gray-300">
-              {tag.firstReads.map((slug: string) => (
+              {getFirstReads(tag.firstReads).map(({ slug, title }) => (
                 <li key={slug}>
                   <Link
                     href={`/blog/${slug}/`}
                     className="underline underline-offset-4 hover:text-zinc-950 dark:hover:text-white"
                   >
-                    {slug
-                      .split('-')
-                      .map(word => word.charAt(0).toUpperCase() + word.slice(1))
-                      .join(' ')}
+                    {title}
                   </Link>
                 </li>
               ))}

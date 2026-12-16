@@ -52,6 +52,13 @@ export const getTagCatalog = () =>
 export const getTag = (slug: string) =>
   getTagCatalog().find(tag => tag.slug === slug)
 
+export const getFirstReads = (slugs: string[]) =>
+  slugs.map(slug => {
+    const post = allBlogs.find(p => p.slug === slug)
+    if (!post) throw new Error(`First read "${slug}" has no matching post`)
+    return { slug, title: post.seoTitle ?? post.title }
+  })
+
 export const getPostCardsForTag = (slug: string) =>
   postsWithTag(getPostCards(), slug)
 

@@ -3,7 +3,7 @@ title: 'CI Is a Framework, Not a Library'
 date: 2025-08-14
 tags: ['ci-cd', 'platform-engineering', 'developer-experience']
 draft: false
-description: 'Every new service checklist has an "add CI/CD" step, and that step is a warning sign.'
+description: 'CI works best as a framework that owns the pipeline and calls a few standard targets in each repository. Then pipelines stop drifting apart.'
 excerpt: |
   Every new service checklist has an "add CI/CD" step, and that step is a warning sign. When each repository assembles its own pipeline, the pipeline drifts in every repository. A better model lets CI own the control flow and call a small, stable vocabulary of target names that each project implements.
 ---

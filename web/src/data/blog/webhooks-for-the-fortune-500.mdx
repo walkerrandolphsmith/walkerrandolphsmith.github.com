@@ -1,13 +1,12 @@
 ---
+seoTitle: 'Building Webhooks for the Fortune 500'
 title: 'When Integration Matters: Building Webhooks for the Fortune 500'
 date: 2025-06-08
 tags: ['distributed-systems']
 draft: false
-description: 'Software for the Fortune 500 does not operate alone.'
+description: 'How we built webhook subscriptions in VersionOne so enterprise tools learn about story, defect, and test changes at once, with filters and signed payloads.'
 excerpt: |
-  Software for the Fortune 500 does not operate alone. It is part of an ecosystem of platforms, tools, and people. All of them need awareness, context, and control.
-  When one story changes, a hundred systems need to know.
-  We built for that reality: a webhook engine that changes agile events into immediate integration signals.
+  When a story changes in VersionOne, many downstream tools need to know. This post describes the webhook subscriptions we built for enterprise teams: selective triggers, custom payloads, ordered delivery, and signature checks.
 ---
 
 This post describes webhook subscriptions in VersionOne: outbound HTTP calls that tell external systems immediately when a story, defect, or test changes.
