@@ -3,6 +3,7 @@ title: 'Custody From Commit to Pod: GitOps Pulls Only What Main Signed'
 date: 2026-12-05
 tags: ['ci-cd', 'security-compliance', 'platform-engineering']
 draft: false
+description: 'GitOps is a pull model: a controller in the cluster reads the declared state and reconciles the live state toward it.'
 excerpt: |
   GitOps is a pull model: a controller in the cluster reads the declared state and reconciles the live state toward it. That loop answers "what should run". It does not answer "did this build come from main". This post covers both. It walks through the reconciliation loop, digests pinned in Kustomizations, branch protection as the root of trust, and cosign signatures that travel with the image into a production ACR. It ends with how to trace a running pod back to the application commit and the GitOps change that shipped it.
 ---

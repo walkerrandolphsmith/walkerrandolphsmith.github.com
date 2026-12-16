@@ -1,8 +1,10 @@
 ---
+seoTitle: 'The Key Signs, the Token Works'
 title: 'The Key Signs, the Token Works: A GitHub App as the GitOps Machine Identity'
 date: 2026-11-27
-tags: ['security-compliance', 'platform-engineering', 'ci-cd']
+tags: ['security-compliance', 'ci-cd']
 draft: false
+description: 'A GitOps pipeline and Flux need separate machine identities to work with GitHub.'
 excerpt: |
   A GitOps loop has two machines that talk to GitHub: the pipeline that opens and merges promotion pull requests, and Flux, which reads the repository that decides what the cluster runs. This post explains how I gave each of them its own GitHub App, why the private keys sign assertions instead of acting as credentials, and how to rotate the Flux key with overlapping windows so that reconciliation never stops.
 ---

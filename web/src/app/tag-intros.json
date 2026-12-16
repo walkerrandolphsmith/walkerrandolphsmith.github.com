@@ -1,0 +1,38 @@
+{
+  "ci-cd": {
+    "intro": "CI/CD is the practice of building, testing, and delivering software through repeatable automation. These posts cover pipeline design, release boundaries, test feedback, artifact promotion, and the identities that let automation act safely. Start with “CI Is a Framework, Not a Library” for a model of pipeline ownership, then read “Decoupling Deployments from Releases” for the distinction between putting code in production and making it available, and finish with “Split Tests by the Clock” for a practical approach to faster, more reliable test runs.",
+    "firstReads": ["ci-is-a-framework-not-a-library", "decouple-deployments-from-releases", "split-tests-by-the-clock"]
+  },
+  "platform-engineering": {
+    "intro": "Platform engineering builds shared systems that let product teams deliver and operate software with clear boundaries. This focused collection covers platform contracts, release tooling, and the runtime controls that teams use across services. It no longer acts as a general label for every post about infrastructure, security, or delivery. Read “Designing a Small Language for Releases” first for a concrete platform contract, followed by “Release Binding: How a Built Digest Becomes a Running Deploy” to connect build output to deployment, then “Split the Environment Along the Network Boundary” to see how platform architecture changes when network access becomes private.",
+    "firstReads": ["designing-a-small-release-language", "release-binding-from-digest-to-deploy", "split-the-environment-along-the-network-boundary"]
+  },
+  "developer-experience": {
+    "intro": "Developer experience is the quality of the tools and workflows engineers use to build, test, and change software. These posts look at feedback speed, usable abstractions, and the choices that reduce repeated work without hiding important behavior. Begin with “The Feature I Never Had to Ship” for an example of extending behavior through composition, then read “Split Tests by the Clock” for a faster test feedback loop, and continue with “Pay for the Reasoning Once” for turning repeated agent work into a generator. Together, the articles show how small workflow choices can make engineering work easier to understand and maintain.",
+    "firstReads": ["the-feature-i-never-had-to-ship", "split-tests-by-the-clock", "pay-for-the-reasoning-once"]
+  },
+  "security-compliance": {
+    "intro": "Security and compliance shape who can access systems, how trust is established, and what evidence an organization can retain. This collection covers workload identity, customer-managed keys, network boundaries, private services, and controls that fit into ordinary delivery work. Start with “Nothing Holds a Secret” for replacing long-lived credentials with identity, then read “Custody, Not Cryptography” to understand what customer-managed keys change, and finish with “The Network Floor Under an Identity Mesh” for the role of network policy beneath service identity. Each article connects a security control to the operating model around it.",
+    "firstReads": ["nothing-holds-a-secret", "custody-not-cryptography", "the-network-floor-under-an-identity-mesh"]
+  },
+  "ai-engineering": {
+    "intro": "AI engineering applies machine learning and generative models to real products and engineering workflows. These posts focus on the context, evaluation, and repeatability needed to make model behavior useful beyond a demo. Read “Context Is Everything” first for a retrieval system grounded in a content library, then “Pay for the Reasoning Once” for a way to turn agent reasoning into deterministic tooling, and finally “Steer the Intent, Judge the Evidence” for a workflow that separates direction from validation. The articles examine how people and software systems can keep AI outputs connected to real constraints.",
+    "firstReads": ["context-is-everything", "pay-for-the-reasoning-once", "steer-the-intent-judge-the-evidence"]
+  },
+  "system-design": {
+    "intro": "System design is the work of choosing boundaries and interactions that keep software correct as its needs change. This collection covers domain models, data flow, release contracts, and the tradeoffs behind architecture decisions. Begin with “What a Small App Taught Me About Domain-Driven Design” for a grounded look at modeling, then read “CQRS and Federated GraphQL” for separating transactional writes from content delivery, and continue with “Designing a Small Language for Releases” to see how an explicit contract can simplify a delivery system. These posts focus on the reasoning behind designs and the problems their boundaries address.",
+    "firstReads": ["what-a-small-app-taught-me-about-domain-driven-design", "cqrs-and-federated-graphql", "designing-a-small-release-language"]
+  },
+  "distributed-systems": {
+    "intro": "Distributed systems coordinate work across processes, services, or machines that can fail independently. These posts cover retries, event delivery, webhooks, and architectures that preserve useful behavior when components are unavailable. Start with “Smarter Retries” to see how synchronized retry behavior can turn a brief outage into a larger incident, then read “The Hidden Cost of Ignoring Your Dead Letter Queue” for handling messages that cannot be processed, and finish with “When Integration Matters” for delivering changes across a large ecosystem through webhooks. Each article connects a local implementation choice to effects across the system.",
+    "firstReads": ["smarter-retries", "hidden-cost-of-ignoring-dead-letter-queue", "webhooks-for-the-fortune-500"]
+  },
+  "performance-reliability": {
+    "intro": "Performance and reliability describe how quickly a system responds and how consistently it continues to work. This collection explores retry behavior, queue operations, test runtime, and data structures under uneven workloads. Read “Smarter Retries” first for a failure mode caused by clients retrying together, then “The Hidden Cost of Ignoring Your Dead Letter Queue” for operational signals in failed messages, and finally “Resize on Collisions, Not Load Factor” for an experiment in hash table performance. The examples show why measured behavior matters more than rules of thumb when choosing a system's limits and recovery strategy.",
+    "firstReads": ["smarter-retries", "hidden-cost-of-ignoring-dead-letter-queue", "resize-on-collisions-not-load-factor"]
+  },
+  "engineering-leadership": {
+    "intro": "Engineering leadership is the work of helping teams make sound technical decisions and coordinate around them. These posts cover collaboration habits, architecture choices, and ways to make technical work visible without adding unnecessary process. Start with “Work in Progress: The Missing Agile Ceremony” for a recurring format that creates room for shared problem solving, then read “What a Small App Taught Me About Domain-Driven Design” for lessons from building and modeling a small product, and finish with “Steer the Intent, Judge the Evidence” for a practical account of directing agent-assisted work. The focus is on concrete practices and the conditions that make them useful.",
+    "firstReads": ["work-in-progress-the-missing-agile-ceremony", "what-a-small-app-taught-me-about-domain-driven-design", "steer-the-intent-judge-the-evidence"]
+  }
+}

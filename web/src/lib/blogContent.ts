@@ -1,6 +1,7 @@
 import { allCoreContent, sortPosts } from 'pliny/utils/contentlayer.js'
 
 import tagData from '@/app/tag-data.json'
+import tagIntros from '@/app/tag-intros.json'
 import {
   buildTagCatalog,
   postsWithTag,
@@ -45,7 +46,8 @@ export const toPostCard = (
 export const getPostCards = (): PostCardData[] =>
   allCoreContent(sortPosts(allBlogs)).map(toPostCard)
 
-export const getTagCatalog = () => buildTagCatalog(tagData)
+export const getTagCatalog = () =>
+  buildTagCatalog(tagData).map(tag => ({ ...tag, ...tagIntros[tag.slug] }))
 
 export const getTag = (slug: string) =>
   getTagCatalog().find(tag => tag.slug === slug)
