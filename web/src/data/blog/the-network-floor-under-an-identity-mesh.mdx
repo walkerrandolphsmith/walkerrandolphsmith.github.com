@@ -78,3 +78,5 @@ Routing changes deserve more suspicion than rule changes. A new route can break 
 Finally, record platform behaviors next to the code they affect. The gateway destination rule and the missing source NAT between private ranges are both facts about Azure, not about the design, and both will change someday. A comment at the rule that depends on them is the cheapest way to make sure someone revisits it when that happens.
 
 Identity or location, an open default or a closed one, a symmetric path or not: most flows come down to those choices. Make them on purpose, and the network floor will hold when the layer above it does not.
+
+Platform documentation: [Kubernetes NetworkPolicies](https://kubernetes.io/docs/concepts/services-networking/network-policies/) and [Istio security concepts](https://istio.io/latest/docs/concepts/security/).

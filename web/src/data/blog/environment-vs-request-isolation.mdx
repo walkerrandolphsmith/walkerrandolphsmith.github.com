@@ -29,7 +29,7 @@ For example, a developer opens a pull request for feature X. A test deployment s
 
 Preview links give confidence in visual changes. Ephemeral environments give confidence across the full stack.
 
-## Environment Isolation: Realistic, but Heavy
+## What does environment isolation provide, and what does it cost?
 
 Environment isolation provisions a fully separate version of the system for each change. That includes databases, queues, services, and everything else.
 
@@ -45,7 +45,7 @@ One monolithic system used true environment isolation for every pull request. Ea
 
 This allowed deep integration testing and validation of complex scenarios. Teams could also change schema and region-specific logic safely. Concurrent changes did not collide.
 
-## Request Isolation: Lightweight, but Partial
+## What can request isolation test?
 
 Request isolation deploys only the services that changed. Routing rules connect them to the shared system.
 
@@ -157,3 +157,17 @@ You can trust a change when you can use it, observe it, and test it in realistic
 Ephemeral environments, full-stack or partial, make this possible. They route requests to versioned services, provision scoped data, and enable real user flows before merge. All of this raises the quality bar.
 
 A pull request with a link is better tested and closer to ready to ship.
+
+## Common questions
+
+### When is an ephemeral environment useful?
+
+It is useful when a change needs realistic integration testing against its own deployed services before merge.
+
+### What does request isolation miss?
+
+It can test request behavior, but it does not reproduce a fully separate environment or prove that deployment and infrastructure changes work together.
+
+### How can a test environment get realistic data?
+
+Seed test data, restore sanitized production snapshots, or replay simulated traffic.

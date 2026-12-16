@@ -104,3 +104,5 @@ Pay attention to the cost of the strict production rules. A missing values path 
 ## When to stop extending a convention
 
 Conventions are excellent until the first shape they cannot express. At that point, special cases in scripts feel cheaper than a model, and they are cheaper for about a month. A small explicit language with a default that matches the old convention costs a little more up front, keeps every existing service unchanged, and makes the unusual shapes reviewable. For any change, a reader can name the affected catalog entries, the overlays that consume them, the values that move, the values that keep their pins, and the tags that start the right releases. That is what it means to read a deploy before it happens.
+
+Platform documentation: [OCI image manifest and digest](https://github.com/opencontainers/image-spec/blob/main/manifest.md) and [Kustomize image transformations](https://kubectl.docs.kubernetes.io/references/kustomize/kustomization/images/).

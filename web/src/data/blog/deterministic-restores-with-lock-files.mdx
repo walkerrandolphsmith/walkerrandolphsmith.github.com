@@ -20,7 +20,7 @@ It breaks shared plumbing. When shared restore scripts and container builds pass
 
 NuGet only records the resolved graph when a project opts in with `RestorePackagesWithLockFile`. With partial adoption, every shared script needs a fallback path and every audit has gaps. The fix is to make the property a universal requirement.
 
-## Intent, float, record, enforce
+## How do lock files make package restores deterministic?
 
 The lock file sits between what you wrote and what you run, and it changes resolution from a live event into a reviewable artifact.
 
@@ -36,7 +36,7 @@ The declaration is one property:
 
 With the record in place, forensics becomes a checkout: to answer "what did the build on a given date actually pull?", check out the lock files from that date instead of guessing what the feed served. And a sudden transitive version change, malicious or not, appears as a diff that a reviewer can see.
 
-## Why the property belongs in every project file
+## Why should every project declare its lock-file policy?
 
 Keeping the status quo cost no migration work. It also kept the "Lock file not found" incidents, the audit gaps, and a guaranteed failure on the first unit test run of every new project whose test project had no lock file.
 
@@ -97,3 +97,19 @@ The "just use the props file" shortcut will come up. Inheritance from a shared p
 Finally, keep the lock file and the restore together. A lock file that nobody restores against is a record with no enforcement. The value comes from both halves: the property declares intent where reviewers look, and the locked restore turns drift into a failure.
 
 With both halves in place, the question "what did that build use?" has a short answer. It is a checkout, not a guess.
+
+Platform documentation: [NuGet dependency locking](https://learn.microsoft.com/en-us/nuget/consume-packages/package-references-in-project-files#locking-dependencies) and [NuGet restore command](https://learn.microsoft.com/en-us/dotnet/core/tools/dotnet-restore).
+
+## Common questions
+
+### What does a NuGet lock file record?
+
+It records the resolved direct and transitive package graph so that a later restore can compare against the same dependency set.
+
+### What does locked restore do when dependencies drift?
+
+It fails the restore instead of silently accepting a different dependency graph.
+
+### Do test projects need their own lock files?
+
+Yes. Test projects are restored too, so each project needs the property and its committed lock file.

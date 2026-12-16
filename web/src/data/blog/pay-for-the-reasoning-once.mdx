@@ -124,3 +124,5 @@ That owner can be the agent. When the platform changes, an agent updates the tem
 The last limit is about time. A generator copies files. After it runs, the new service owns those files, and later template changes do not reach it. A generator gives consistency at creation, not for the life of the service. Code that must change in every service at once does not belong in a template. It belongs behind a version boundary, as [Why a Monorepo Still Publishes Packages](/blog/why-a-monorepo-still-publishes-packages/) describes, or in shared control flow that each project plugs into, as [CI Is a Framework, Not a Library](/blog/ci-is-a-framework-not-a-library/) describes.
 
 For any task that an agent repeats, the useful question is not whether the agent can do it. It usually can. The useful question is whether the reasoning behind the task changes from one run to the next. If it does not, pay for the reasoning once, review it once, and let every later run call the result.
+
+Platform documentation: [Nx local generators](https://nx.dev/docs/kb/local-generators) and [Nx project configuration](https://nx.dev/docs/reference/project-configuration).

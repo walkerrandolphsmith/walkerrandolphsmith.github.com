@@ -82,3 +82,5 @@ Watch also for a side-effecting target that declares outputs. That target will e
 The honest weakness of the model is that the contract lives in convention and documentation, not in a compiler. That is acceptable while the public vocabulary stays small, because a short list of names is easy to teach and easy to review. It gets harder as the vocabulary grows. The ongoing job is to keep the vocabulary short, to say no to new public targets that only one project needs, and to make the behavior behind each name explicit enough that a new team can implement it without reading every other project.
 
 The next time "add CI" appears on a checklist as an obvious chore, treat it as a warning. It usually means that someone is about to rebuild a framework as a library, one copied YAML file at a time. The pipeline already exists. The project only needs to implement its interface.
+
+Platform documentation: [Nx project configuration and targets](https://nx.dev/docs/reference/project-configuration), [GNU Make phony targets](https://www.gnu.org/software/make/manual/html_node/Phony-Targets.html) and [Bazel rules](https://bazel.build/extending/rules).
