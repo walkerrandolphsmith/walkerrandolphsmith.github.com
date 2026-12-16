@@ -12,7 +12,8 @@ const TestimonialAvatarInteractive = ({ src, alt }) => (
           src={src}
           alt={alt}
           loading="lazy"
-          placeholder="blur"
+          sizes="96px"
+          placeholder="empty"
           className={`w-24 h-24 min-h-24 min-w-24 max-h-24 max-w-24 rounded-full object-cover`}
         />
       )}
