@@ -1,10 +1,12 @@
 ---
-title: 'Smarter Retries: How to Build Resilient Systems That Don’t Fight Themselves'
+seoTitle: 'Smarter Retries'
+title: "Smarter Retries: How to Build Resilient Systems That Don't Fight Themselves"
 date: 2025-07-05
 tags: ['distributed-systems', 'performance-reliability']
 draft: false
+description: 'Retries with a fixed delay can turn a short outage into an incident. Use exponential backoff with jitter, and respect the Retry-After header.'
 excerpt: |
-    A short API outage became a full incident. The system did not fail. Every client retried at the same time. Bad retries do more than add noise. They can stop healthy services, overload your infrastructure, and change short transient errors into cascading failures. This post shows what smarter retries look like and how to design them for real-world resilience.
+  A short API outage became a full incident because every client retried at the same moment. This post explains exponential backoff, why jitter is essential, how to respect Retry-After, and where retry logic went wrong in real systems.
 ---
 
 In complex systems, failures are not exceptional. They are routine. Network requests time out. DNS resolution fails. Downstream services become temporarily unavailable. Often, these disruptions are short and stop without intervention. You cannot prevent them fully. What matters is how your system reacts when they occur.

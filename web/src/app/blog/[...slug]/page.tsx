@@ -38,16 +38,19 @@ export async function generateMetadata(props: {
   }
 
   const url = `${siteMetadata.siteUrl}/blog/${slug}/`
-  const description = post.excerpt.replace(/\s+/g, ' ').trim()
+  const description = (post.description ?? post.excerpt)
+    .replace(/\s+/g, ' ')
+    .trim()
+  const title = post.seoTitle ?? post.title
   const images = [socialCard(post.slug, post.title)]
 
   return {
-    title: post.title,
+    title,
     description,
     keywords: post.tags?.map(tagLabel),
     authors: [{ name: siteMetadata.author, url: siteMetadata.siteUrl }],
     openGraph: {
-      title: post.title,
+      title,
       description,
       siteName: siteMetadata.title,
       locale: 'en_US',
@@ -64,7 +67,7 @@ export async function generateMetadata(props: {
     },
     twitter: {
       card: 'summary_large_image',
-      title: post.title,
+      title,
       description,
       images,
     },
