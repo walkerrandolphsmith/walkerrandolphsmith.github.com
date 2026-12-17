@@ -24,6 +24,11 @@ jobs:
     if: >-
       github.event.deployment_status.state == 'success' &&
       github.event.deployment.environment == 'Preview'
+    # Vercel accepts only identity tokens that name this environment. Without
+    # `deployment: false`, each run would add its own deployment to the list.
+    environment:
+      name: Preview
+      deployment: false
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -52,6 +57,9 @@ jobs:
     if: >-
       github.event.deployment_status.state == 'success' &&
       github.event.deployment.environment == 'Preview'
+    environment:
+      name: Preview
+      deployment: false
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:

@@ -75,7 +75,16 @@ Vercel builds and serves the site. It deploys each pull request as a preview and
 
 Both jobs install Node from `engines.node` in the root `package.json`. GitHub runs the workflow file of the deployed commit, so a pull request that changes the workflow is checked by its own version.
 
-Vercel Deployment Protection asks visitors to sign in before they see a preview. `.github/scripts/withPreview.mjs` opens the preview for the two jobs. It serves the preview at `http://localhost:4280` and adds a short-lived GitHub identity token to each request. No secret is stored. Vercel accepts the token because the project's **Settings > Deployment Protection > Trusted Sources** lists this repository's GitHub Actions for the Preview environment. If that entry is missing, both jobs stop before the tests start and name the setting.
+Vercel Deployment Protection asks visitors to sign in before they see a preview. `.github/scripts/withPreview.mjs` opens the preview for the two jobs. It serves the preview at `http://localhost:4280` and adds a short-lived GitHub identity token to each request. No secret is stored. Vercel accepts the token because of one entry in the project's **Settings > Deployment Protection > Trusted Sources**:
+
+| Field        | Value                                                                         |
+| ------------ | ----------------------------------------------------------------------------- |
+| Issuer URL   | `https://token.actions.githubusercontent.com`                                 |
+| `aud` claim  | `https://github.com/walkerrandolphsmith`                                      |
+| `sub` claim  | `repo:walkerrandolphsmith/walkerrandolphsmith.github.com:environment:Preview` |
+| Environments | Preview                                                                       |
+
+The `sub` claim ends with the GitHub environment that both jobs name, so a job without `environment: Preview` cannot open a preview. If the entry is missing or does not match, both jobs stop before the tests start and name the setting.
 
 ### Lighthouse thresholds
 
