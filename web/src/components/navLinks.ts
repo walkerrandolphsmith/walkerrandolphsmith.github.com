@@ -26,7 +26,7 @@ export const navBarClassName =
 export const navBarBackgroundClassName =
   'bg-white/90 dark:bg-zinc-900/90 backdrop-blur-md border-b border-zinc-200 dark:border-white/10'
 
-// The Download Resume button in the footer and the mobile menu. It is a pill,
-// the same shape as the other outlined buttons.
+// The Download Resume button in the mobile menu. It is a pill, the same shape
+// as the other outlined buttons.
 export const resumeButtonClassName =
   'inline-flex w-fit min-w-max items-center rounded-full border border-navy-900 px-4 py-1.5 text-base font-medium text-navy-900 transition-opacity hover:opacity-70 dark:border-accent-500 dark:text-white'
