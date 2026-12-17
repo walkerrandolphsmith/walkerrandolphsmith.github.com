@@ -1,13 +1,18 @@
 name: Preview gate
 
 # Vercel reports each finished deployment as a deployment_status event.
-# GitHub runs this workflow from the default branch, so edits to it take
-# effect after they merge.
+# GitHub runs the workflow file of the deployed commit, so a pull request that
+# edits this file is checked by its own version.
 on:
   deployment_status:
 
 permissions:
   contents: read
+  # withPreview.mjs shows Vercel this job's identity to open the preview.
+  id-token: write
+
+env:
+  PREVIEW_URL: ${{ github.event.deployment_status.environment_url }}
 
 concurrency:
   group: preview-gate-${{ github.event.deployment.sha }}
@@ -19,10 +24,13 @@ jobs:
     if: >-
       github.event.deployment_status.state == 'success' &&
       github.event.deployment.environment == 'Preview'
+    # Vercel accepts only identity tokens that name this environment. Without
+    # `deployment: false`, each run would add its own deployment to the list.
+    environment:
+      name: Preview
+      deployment: false
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    env:
-      PREVIEW_URL: ${{ github.event.deployment_status.environment_url }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -33,9 +41,9 @@ jobs:
       - run: npm install -g corepack@0.36.0 && corepack enable
       - run: yarn install --immutable
       - name: Cypress
-        run: yarn workspace e2e ci:test
+        run: node .github/scripts/withPreview.mjs yarn workspace e2e ci:test
         env:
-          CYPRESS_baseUrl: ${{ env.PREVIEW_URL }}
+          CYPRESS_baseUrl: http://localhost:4280
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
@@ -49,6 +57,9 @@ jobs:
     if: >-
       github.event.deployment_status.state == 'success' &&
       github.event.deployment.environment == 'Preview'
+    environment:
+      name: Preview
+      deployment: false
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -61,11 +72,13 @@ jobs:
       - run: npm install -g corepack@0.36.0 && corepack enable
       - run: yarn install --immutable
       - name: Lighthouse
-        run: yarn workspace lighthouse ci:audit
+        run: node .github/scripts/withPreview.mjs yarn workspace lighthouse ci:audit
         env:
-          baseURL: ${{ github.event.deployment_status.environment_url }}
+          baseURL: http://localhost:4280
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: lighthouse
           path: .lighthouse-runs/
+          # The folder and the reports have names that start with a dot.
+          include-hidden-files: true

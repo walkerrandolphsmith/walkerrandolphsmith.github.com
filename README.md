@@ -68,12 +68,23 @@ Vercel builds and serves the site. It deploys each pull request as a preview and
 
 ### Preview gate
 
-`.github/workflows/preview-gate.yml` runs when Vercel reports a finished preview deployment to GitHub (a `deployment_status` event with the `success` state and the `Preview` environment). It checks out the deployed commit and runs two jobs at the same time against the preview URL:
+`.github/workflows/preview-gate.yml` runs when Vercel reports a finished preview deployment to GitHub (a `deployment_status` event with the `success` state and the `Preview` environment). It checks out the deployed commit and runs two jobs at the same time against the preview:
 
-1. **End-to-end tests.** `yarn workspace e2e ci:test` with `CYPRESS_baseUrl` set to the preview URL. If a test fails, the job uploads the Cypress screenshots and videos as the `cypress-artifacts` artifact.
-2. **Lighthouse audit.** `yarn workspace lighthouse ci:audit` with `baseURL` set to the preview URL. The job always uploads the reports as the `lighthouse` artifact.
+1. **End-to-end tests.** `yarn workspace e2e ci:test`. If a test fails, the job uploads the Cypress screenshots and videos as the `cypress-artifacts` artifact.
+2. **Lighthouse audit.** `yarn workspace lighthouse ci:audit`. The job always uploads the reports as the `lighthouse` artifact.
 
-Both jobs install Node from `engines.node` in the root `package.json`. GitHub runs a `deployment_status` workflow from the default branch, so changes to the workflow take effect after they merge. The preview must be reachable without a Vercel login. If Vercel Deployment Protection is on for previews, both jobs fail.
+Both jobs install Node from `engines.node` in the root `package.json`. GitHub runs the workflow file of the deployed commit, so a pull request that changes the workflow is checked by its own version.
+
+Vercel Deployment Protection asks visitors to sign in before they see a preview. `.github/scripts/withPreview.mjs` opens the preview for the two jobs. It serves the preview at `http://localhost:4280` and adds a short-lived GitHub identity token to each request. No secret is stored. Vercel accepts the token because of one entry in the project's **Settings > Deployment Protection > Trusted Sources**:
+
+| Field        | Value                                                                         |
+| ------------ | ----------------------------------------------------------------------------- |
+| Issuer URL   | `https://token.actions.githubusercontent.com`                                 |
+| `aud` claim  | `https://github.com/walkerrandolphsmith`                                      |
+| `sub` claim  | `repo:walkerrandolphsmith/walkerrandolphsmith.github.com:environment:Preview` |
+| Environments | Preview                                                                       |
+
+The `sub` claim ends with the GitHub environment that both jobs name, so a job without `environment: Preview` cannot open a preview. If the entry is missing or does not match, both jobs stop before the tests start and name the setting.
 
 ### Lighthouse thresholds
 
