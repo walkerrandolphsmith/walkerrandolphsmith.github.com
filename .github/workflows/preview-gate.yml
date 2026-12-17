@@ -72,3 +72,5 @@ jobs:
         with:
           name: lighthouse
           path: .lighthouse-runs/
+          # The folder and the reports have names that start with a dot.
+          include-hidden-files: true
