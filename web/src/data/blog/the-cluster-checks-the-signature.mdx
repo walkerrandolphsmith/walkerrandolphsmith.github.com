@@ -1,0 +1,284 @@
+---
+seoTitle: 'Enforce Cosign Signatures at Kubernetes Admission'
+title: 'The Cluster Checks the Signature: Kyverno Admission and a Break-Glass Path'
+date: 2026-12-16
+tags: ['ci-cd', 'security-compliance', 'platform-engineering']
+draft: false
+description: 'How to make a Kubernetes cluster refuse unsigned images with a Kyverno policy, beside an exclusive-registry policy, and how to design a break-glass path for an emergency fix.'
+excerpt: |
+  A signature that nobody checks at the cluster is only a label. This post adds the last gate to the chain from commit to pod: a Kyverno policy that denies any pod whose image lacks a main-branch signature, next to a policy that allows only the production registry and only digests. It then designs the break-glass path for an emergency fix, with two tiers, a clock, and a review after the fact.
+---
+
+The promotion job verifies every signature before it copies an image into the production registry. That gate works. It does not cover everyone, though. A person with push rights on the production registry can copy an unsigned image there by hand. The registry accepts it. The kubelet pulls it. The pod runs.
+
+The [previous post](/blog/custody-from-commit-to-pod/) ended on this gap. The path is signed, but the cluster does not know that. This post closes the gap. It adds an admission policy that checks the signature at the moment a pod is created. Then it answers the question that the previous post left open: how does an emergency fix ship when review is mandatory and only the author is awake?
+
+## What does admission control add after promotion?
+
+Promotion checks the image once, before it enters the registry. Admission checks it again, at the last point where something can still say no. The two checks guard different failures.
+
+- Promotion stops a bad image from entering the registry through the pipeline.
+- Admission stops a bad image from running, no matter how it entered the registry.
+
+The second one covers the hand copy, a leaked registry credential, and a mistake in the promoter itself. The cluster does not trust the registry. It trusts a signature and a rule.
+
+Two rules do the work, and they sit side by side. The first is the exclusive-pull rule from [One Registry for Production](/blog/one-registry-for-production/). Production pulls from one registry and nowhere else. The second is new. Every image must carry a signature from the release identity, and a provenance statement that names `refs/heads/main`.
+
+Why both? The registry rule says where an image came from. The signature rule says who made it. An image can come from the right place and still be wrong. An image can also carry a valid signature and sit in the wrong registry. Each rule closes a hole that the other leaves open.
+
+## Which admission tool should check cosign signatures?
+
+Three options come up on most platforms. [Kyverno](https://kyverno.io/docs/policy-types/image-validating-policy/) verifies signatures and attestations with an `ImageValidatingPolicy`. The Sigstore [policy-controller](https://docs.sigstore.dev/policy-controller/overview/) is a webhook that does one job: it enforces signature policy. [Ratify](https://ratify.dev/) with Gatekeeper fits AKS clusters that already use Azure Policy.
+
+I picked Kyverno for one reason. It holds both rules in one engine and one policy language. The registry rule and the signature rule use the same match block, the same namespace selector, and the same exception mechanism. A team that learns one policy learns both. With a single-purpose controller, you would run a second engine for the registry rule, and the break-glass path would then need two exception systems.
+
+The other two are sound choices. If your platform already runs Gatekeeper, Ratify may be the smaller step. The rest of this post keeps the same shape under any of them. Verify at admission, scope the check, and design the way out before the first outage.
+
+## How does the exclusive-pull policy look in Kyverno?
+
+The first policy is a `ValidatingPolicy`. It collects every image in the pod, including init containers and ephemeral containers. Then it checks two facts.
+
+```yaml
+# deploy/kyverno/restrict-registry.yaml (excerpt)
+apiVersion: policies.kyverno.io/v1
+kind: ValidatingPolicy
+metadata:
+  name: prod-registry-only
+spec:
+  validationActions: [Deny]
+  matchConstraints:
+    namespaceSelector:
+      matchLabels:
+        kubernetes.io/metadata.name: hello
+    resourceRules:
+      - apiGroups: [""]
+        apiVersions: ["v1"]
+        operations: ["CREATE", "UPDATE"]
+        resources: ["pods"]
+  variables:
+    - name: images
+      expression: >-
+        object.spec.containers.map(c, c.image)
+        + object.spec.?initContainers.orValue([]).map(c, c.image)
+        + object.spec.?ephemeralContainers.orValue([]).map(c, c.image)
+  validations:
+    - expression: variables.images.all(i, i.startsWith('localhost:5002/'))
+      message: images must come from the prod registry (localhost:5002)
+    - expression: variables.images.all(i, i.matches('@sha256:[0-9a-f]{64}$'))
+      message: images must be pinned by digest
+```
+
+The lab uses a local registry name, `localhost:5002`. In a real cluster, that is the name of your production registry, such as `prodregistry.azurecr.io`. The second check connects to the earlier posts. [Custody From Commit to Pod](/blog/custody-from-commit-to-pod/) pins a digest in each Kustomization, so a pod that names a tag is a pod that did not come from that path. The policy turns a convention into a rule.
+
+Include init containers and ephemeral containers on purpose. A policy that checks only `spec.containers` leaves two doors open. A debug container added with `kubectl debug` is an ephemeral container.
+
+## How does Kyverno enforce the cosign signature?
+
+The second policy is an `ImageValidatingPolicy`. It does the check that the promotion job does, but inside the cluster. The excerpt below shows the keyless form, the one that fits GitHub Actions. The lab uses a local key pair and keeps this form as a comment.
+
+```yaml
+# deploy/kyverno/require-signed-images.yaml (excerpt, keyless form)
+apiVersion: policies.kyverno.io/v1
+kind: ImageValidatingPolicy
+metadata:
+  name: require-signed-images
+spec:
+  validationActions: [Deny]
+  matchConstraints:
+    namespaceSelector:
+      matchLabels:
+        kubernetes.io/metadata.name: hello
+    resourceRules:
+      - apiGroups: [""]
+        apiVersions: ["v1"]
+        operations: ["CREATE", "UPDATE"]
+        resources: ["pods"]
+  matchImageReferences:
+    - glob: "prodregistry.azurecr.io/*"
+  validationConfigurations:
+    required: true
+    verifyDigest: true
+    mutateDigest: false
+  attestors:
+    - name: release
+      cosign:
+        keyless:
+          identities:
+            - issuer: https://token.actions.githubusercontent.com
+              subjectRegExp: '^https://github\.com/example-org/orders-api/\.github/workflows/release\.yml@refs/heads/main$'
+        ctlog:
+          url: https://rekor.sigstore.dev
+  attestations:
+    - name: slsa
+      intoto:
+        type: https://slsa.dev/provenance/v1
+  validations:
+    - expression: >-
+        images.containers.map(image,
+          verifyImageSignatures(image, [attestors.release])).all(n, n > 0)
+      message: image is not signed by the release identity
+    - expression: >-
+        images.containers.map(image,
+          verifyAttestationSignatures(image, attestations.slsa, [attestors.release])).all(n, n > 0)
+      message: image has no SLSA provenance signed by the release identity
+    - expression: >-
+        images.containers.map(image,
+          extractPayload(image, attestations.slsa).predicate.buildDefinition.externalParameters.workflow.ref
+            == 'refs/heads/main').all(ok, ok)
+      message: image provenance does not name refs/heads/main
+```
+
+Read the `subjectRegExp` first. It is the same identity that the promotion job checks: the release workflow, at `refs/heads/main`. Anchor it at both ends with `^` and `$`. An unanchored pattern also matches a workflow in a fork or on another branch.
+
+Three settings need a reason.
+
+- `required: true` means that a matched image with no signature fails. Without it, an unsigned image can pass as "nothing to verify".
+- `verifyDigest: true` rejects an image that is not pinned by digest. A signature belongs to a digest. A tag can move away from the bytes that were signed.
+- `mutateDigest: false` stops Kyverno from rewriting a tag to a digest. The registry policy already rejects tags. Rewriting them would hide the mistake instead of reporting it.
+
+The third validation repeats the check that the promotion job runs with `main-only.cue`. The provenance names the ref that built the image. A valid signature from a feature branch run of the release workflow carries a different ref, so it fails here.
+
+Notice what the policy does not check. It does not check who approved the pull request. Admission cannot see that. It sees a signature, and the signature stands for the claim that [branch protection made true](/blog/custody-from-commit-to-pod/#branch-protection-is-the-root-of-trust). That claim is why break-glass design matters so much, as the last half of this post shows.
+
+## What does the cluster do with an unsigned image?
+
+The [signed-promotion lab](https://github.com/walkerrandolphsmith/signed-promotion-lab) applies both policies to one namespace and tries five pods. These are the results from a run of the lab.
+
+| Pod image | Result | Policy that decided |
+| --- | --- | --- |
+| Signed digest, promoted to the production registry | Admitted | Both pass |
+| Unsigned digest, copied straight into the production registry | Denied | Signature policy |
+| Same bytes as a signed image, copied without the signatures | Denied | Signature policy |
+| Signed digest, pulled from the development registry | Denied | Registry policy |
+| Production image named by tag | Denied | Registry policy |
+
+The first row is the point of the whole chain. The next two rows are the hole that the first half of this post set out to close. A person with registry write access can place bytes in the production registry, and the cluster still refuses to run them.
+
+## How should you roll the policy out?
+
+Do not switch a new policy to `Deny` on day one. Start with `validationActions: [Audit]`. In audit mode, Kyverno records a violation and still admits the pod. Read the report for a week. Each violation is either an image that really is unsigned or a gap in your scope.
+
+Then scope the policy with care. The lab matches one namespace. A real cluster matches every namespace that holds your workloads. It must exclude the namespaces that run the controllers that sign nothing, such as `kube-system`, and the namespace that runs Kyverno. A policy that blocks Kyverno's own pods can lock you out of the thing that enforces it.
+
+Decide what happens when the admission webhook is down. A webhook that fails open lets everything through during an outage, and that defeats the policy at the moment an attacker would choose. A webhook that fails closed blocks every pod create while Kyverno is unavailable, and that includes the pods that Kyverno needs to restart. Make this choice on purpose. Run more than one replica of the admission controller. Write the choice down next to the policy.
+
+Last, keep the Kyverno version current. A bug in the exception handling for image policies, fixed in Kyverno 1.19.1, let a matching exception skip signature checks for a whole resource. The [advisory](https://www.vulncheck.com/advisories/kyverno-before-1.19.1-imagevalidatingpolicy-exception-bypass) names the affected versions. The next section depends on exceptions, so this matters.
+
+## Why does a mandatory-review platform need break-glass?
+
+Now the 2 AM question from the previous post. Production is down. The fix is one line. The only person awake wrote it. The rules say that someone else must approve it, and a signature must prove that it came from main.
+
+If the platform has no planned answer, people invent one. An administrator disables the ruleset for ten minutes. A team member keeps a registry credential in a notes file. Someone applies the manifest with `kubectl` and a cluster-admin token. Each of these works once. Afterward, no one can say which controls held. The claim "a reviewer approved everything on main" is no longer true, and nothing records that it stopped being true.
+
+A break-glass path replaces those improvisations with one planned way. It has four rules.
+
+1. **Relax one control, not the chain.** The path waives the smallest thing that the emergency needs. Everything else stays on.
+2. **Hold the right by role, not by person.** Nobody has the right at rest. A person asks for it, and it expires.
+3. **Leave a record that no one can skip.** The same event that grants the right also writes who, when, and why.
+4. **Pay the review debt afterward.** The skipped control is done late, by someone else, and a deadline backs it.
+
+The design below has two tiers. The first tier handles nearly every emergency. The second handles the case where the signing path itself is broken.
+
+## Tier one: skip the review, keep the signature
+
+In most emergencies, the build and the signing path work. The only problem is the second person. So tier one waives review and nothing else. The author's fix merges to main. The release workflow builds it, signs it, and promotes it. Admission sees a normal signed image and admits it. The cluster policy does not change at all.
+
+On GitHub, put the review rule and the check rule in two separate rulesets. Rulesets layer, and a change must satisfy every ruleset that applies.
+
+- **Ruleset one** requires a pull request, one approval, and review by code owners. Its bypass list holds one team, `break-glass`, with the bypass mode set to pull requests only.
+- **Ruleset two** requires the build and test checks. Its bypass list is empty.
+
+Now a member of `break-glass` can merge their own pull request without an approval. They cannot merge with a failing build. The signature still comes from the main release workflow, so [the chain from the previous post](/blog/custody-from-commit-to-pod/) holds, with one link marked as waived.
+
+Keep the team empty at rest. Add a person through a short access request that expires on its own, the same way that [Least Privilege Has a Clock](/blog/least-privilege-has-a-clock/) describes for other standing rights. The membership change goes into the audit log. Add a second record that a person writes on purpose: a reason, and the incident number.
+
+The record needs a trigger that does not depend on the person remembering. A workflow runs on every push to main. It asks the API whether the merged pull request has an approving review from someone other than the author. If it has none, the workflow opens an issue. The issue names the pull request, the author, and the code owners of the changed paths. It states a deadline of one business day.
+
+The deadline needs teeth. Make "no open break-glass review issue" a required check on every other pull request. Until a code owner reviews the emergency change and closes the issue, normal merges stop. The platform now has a reason to finish the review.
+
+## Tier two: the signing path is down
+
+Sometimes the fix cannot get signed. The release workflow fails. The key vault is unreachable. The transparency log is down. Tier one does not help, because it keeps the signature.
+
+Tier two waives the signature for one image, for a short time, and nothing more. In Kyverno, this is a `PolicyException`. It tells the signature policy to skip a named resource.
+
+```yaml
+apiVersion: policies.kyverno.io/v1
+kind: PolicyException
+metadata:
+  name: break-glass-inc-4821
+  namespace: kyverno-exceptions
+  labels:
+    cleanup.kyverno.io/ttl: 4h
+  annotations:
+    incident: INC-4821
+    requested-by: author@example.com
+spec:
+  policyRefs:
+    - name: require-signed-images
+      kind: ImageValidatingPolicy
+  matchConditions:
+    - name: one-workload-one-digest
+      expression: >-
+        object.metadata.namespace == 'hello' &&
+        object.metadata.labels['app'] == 'hello' &&
+        object.spec.containers.all(c,
+          c.image == 'prodregistry.azurecr.io/orders-api@sha256:9f2c4e1a...')
+```
+
+Two settings must be on before this works. Kyverno processes no exceptions until you enable the feature and name the exceptions namespace. In the Helm chart, those are `features.policyExceptions.enabled` and `features.policyExceptions.namespace`. The expiry needs the cleanup controller to run, and it needs the right to delete exceptions. Grant that right with a `ClusterRole` that carries the label `rbac.kyverno.io/aggregate-to-cleanup-controller: "true"`. Without the grant, the label does nothing and the exception stays.
+
+I ran this in the lab's cluster with Kyverno 1.20. The unsigned digest was admitted with the label `app=hello` and denied with any other label. Another unsigned digest was denied. The signed digest from the development registry and a production image named by tag were both denied by the registry policy. After the time to live ended, the first unsigned pod was denied again.
+
+Read the design choices in this manifest.
+
+- **It names one policy.** The exception lists `require-signed-images` and nothing else. The registry policy has no exception. The image must still come from the production registry and must still be pinned by digest. A break-glass image does not skip the exclusive-pull rule.
+- **It names one digest.** The match condition compares the full image reference, digest included. The same pod with any other bytes fails. Do not rely on the `images` field of the exception for this. The advisory above explains why: some Kyverno versions ignore it for image policies. A CEL condition does not depend on that field.
+- **It lives in one namespace.** Kyverno ignores exceptions outside the namespace that you configure for them. It warns when it sees one. Only the `break-glass` role can create objects in that namespace.
+- **It carries an expiry.** The `cleanup.kyverno.io/ttl` label tells Kyverno's cleanup controller to delete the object after four hours. Without an expiry, an exception stays in the cluster for years.
+- **It carries a reason.** The incident number and the requester sit in the object itself.
+
+One gap remains. The image must be in the production registry, and the promoter will not copy an unsigned image. So tier two also needs a way to place bytes there. Give the `break-glass` role push rights on the production registry, granted for the same few hours, and have the person copy the digest by hand. This is the same hand copy that the admission policy was built to stop. The exception is what makes it legal, for one digest, and the audit trail shows it.
+
+Do not apply the exception through the GitOps repository. The review that Git requires is the very control that is blocked. Do not let Flux prune it either. Treat the exception as an object outside Git on purpose, and alert on its existence. Any `PolicyException` in that namespace, for any length of time, should page someone. The first question in the review of the incident is whether anyone acted on the page.
+
+Tier two has the same afterward as tier one. Someone signs the image properly, with the main workflow, once the path works. The next deploy replaces the unsigned digest with a signed one. An issue stays open until that happens.
+
+## What does a break-glass path cost?
+
+Each part of the design has a price, and some prices are worth stating.
+
+- Tier one adds a rule that a real person can bypass. That is its purpose. The cost is that the code owners must review after the merge, sometimes the next morning.
+- The two rulesets are more setup than one. The setup is what keeps a failing build from riding in with a missing approval.
+- Tier two weakens the last gate for a short time. The scope is one digest, one namespace, and four hours. It is still a weaker gate for that time. The alert and the TTL are what keep it short.
+- The access request adds minutes to an emergency. Test the request path before an outage. A path that no one has tried will fail when you need it.
+
+Run a drill each quarter. Open a fake incident, request the role, merge a harmless change under tier one, and create a tier two exception in a test cluster. Time each step. Check that the issue opened, the page fired, and the exception expired. A break-glass path that no one has exercised is a guess.
+
+## What does the full chain look like now?
+
+Read forward, the chain has seven links. A reviewed application merge. A build on main. A signature from the main identity. A verified promotion into the one registry. A reviewed GitOps merge. A reconcile that applies a pinned digest. An admission check that denies anything unsigned or from another registry.
+
+Read backward from a running pod, each link names the one before it. The emergency path has a place in that reading too. A pod that ran under tier one shows a merge with a break-glass issue and a late review. A pod that ran under tier two shows an exception object, an incident number, and an alert. In both cases, the record says that a control was skipped, who skipped it, and who checked afterward. That is the difference between a bypass and a break-glass path.
+
+To try the admission half yourself, run the [signed-promotion lab](https://github.com/walkerrandolphsmith/signed-promotion-lab). It applies both policies to a local cluster and shows the allowed pod and the denied ones. The lab has no break-glass path. The tier designs above are not part of it.
+
+Platform documentation: [GitHub rulesets](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/about-rulesets) and [Kyverno policy exceptions](https://kyverno.io/docs/writing-policies/exceptions/).
+
+## Common questions
+
+### Why check a signature at admission if promotion already checks it?
+
+Promotion guards the pipeline. Admission guards the cluster, so a hand copy into the registry or a leaked credential cannot start an unsigned image.
+
+### Does the signature policy replace the exclusive-registry policy?
+
+No. The registry policy says where an image came from, and the signature policy says who built it. Each one closes a hole that the other leaves open.
+
+### How can an emergency fix ship when every change needs review?
+
+Use a break-glass path. Tier one waives only the review and keeps the signature. Tier two waives only the signature, for one digest and a few hours, with an alert and a review afterward.
+
+### Can a break-glass exception stay in the cluster?
+
+It should not. Give each exception a time to live, scope it to one workload and one digest, and alert on any exception that exists.

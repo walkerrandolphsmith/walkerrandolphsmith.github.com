@@ -185,7 +185,7 @@ oras copy -r "$DEV_REGISTRY/orders-api@$DIGEST" "$PROD_REGISTRY/orders-api:main-
 
 With the promotion gate in place, only verified digests reach production. Production can pull from one registry only, as [One Registry for Production](/blog/one-registry-for-production/) describes. The promotion job is the only way into that registry, and it copies a digest only after its signature and provenance verify. So every byte that can reach a pod is a byte that the main-branch identity signed.
 
-That is a property of the path, not of the cluster. Someone who can push to the production registry by hand steps around it. Admission control, such as a Kyverno policy that verifies the signature of every pod image, is the layer that makes the cluster itself enforce the signature. A follow-up post covers that layer: how to make the cosign signature respected at admission, alongside the exclusive-pull policy.
+That is a property of the path, not of the cluster. Someone who can push to the production registry by hand steps around it. Admission control, such as a Kyverno policy that verifies the signature of every pod image, is the layer that makes the cluster itself enforce the signature. [The Cluster Checks the Signature](/blog/the-cluster-checks-the-signature/) covers that layer: how to make the cosign signature respected at admission, alongside the exclusive-pull policy.
 
 ## Trace production back to both SHAs
 
@@ -226,7 +226,7 @@ To try the chain yourself, run the [signed-promotion lab](https://github.com/wal
 
 ## The 2 AM question
 
-One question is left. Mandatory independent review and a signature that only main can produce make it urgent. How does an emergency fix ship at 2 AM, when the only person awake is its author? The answer cannot be an administrator who quietly bypasses the ruleset, because that voids every claim in this post. It needs a defined break-glass path: a named bypass that few people hold, that logs who used it and why, and that triggers a review after the fact. That path deserves its own design, and it is part of the follow-up series.
+One question is left. Mandatory independent review and a signature that only main can produce make it urgent. How does an emergency fix ship at 2 AM, when the only person awake is its author? The answer cannot be an administrator who quietly bypasses the ruleset, because that voids every claim in this post. It needs a defined break-glass path: a named bypass that few people hold, that logs who used it and why, and that triggers a review after the fact. That path deserves its own design, and [the follow-up post](/blog/the-cluster-checks-the-signature/#why-does-a-mandatory-review-platform-need-break-glass) gives it one.
 
 ## Common questions
 
