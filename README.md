@@ -62,43 +62,22 @@ Run these commands from the repository root.
 4. `build:social-cards` makes the social cards. See [Social cards](#social-cards).
 5. `package` runs `web/scripts/build.ts`. It copies the favicons to the root of `web/out` and writes `robots.txt`. When the `ENVIRONMENT` variable is set, it uses `robots.preproduction.txt`. When it is not set, it uses `robots.production.txt`. It also writes a Markdown copy of each post that is not a draft to `web/out/blog/<slug>/index.md`, made from the MDX source by `web/src/lib/postMarkdown.ts`.
 
-## Pipelines
+## Deployment and checks
 
-The Azure Pipelines definitions are in `.azure-pipelines`. The pipeline files use step templates from `.azure-pipelines/templates`, plus some inline steps. All jobs run on `ubuntu-latest`.
+Vercel builds and serves the site. It deploys each pull request as a preview and each push to `main` as production. The site is served at `https://walkersmith.me` (`siteUrl` in `web/src/data/sitemetadata.ts`). The repository has no Vercel configuration file. The project settings in Vercel hold the build setup.
 
-| File          | Trigger                                                       | Target                                   |
-| ------------- | ------------------------------------------------------------- | ---------------------------------------- |
-| `ci-pr.yml`   | `trigger: none` turns off push builds. It uses the pull request ID, so it runs for pull requests. | One Azure Static Web Apps environment for each pull request. |
-| `ci.yml`      | Push to `main`.                                               | The production Azure Static Web App.     |
-| `full.yml`    | Push to `main`. It has the same steps as `ci.yml`.            | The production Azure Static Web App.     |
+### Preview gate
 
-### Pull request lifecycle
+`.github/workflows/preview-gate.yml` runs when Vercel reports a finished preview deployment to GitHub (a `deployment_status` event with the `success` state and the `Preview` environment). It checks out the deployed commit and runs two jobs at the same time against the preview URL:
 
-```mermaid
-flowchart LR
-  A[Install Node, Yarn<br/>and dependencies] --> B[Lint]
-  B --> C[Build web]
-  C --> D[Deploy to the<br/>pull request environment]
-  D --> G[Post environment link<br/>known gap]
-  G --> E[Cypress e2e<br/>against that URL]
-  E --> F[Lighthouse audit<br/>against that URL]
-```
+1. **End-to-end tests.** `yarn workspace e2e ci:test` with `CYPRESS_baseUrl` set to the preview URL. If a test fails, the job uploads the Cypress screenshots and videos as the `cypress-artifacts` artifact.
+2. **Lighthouse audit.** `yarn workspace lighthouse ci:audit` with `baseURL` set to the preview URL. The job always uploads the reports as the `lighthouse` artifact.
 
-`ci-pr.yml` does these steps:
-
-1. **Install.** `install-node.yml` reads `engines.node` from the root `package.json` and installs that Node version. `install-yarn.yml` installs Corepack 0.36.0, enables it and runs `corepack prepare yarn@3.6.0 --activate`. This version is different from the Yarn 3.6.3 that `packageManager` names. Then `yarn install` runs.
-2. **Lint.** `yarn workspace web lint`.
-3. **Build.** `yarn workspace web build`, with `NEXT_PUBLIC_SITE_URL` set to the pull request environment URL. The build caches `web/.next/cache` and publishes `web/out` as the `Web` artifact.
-4. **Deploy.** The `AzureStaticWebApp@0` task uploads `web/out` with `deployment_environment` set to the pull request ID. The environment URL is `https://proud-hill-0bb518e0f-<pull request ID>.eastus2.6.azurestaticapps.net/`.
-5. **Post environment link.** An inline step runs `yarn workspace ci ci:post-ephemeral-environment-link`. The repository has no `ci` workspace. See [Known gaps](#known-gaps).
-6. **End-to-end tests.** `yarn workspace e2e ci:test` runs against the environment URL. If a test fails, the pipeline publishes the Cypress screenshots and videos as artifacts.
-7. **Lighthouse audit.** `yarn workspace lighthouse ci:audit` runs against the environment URL. This step runs also when an earlier step fails. The pipeline publishes the reports as the `Lighthouse` artifact.
-
-The pipeline does not delete the pull request environment. The production pipelines have a cleanup step. See [Known gaps](#known-gaps).
+Both jobs install Node from `engines.node` in the root `package.json`. GitHub runs a `deployment_status` workflow from the default branch, so changes to the workflow take effect after they merge. The preview must be reachable without a Vercel login. If Vercel Deployment Protection is on for previews, both jobs fail.
 
 ### Lighthouse thresholds
 
-`lighthouse/src/index.ts` runs one cold audit (cache off), then four warm audits. It averages the scores of each set. The step fails if an average is below its threshold.
+`lighthouse/src/index.ts` runs one cold audit (cache off), then four warm audits. It averages the scores of each set. The audit fails if an average is below its threshold.
 
 | Category       | Cold | Warm |
 | -------------- | ---- | ---- |
@@ -107,35 +86,7 @@ The pipeline does not delete the pull request environment. The production pipeli
 | Best practices | 0.9  | 0.9  |
 | SEO            | 0.5  | 0.5  |
 
-The SEO threshold changes to 1 when the `isProduction` environment variable is `true`. The pipeline YAML in this repository does not set `isProduction`.
-
-### Production deploy
-
-`ci.yml` and `full.yml` run these steps on each push to `main`. As written, step 2 fails. Then the production deploy and the Cypress e2e step do not run. The Lighthouse audit and the cleanup step still run. See [Known gaps](#known-gaps).
-
-1. Install, lint and build, as in the pull request pipeline. `NEXT_PUBLIC_SITE_URL` is `https://proud-hill-0bb518e0f.6.azurestaticapps.net/`.
-2. `build-api.yml` runs `yarn workspace api build`.
-3. `deploy-production.yml` uploads `web/out` to the production Azure Static Web App.
-4. Cypress e2e and the Lighthouse audit run against the production URL.
-5. A cleanup step runs `yarn workspace ci ci:cleanup-ephemeral-environments`. It runs also when an earlier step fails.
-
-The site is served at `https://walkersmith.me` (`siteUrl` in `web/src/data/sitemetadata.ts`). The repository has no Vercel configuration.
-
-### Known gaps
-
-Some pipeline steps call workspaces that the root `package.json` does not declare:
-
-- `ci-pr.yml` runs `yarn workspace ci ci:post-ephemeral-environment-link`, which is meant to post the environment link to the pull request.
-- `ci.yml` and `full.yml` run `yarn workspace ci ci:cleanup-ephemeral-environments`.
-- `build-api.yml` runs `yarn workspace api build`.
-
-The repository has no `ci` or `api` directory. The templates also keep the API deploy steps as comments.
-
-As written, these steps fail. When a step fails, Azure Pipelines skips the later steps that have no `condition`. The YAML implies these results:
-
-- In `ci-pr.yml`, the Cypress e2e step does not run after the post-link step fails.
-- In `ci.yml` and `full.yml`, the production deploy and the Cypress e2e step do not run after `build-api.yml` fails.
-- The Lighthouse audit and the cleanup step use `succeededOrFailed()`, so they still run. The cleanup step then fails too.
+The SEO threshold changes to 1 when the `isProduction` environment variable is `true`. The workflow does not set it, so previews use 0.5.
 
 ## Resume data
 
@@ -161,7 +112,7 @@ flowchart LR
 
 ### Resume PDF
 
-The pipelines do not make the PDF. Make it on demand:
+No workflow makes the PDF. Make it on demand:
 
 1. Run `yarn build`.
 2. Run `yarn workspace web build:resume-pdf`.
