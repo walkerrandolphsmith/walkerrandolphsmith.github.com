@@ -49,13 +49,20 @@ const forward = async (request, response) => {
   });
   upstream.on("response", (answer) => {
     response.writeHead(answer.statusCode, answer.headers);
+    // pipe() does not end the response when Vercel drops the connection
+    // partway, so without this the browser waits until its own timeout.
+    answer.on("error", (error) => fail(response, error));
     answer.pipe(response);
   });
   upstream.on("error", (error) => fail(response, error));
+  // The browser abandons requests on each page change. Left open, their
+  // connections to Vercel pile up.
+  response.on("close", () => upstream.destroy());
   request.pipe(upstream);
 };
 
 const fail = (response, error) => {
+  if (response.destroyed) return;
   console.error(`Preview proxy: ${error.message}`);
   if (response.headersSent) response.destroy();
   else response.writeHead(502).end(error.message);
