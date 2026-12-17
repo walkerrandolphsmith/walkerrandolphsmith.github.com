@@ -151,7 +151,7 @@ it("gives each post its own social card", () => {
             const posting = JSON.parse(text)["@graph"].find(
               (node: { "@type": string }) => node["@type"] === "BlogPosting",
             );
-            expect(posting.image).to.equal(url);
+            expect(posting.image.url).to.equal(url);
           });
         cy.request(`/social/${slug}.png`)
           .its("headers")
