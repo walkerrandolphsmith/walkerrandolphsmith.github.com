@@ -11,6 +11,7 @@ import type { PostCardData } from '@/lib/blogContent'
 import { readingMinutes } from '@/lib/discovery'
 
 import type { Authors, Blog } from '../../.contentlayer/generated'
+import HeadshotImage from '../../public/headshot.webp'
 import CallToAction from './CallToAction'
 import { displayHeadingClassName } from './SectionHeader'
 
@@ -33,7 +34,7 @@ export default function PostLayout({
   const summary = excerpt?.replace(/\s+/g, ' ').trim()
   const author = authorDetails[0]
   const authorName = author?.name ?? siteMetadata.author
-  const authorAvatar = author?.avatar ?? '/headshot.webp'
+  const authorAvatar = author?.avatar ?? HeadshotImage
 
   return (
     <article>
@@ -80,6 +81,8 @@ export default function PostLayout({
               alt={authorName}
               width={80}
               height={80}
+              sizes="80px"
+              placeholder="empty"
               className="size-20 rounded-full object-cover"
             />
             <div>
