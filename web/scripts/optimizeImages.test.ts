@@ -7,8 +7,6 @@ import { after, describe, it } from 'node:test'
 
 import sharp from 'sharp'
 
-// Source: each build replaced the committed 400 px headshot.webp with an
-// 800 px copy, so every reader downloaded three times the bytes.
 describe('optimizeImages', () => {
   const publicDir = join(import.meta.dirname, '..', 'public')
   const dir = mkdtempSync(join(tmpdir(), 'optimize-images-'))
