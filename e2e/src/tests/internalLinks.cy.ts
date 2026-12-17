@@ -9,8 +9,21 @@ const hasFileExtension = (path: string) => {
   return /\.[A-Za-z0-9]+$/.test(lastSegment);
 };
 
+// When the site's service worker controls the pages, Cypress sometimes stops
+// a visit for good: the page request never reaches the server, and the test
+// fails at the 60 s page load limit. With this test's many visits in a row,
+// that happened in about 3 of 10 runs that followed another spec. Plain
+// Chrome loads the same pages through the worker without a stall, so the
+// test loads them without the worker. The links a page renders stay the same.
+const withoutServiceWorker = (win: Window) => {
+  // The site calls register() with no catch, so a rejected promise would fail
+  // the test. A promise that never settles registers nothing.
+  win.navigator.serviceWorker.register = () =>
+    new Promise<ServiceWorkerRegistration>(() => {});
+};
+
 const checkInternalLinks = (page: string) => {
-  cy.visit(page);
+  cy.visit(page, { onBeforeLoad: withoutServiceWorker });
   cy.get("a[href]").then(($links) => {
     const offending = $links
       .toArray()
