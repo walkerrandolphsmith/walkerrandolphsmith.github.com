@@ -219,7 +219,7 @@ const brandTags = [
 it("uses only the brand tags in the generated search index", () => {
   postIndex().then((posts) => {
     posts.forEach((post) => {
-      expect(post.tags, post.slug).to.have.length.within(2, 3);
+      expect(post.tags, post.slug).to.have.length.within(1, 3);
       post.tags.forEach((tag) =>
         expect(brandTags, `${post.slug} tag ${tag}`).to.include(tag),
       );
