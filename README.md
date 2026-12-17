@@ -47,7 +47,7 @@ Run these commands from the repository root.
 | `yarn build`                           | Runs `yarn workspace web build`. This makes the full static site in `web/out`.                     |
 | `yarn start`                           | Serves `web/out` with `serve`.                                                                     |
 | `yarn lint`                            | Runs ESLint with `--fix` on `web/src`.                                                             |
-| `yarn workspace web test`              | Runs the unit tests (`web/src/**/*.test.ts`) with the Node test runner.                            |
+| `yarn workspace web test`              | Runs the unit tests (`*.test.ts` in `web/src` and `web/scripts`) with the Node test runner.        |
 | `yarn workspace web analyze`           | Builds the site with the bundle analyzer on.                                                       |
 | `yarn workspace web build:resume-pdf`  | Prints the built `/resume` page to `web/public/Walker_Smith_Resume.pdf`. See [Resume PDF](#resume-pdf). |
 | `yarn workspace e2e test`              | Opens Cypress against `http://localhost:4280`.                                                     |
@@ -58,6 +58,7 @@ Run these commands from the repository root.
 
 1. `build:sequences` runs `web/scripts/generateSequences.ts`. It highlights the code samples with Shiki and writes `web/src/tokenized-tabs.ts`.
 2. `bundle` runs three steps at the same time: `optimize:images`, `build:favicons` and `build:app`. `build:app` first runs `check:post-links` (`web/scripts/checkPostOutboundLinks.cjs`), which warns about posts with no outbound links but does not fail the build, and then runs `next build`.
+   `optimize:images` (`web/scripts/optimizeImages.ts`) writes a WebP copy of each PNG and JPEG in `web/public`, but not of the favicons or `headshot.jpg`. `headshot.webp` is a 400 px copy that the repository commits. If you change `headshot.jpg`, make and commit a new `headshot.webp` too.
 3. `export:images` writes the optimized images into `web/out`.
 4. `build:social-cards` makes the social cards. See [Social cards](#social-cards).
 5. `package` runs `web/scripts/build.ts`. It copies the favicons to the root of `web/out` and writes `robots.txt`. When the `ENVIRONMENT` variable is set, it uses `robots.preproduction.txt`. When it is not set, it uses `robots.production.txt`. It also writes a Markdown copy of each post that is not a draft to `web/out/blog/<slug>/index.md`, made from the MDX source by `web/src/lib/postMarkdown.ts`.

@@ -5,8 +5,14 @@ import { fileURLToPath } from 'url'
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = path.dirname(__filename)
 
-const publicDir = path.resolve(__dirname, '../public')
+const publicDir = path.resolve(
+  process.argv[2] ?? path.join(__dirname, '../public'),
+)
 const validExtensions = ['.png', '.jpg', '.jpeg']
+
+// headshot.webp is a 400 px copy that the repository commits. Its JPEG is the
+// 800 px image for structured data, and a conversion puts that size in its place.
+const committedCopies = [path.join(publicDir, 'headshot.webp')]
 
 async function getFilesRecursively(dir: string): Promise<string[]> {
   const dirents = await fs.readdir(dir, { withFileTypes: true })
@@ -28,6 +34,7 @@ async function convertToWebP(filePath: string): Promise<void> {
   if (!validExtensions.includes(ext.toLocaleLowerCase())) return
 
   const outputPath = filePath.replace(/\.(png|jpe?g)$/i, '.webp')
+  if (committedCopies.includes(outputPath)) return
 
   try {
     await sharp(filePath).webp({ quality: 80 }).toFile(outputPath)
