@@ -85,7 +85,9 @@ const Company = ({ title, name, description, isActive, logo, card, link }) => (
           data-test="company-tile"
           className={`${cardTileClassName} ${nameTileClassName} ${linkedTileClassName}`}
         >
-          {name}
+          <span className="absolute inset-0 flex items-center justify-center transition-transform duration-300 hover:scale-105">
+            {name}
+          </span>
         </Link>
       ) : (
         <div
