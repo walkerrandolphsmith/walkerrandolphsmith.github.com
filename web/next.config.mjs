@@ -16,6 +16,16 @@ const withSerwist = withSerwistInit({
   swDest: 'public/sw.js',
   additionalPrecacheEntries: [{ url: '/~offline', revision }],
   disable: process.env.NODE_ENV === 'development',
+  // Passing exclude replaces the library's defaults, so the first two are
+  // those defaults. The WebP originals imported by components are only a
+  // fallback for the resized copies the pages request, and precaching all of
+  // them sends every first visit about 1.4 MB. The offline page's picture
+  // is the exception: it must work with no network.
+  exclude: [
+    /\.map$/,
+    /^manifest.*\.js$/,
+    /(^|\/)static\/media\/(?!offline\.)[^/]*\.webp$/,
+  ],
 })
 
 /** @type {import('next').NextConfig} */
