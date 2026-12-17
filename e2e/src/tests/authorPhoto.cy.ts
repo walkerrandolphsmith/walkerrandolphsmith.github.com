@@ -1,5 +1,3 @@
-// The author photo on a post loads a resized copy that the build wrote, and
-// no request for it answers 404.
 it("loads a resized author photo without a missing file", () => {
   const missing: string[] = [];
   cy.intercept(/headshot/i, (request) => {
