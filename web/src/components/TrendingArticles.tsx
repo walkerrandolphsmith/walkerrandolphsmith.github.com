@@ -1,28 +1,29 @@
 import Link from 'next/link'
 
 import { TagList } from '@/components/TagChip'
+import { getPostTags } from '@/lib/blogContent'
 
 import CallToAction from './CallToAction'
 import SectionHeader from './SectionHeader'
 
 // The same card surface as related posts and topics. The tags and the link
 // always show, as on the blog index, so touch readers see them too.
-const ArticleCard = ({ slug, tags, title, children }) => (
+const ArticleCard = ({ slug, title, children }) => (
   <div className="section-inset col-span-full grid md:col-span-2">
     <article className="card flex flex-col gap-6 p-8 shadow-card-rest transition-[border-color,box-shadow] duration-300 hover:border-zinc-300 hover:shadow-card focus-within:border-zinc-300 focus-within:shadow-card dark:shadow-card-dark dark:hover:border-white/20 dark:focus-within:border-white/20">
       <div className="flex flex-col gap-4">
         <h3 className="text-xl font-semibold tracking-tight text-zinc-950 dark:text-white">
-          <Link href={slug}>{title}</Link>
+          <Link href={`/blog/${slug}/`}>{title}</Link>
         </h3>
         <p className="indent-8 leading-relaxed dark:text-gray-400">
           {children}
         </p>
       </div>
       <div className="mt-auto grid gap-4">
-        <TagList tags={tags} label={`Tags for ${title}`} />
+        <TagList tags={getPostTags(slug)} label={`Tags for ${title}`} />
         <CallToAction
           title="Read article"
-          href={slug}
+          href={`/blog/${slug}/`}
           dataTestId="read-article"
           includeArrow
           color="text-accent-600 hover:text-accent-700"
@@ -54,8 +55,7 @@ const TrendingArticles = () => (
     <section>
       <div className="guide-grid gap-y-8">
         <ArticleCard
-          slug="/blog/one-registry-for-production/"
-          tags={['ci-cd', 'security-compliance', 'platform-engineering']}
+          slug="one-registry-for-production"
           title="One Registry for Production: Promoting Images Across a Trust Boundary"
         >
           Production pulls images from one private registry and from nowhere
@@ -64,8 +64,7 @@ const TrendingArticles = () => (
           the chain when it breaks.
         </ArticleCard>
         <ArticleCard
-          slug="/blog/nothing-holds-a-secret/"
-          tags={['security-compliance', 'platform-engineering']}
+          slug="nothing-holds-a-secret"
           title="Nothing Holds a Secret: Identity Instead of Keys"
         >
           A connection string gives its access to anyone who holds it. Workload
@@ -73,8 +72,7 @@ const TrendingArticles = () => (
           also shows how to handle the places where federation is not possible.
         </ArticleCard>
         <ArticleCard
-          slug="/blog/environment-vs-request-isolation/"
-          tags={['ci-cd', 'platform-engineering', 'developer-experience']}
+          slug="environment-vs-request-isolation"
           title="From Preview Links to Full Ephemeral Environments: Scalable Testing in Microservice Architectures"
         >
           Each pull request gets its own copy of the full system. Engineers,
@@ -82,8 +80,7 @@ const TrendingArticles = () => (
           post shows the steps to set up these environments for microservices.
         </ArticleCard>
         <ArticleCard
-          slug="/blog/ci-is-a-framework-not-a-library/"
-          tags={['ci-cd', 'platform-engineering', 'developer-experience']}
+          slug="ci-is-a-framework-not-a-library"
           title="CI Is a Framework, Not a Library"
         >
           When each repository builds its own pipeline, every pipeline drifts. A

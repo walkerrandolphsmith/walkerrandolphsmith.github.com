@@ -59,6 +59,17 @@ export const getFirstReads = (slugs: string[]) =>
     return { slug, title: post.seoTitle ?? post.title }
   })
 
+/**
+ * The tags of one published post. It throws when there is no such post, so a
+ * featured post that is renamed or returned to draft stops the build instead
+ * of leaving a dead link on the page.
+ */
+export const getPostTags = (slug: string) => {
+  const post = getPostCards().find(p => p.slug === slug)
+  if (!post) throw new Error(`Featured post "${slug}" has no published post`)
+  return post.tags
+}
+
 export const getPostCardsForTag = (slug: string) =>
   postsWithTag(getPostCards(), slug)
 
