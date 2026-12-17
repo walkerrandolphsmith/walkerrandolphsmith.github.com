@@ -187,13 +187,13 @@ In most emergencies, the build and the signing path work. The only problem is th
 On GitHub, put the review rule and the check rule in separate rulesets. Rulesets layer, and a change must satisfy every ruleset that applies.
 
 - **Ruleset one** requires a pull request, one approval, and review by code owners. Its bypass list holds one team, `break-glass`, with the bypass mode set to pull requests only.
-- **Ruleset two** requires the build and test checks, and a check that fails when a pull request without an approving review changes `.github/` or the CODEOWNERS file. Its bypass list is empty. Even an emergency fix cannot change the pipeline that builds and signs.
+- **Ruleset two** requires the build and test checks, and the built-in required reviewers setting of its pull request rule. That setting names the platform team as reviewer for changes to `.github/` and the CODEOWNERS file. Its bypass list is empty. Even an emergency fix cannot change the pipeline that builds and signs. A custom check would not do this job, because the pull request could edit the check.
 
 Now a member of `break-glass` can merge their own pull request without an approval. They cannot merge with a failing build. The signature still comes from the main release workflow, so [the chain from the previous post](/blog/custody-from-commit-to-pod/) holds, with one link marked as waived.
 
 Keep the team empty at rest. A few named, eligible people activate the role themselves through the identity provider, for a limited time and with a recorded reason. No approver is involved, because at 2 AM no approver is awake. The control is the activation: it is logged, it expires, and it starts the review debt. The membership change goes into the audit log, and the person adds the incident number.
 
-The record needs a trigger that does not depend on the person remembering, and it must run from outside the repository. A workflow in the same repository can be edited by the very merge that it records. Use an organization-level ruleset workflow or a job on the audit log stream. It runs on every push to main. It asks the API whether the merged pull request has an approving review from someone other than the author. If it has none, the workflow opens an issue. The issue names the pull request, the author, and the code owners of the changed paths. It states a deadline of one business day.
+The record needs a trigger that does not depend on the person remembering, and it must run from outside the repository. A workflow in the same repository can be edited by the very merge that it records. Ruleset workflows do not fit, because they run before a merge. Use a job that reads the audit log stream, or an organization webhook or GitHub App that receives each push to main. It runs on every push to main. It asks the API whether the merged pull request has an approving review from someone other than the author. If it has none, the workflow opens an issue. The issue names the pull request, the author, and the code owners of the changed paths. It states a deadline of one business day.
 
 The deadline needs teeth. Add a required check named "no overdue break-glass review issue" to ruleset one, which `break-glass` can bypass. The check passes until an issue is older than its deadline. After that, normal merges stop until a code owner reviews the emergency change and closes the issue. A second emergency fix can still ship, and the platform has a reason to finish the review.
 
@@ -221,6 +221,8 @@ spec:
   matchConditions:
     - name: namespace
       expression: object.metadata.namespace == 'hello'
+    - name: not-a-cronjob
+      expression: object.kind != 'CronJob'
     - name: workload
       expression: >-
         (has(object.spec.template) ? object.spec.template.metadata.labels
@@ -235,9 +237,9 @@ spec:
 
 Before this works, turn on the exceptions feature and name the exceptions namespace. Kyverno processes no exceptions until you do. In the Helm chart, those are `features.policyExceptions.enabled` and `features.policyExceptions.namespace`. The expiry needs the cleanup controller to run, and it needs the right to delete exceptions. Grant that right with a `ClusterRole` that carries the label `rbac.kyverno.io/aggregate-to-cleanup-controller: "true"`. Without the grant, the label does nothing and the exception stays.
 
-Kyverno applies the signature policy to Deployments and ReplicaSets as well as pods, and it evaluates the exception against those objects unchanged. A condition that reads only `object.spec.containers` fails on a Deployment. Kyverno then denies the request, and it denies a signed rollout of the same workload too. So each condition above reads the pod template when the object has one. The exception does not cover CronJobs.
+Kyverno applies the signature policy to Deployments and ReplicaSets as well as pods, and it evaluates the exception against those objects unchanged. A condition that reads only `object.spec.containers` fails on a Deployment. Kyverno then denies the request, and it denies a signed rollout of the same workload too. So each condition above reads the pod template when the object has one. The same happens for a CronJob, which has neither field, so the `not-a-cronjob` condition makes the exception skip CronJobs and lets normal verification run. A signed CronJob is then admitted. An emergency CronJob needs its own exception. The `only-this-digest` condition also requires every container to use the one digest, so add a signed sidecar's digest to it if the workload has one.
 
-I ran this in the lab's cluster with Kyverno 1.20, using real Deployments. The unsigned digest rolled out and its pod ran. A signed Deployment was still admitted while the exception existed. A Deployment with the excepted digest plus an init container on another unsigned digest was denied. A debug container on another unsigned digest was denied. A production image named by tag and an image from the development registry were denied by the registry policy.
+I ran this in the lab's cluster with Kyverno 1.20. One unsigned Deployment rolled out for real, and its pod ran. The other cases were server-side dry runs. A signed Deployment and a signed CronJob were still admitted while the exception existed. A Deployment with the excepted digest plus an init container on another unsigned digest was denied. A debug container on another unsigned digest was denied. A bare pod that names an image from the development registry, and one that names a production image by tag, were denied by the registry policy.
 
 Read the design choices in this manifest.
 
@@ -262,9 +264,9 @@ Each part of the design has a price, and some prices are worth stating.
 - Tier one adds a rule that a real person can bypass. That is its purpose. The cost is that the code owners must review after the merge, sometimes the next morning.
 - Separate rulesets are more setup than one. The setup is what keeps a failing build from riding in with a missing approval.
 - Tier two weakens the last gate for a short time. The scope is one digest, one namespace, and four hours. It is still a weaker gate for that time. The alert and the TTL are what keep it short.
-- The access request adds minutes to an emergency. Test the request path before an outage. A path that no one has tried will fail when you need it.
+- Activating the role adds minutes to an emergency. Test the activation before an outage. A path that no one has tried will fail when you need it.
 
-Run a drill each quarter. Open a fake incident, request the role, merge a harmless change under tier one, and create a tier two exception in a test cluster. Time each step. Check that the issue opened, the page fired, and the exception expired. A break-glass path that no one has exercised is a guess.
+Run a drill each quarter. Open a fake incident, activate the role, merge a harmless change under tier one, and create a tier two exception in a test cluster. Time each step. Check that the issue opened, the page fired, and the exception expired. A break-glass path that no one has exercised is a guess.
 
 ## What does the full chain look like now?
 
