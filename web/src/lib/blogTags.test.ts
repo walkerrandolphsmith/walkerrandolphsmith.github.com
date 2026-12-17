@@ -42,12 +42,14 @@ describe('blog tags', () => {
     assert.deepEqual(Object.keys(TAG_LABELS).sort(), [...BRAND_TAGS].sort())
   })
 
-  it('tags every post with two or three brand tags only', () => {
+  // One tag is enough when only one area fits the post. A minimum of two
+  // would pull platform-engineering onto posts that are not about platforms.
+  it('tags every post with one to three brand tags only', () => {
     for (const post of posts) {
       const outside = post.tags.filter(tag => !BRAND_TAGS.includes(tag))
       assert.deepEqual(outside, [], `${post.file} uses tags outside the set`)
       assert.ok(
-        post.tags.length >= 2 && post.tags.length <= 3,
+        post.tags.length >= 1 && post.tags.length <= 3,
         `${post.file} has ${post.tags.length} tags`,
       )
     }

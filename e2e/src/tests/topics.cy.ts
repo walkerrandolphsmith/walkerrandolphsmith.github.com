@@ -151,7 +151,7 @@ it("gives each post its own social card", () => {
             const posting = JSON.parse(text)["@graph"].find(
               (node: { "@type": string }) => node["@type"] === "BlogPosting",
             );
-            expect(posting.image).to.equal(url);
+            expect(posting.image.url).to.equal(url);
           });
         cy.request(`/social/${slug}.png`)
           .its("headers")
@@ -219,7 +219,7 @@ const brandTags = [
 it("uses only the brand tags in the generated search index", () => {
   postIndex().then((posts) => {
     posts.forEach((post) => {
-      expect(post.tags, post.slug).to.have.length.within(2, 3);
+      expect(post.tags, post.slug).to.have.length.within(1, 3);
       post.tags.forEach((tag) =>
         expect(brandTags, `${post.slug} tag ${tag}`).to.include(tag),
       );
