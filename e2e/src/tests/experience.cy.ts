@@ -35,9 +35,21 @@ const movePointerTo = (element: HTMLElement) => {
   });
 };
 
+// A page the site's service worker answers never passes through Cypress, so
+// Cypress cannot run onBeforeLoad on it.
+const removeServiceWorkers = () =>
+  Cypress.automation("remote:debugger:protocol", {
+    command: "Storage.clearDataForOrigin",
+    params: {
+      origin: new URL(Cypress.config("baseUrl")).origin,
+      storageTypes: "service_workers",
+    },
+  });
+
 // Blue Line Solutions has no image, and its tile must zoom like the image tiles.
 it("zooms the content of every workplace tile on hover", () => {
   cy.viewport(1280, 900);
+  cy.wrap(null).then(removeServiceWorkers);
   cy.visit("/", {
     onBeforeLoad: (win) => cy.spy(win, "scrollTo").as("scrollReset"),
   });
