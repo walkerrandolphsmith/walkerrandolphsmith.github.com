@@ -61,6 +61,17 @@ module.exports = defineConfig({
     supportFile: "src/support/e2e.ts",
     videosFolder: "src/videos",
     async setupNodeEvents(on, config) {
+      // Chrome on a Linux runner finds no mouse, so it matches (hover: none)
+      // and never applies the site's hover styles. These settings give it the
+      // mouse of a desktop visitor: hover type 2 is hover, pointer type 4 is fine.
+      on("before:browser:launch", (browser, launchOptions) => {
+        if (browser.family === "chromium") {
+          launchOptions.args.push(
+            "--blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4",
+          );
+        }
+        return launchOptions;
+      });
       const emailAccount = await createEmailAccount();
       on("task", {
         getUserEmail() {
