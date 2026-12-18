@@ -83,6 +83,25 @@ it("links each tag in a post header to its tag page", () => {
   });
 });
 
+// The homepage names its featured posts by hand. Their tags must come from the
+// posts, because a tag that the post lost leads to a topic page without it.
+it("shows the tags of the post on each homepage article card", () => {
+  postIndex().then((posts) => {
+    cy.visit("/");
+    cy.get('article:has([data-test="read-article"])').each(($card) => {
+      const href = $card.find('[data-test="read-article"]').attr("href");
+      const post = posts.find(({ slug }) => href === `/blog/${slug}/`);
+      const shown = $card
+        .find('[data-test="tag-link"]')
+        .toArray()
+        .map((tag) => tag.getAttribute("href"));
+      expect(shown, `tags on the card for ${href}`).to.deep.equal(
+        post?.tags.map((tag) => `/tags/${tagSlug(tag)}/`),
+      );
+    });
+  });
+});
+
 it("shows the reading time on post cards and post headers", () => {
   cy.visit("/blog/");
   cy.get('article [data-test="reading-time"]')
