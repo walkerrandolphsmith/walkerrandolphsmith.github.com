@@ -8,13 +8,12 @@ it("loads a resized author photo without a missing file", () => {
   cy.request("/search.json").then(({ body }) => {
     cy.visit(`/blog/${body[0].slug}/`);
   });
-  cy.get('aside[aria-label^="About"] img')
+  const authorPhoto = 'aside[aria-label^="About"] img';
+  // The photo loads only when it is near the window.
+  cy.get(authorPhoto).scrollIntoView();
+  cy.get(authorPhoto)
     .should(($photo) => {
       const photo = $photo[0] as HTMLImageElement;
-      // The photo loads only near the screen, and the site scrolls to the top
-      // of a page when React starts. One scroll made before that is lost, so
-      // each try scrolls again.
-      photo.scrollIntoView();
       expect(photo.complete && photo.naturalWidth > 0, "loaded").to.equal(true);
       // When a resized copy is missing, the image component shows the
       // original file. Only the address tells the two apart.
