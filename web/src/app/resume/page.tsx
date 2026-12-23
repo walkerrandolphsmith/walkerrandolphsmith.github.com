@@ -13,10 +13,10 @@ import {
 import { genPageMetadata, socialCard } from '../seo'
 
 export const metadata = genPageMetadata({
-  title: 'Resume',
+  title: 'Resume: Platform Engineering and CI/CD',
   route: 'resume',
   description:
-    'Resume of Walker Smith. Platform, CI/CD, and developer experience work at Blue Line Solutions, Microsoft, Digital.ai, smash.gg, and VersionOne.',
+    'Explore Walker Smith’s resume, from his work on publishing systems at Microsoft to leading engineering for a public safety platform at Blue Line Solutions.',
   image: socialCard('resume', `${profile.name}. ${resumeHeadline}`),
 })
 

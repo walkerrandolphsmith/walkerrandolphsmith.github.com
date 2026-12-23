@@ -104,12 +104,37 @@ it("should describe the person and the site on the homepage", () => {
   });
 });
 
+it("should export distinct search titles and descriptions within the requested lengths", () => {
+  const titles = new Set<string>();
+  const descriptions = new Set<string>();
+  for (const [path, topic] of [
+    ["/", "Staff Engineer"],
+    ["/resume/", "Resume"],
+    ["/recommendations/", "Recommendations"],
+  ]) {
+    cy.request(path).then(({ body }) => {
+      const { head } = new DOMParser().parseFromString(body, "text/html");
+      const titleTags = head.querySelectorAll("title");
+      const metaTags = head.querySelectorAll<HTMLMetaElement>('meta[name="description"]');
+      expect(titleTags, path).to.have.length(1);
+      expect(metaTags, path).to.have.length(1);
+      const title = titleTags[0].text.trim();
+      const description = metaTags[0].content.trim();
+      expect(title.length, path).to.be.within(50, 60);
+      expect(description.length, path).to.be.within(150, 160);
+      expect(title, path).to.include(topic);
+      expect(description.toLowerCase(), path).to.include(topic.toLowerCase());
+      expect(titles.has(title), path).to.equal(false);
+      expect(descriptions.has(description), path).to.equal(false);
+      titles.add(title);
+      descriptions.add(description);
+    });
+  }
+});
+
 it("should name the Staff Engineer role and photo in the homepage Person node", () => {
   cy.visit("/");
-  cy.title().should(
-    "eq",
-    "Walker Smith | Staff Engineer, Developer Experience and Platform Engineering"
-  );
+  cy.title().should("eq", "Walker Smith | Staff Engineer, Developer Experience");
   cy.document().then((doc) => {
     const person = jsonLdNodes(doc).find((node) => node["@type"] === "Person");
     expect(person.jobTitle).to.equal("Staff Engineer");

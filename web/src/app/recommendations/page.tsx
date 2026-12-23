@@ -44,10 +44,10 @@ import {
 import { genPageMetadata } from '../seo'
 
 const description =
-  'Recommendations for Walker Smith from engineering leaders, Staff Engineers, software engineers, and product, design, and sales partners.'
+  'Read recommendations for Walker Smith from engineering leaders and peers. Learn how he mentors engineers, solves technical problems, and works across teams.'
 
 export const metadata = genPageMetadata({
-  title: 'Recommendations',
+  title: 'Recommendations from Leaders and Peers',
   route: 'recommendations',
   description,
 })

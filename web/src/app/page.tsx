@@ -23,6 +23,9 @@ import {
 } from '@/lib/structuredData'
 
 export const metadata = {
+  title: { absolute: 'Walker Smith | Staff Engineer, Developer Experience' },
+  description:
+    'Walker Smith is a Staff Engineer who builds platforms for developers. See how he made CI six times faster and helped teams release software without downtime.',
   alternates: { canonical: '/' },
 }
 
