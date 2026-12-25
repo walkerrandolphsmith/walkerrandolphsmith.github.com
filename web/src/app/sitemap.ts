@@ -25,6 +25,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     'tags',
     'recommendations',
     'qr',
+    'privacy',
     'resume',
     ...tagRoutes,
   ].map(route => ({

@@ -33,6 +33,7 @@
     "@tailwindcss/postcss": "^4.3.5",
     "@tailwindcss/typography": "^0.5.20",
     "@tailwindcss/upgrade": "^4.3.5",
+    "@vercel/analytics": "^2.0.1",
     "canvas": "^3.2.3",
     "contentlayer2": "^0.5.8",
     "developer-icons": "^7.1.0",
