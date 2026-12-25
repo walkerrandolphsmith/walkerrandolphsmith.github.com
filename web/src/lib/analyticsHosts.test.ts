@@ -1,5 +1,3 @@
-// Source: the approved plan skips page views from pages opened at localhost
-// or 127.0.0.1, so the preview gate's browsers send nothing.
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 

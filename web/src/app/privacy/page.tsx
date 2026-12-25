@@ -77,9 +77,14 @@ const Page = () => (
           >
             Vercel&apos;s privacy notice
           </a>{' '}
-          tells how Vercel uses this data. Your browser keeps copies of pages so
-          that the site works offline. These copies stay on your device. If you
-          block the analytics script, the site still works.
+          tells how Vercel uses this data.
+        </p>
+        <p className={textClassName}>
+          Your browser keeps copies of pages so that the site works offline.
+          These copies stay on your device.
+        </p>
+        <p className={textClassName}>
+          If you block the analytics script, the site still works.
         </p>
       </main>
     </GuidedSection>
