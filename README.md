@@ -69,7 +69,7 @@ Vercel builds and serves the site. It deploys each pull request as a preview and
 
 ### Web Analytics
 
-The site counts page views with Vercel Web Analytics. The `SiteAnalytics` component in `web/src/components/SiteAnalytics.tsx` renders the `@vercel/analytics` component from the root layout. The project setting **Analytics > Enable Web Analytics** in Vercel must be on. If it is off, a deployment answers 404 for `/_vercel/insights/script.js`.
+The site counts page views with Vercel Web Analytics. The `SiteAnalytics` component in `web/src/components/SiteAnalytics.tsx` renders the `@vercel/analytics` component from the root layout. The project setting **Analytics > Enable Web Analytics** in Vercel must be on. If it is off, a deployment answers 404 for the analytics script (`/_vercel/insights/script.js`, or a hashed path that Vercel sets at build).
 
 `beforeSend` drops each page view for a page opened at `localhost` or `127.0.0.1` (the rule is in `web/src/lib/analyticsHosts.ts`). The preview gate opens the preview at `http://localhost:4280`, so the Cypress and Lighthouse browsers send nothing. Preview and production visits count. The Hobby plan includes 50,000 events a month, shared by all projects in the team. The `/privacy/` page tells visitors what a page view records. If the plan changes, update the retention line on that page.
 
