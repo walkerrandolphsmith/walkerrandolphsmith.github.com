@@ -4,6 +4,7 @@ import localFont from 'next/font/local'
 
 import PaletteRoot from '@/components/palette/PaletteRoot'
 import ResetScrollPosition from '@/components/ResetScrollPosition'
+import SiteAnalytics from '@/components/SiteAnalytics'
 import WebMCPTools from '@/components/WebMCPTools'
 import sitemetadata from '@/data/sitemetadata'
 import { getSocialInfo } from '@/lib/siteContent'
@@ -115,6 +116,7 @@ export default function RootLayout({
         <ResetScrollPosition />
         <WebMCPTools />
         <PaletteRoot social={getSocialInfo()} />
+        <SiteAnalytics />
       </body>
     </html>
   )

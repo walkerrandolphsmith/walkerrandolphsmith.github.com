@@ -43,6 +43,9 @@ const Footer = () => (
       <Link className={linkClassName} href="/tags/">
         Topics
       </Link>
+      <Link className={linkClassName} href="/privacy/">
+        Privacy
+      </Link>
     </div>
   </nav>
 )
