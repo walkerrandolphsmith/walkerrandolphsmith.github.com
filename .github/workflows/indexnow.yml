@@ -1,0 +1,47 @@
+name: IndexNow
+
+# Vercel reports each finished deployment as a deployment_status event. After
+# a production deployment goes live, this job tells the search engines that
+# take IndexNow which pages changed since the previous production deployment.
+on:
+  deployment_status:
+
+permissions:
+  contents: read
+  # To find the previous production deployment.
+  deployments: read
+
+# No concurrency group: a queued run would cancel a pending one, and the
+# pending run's changes would never be sent. Each run sends only the changes
+# of its own deployment, so runs never overlap.
+jobs:
+  submit:
+    name: Send changed pages to IndexNow
+    if: >-
+      github.event.deployment_status.state == 'success' &&
+      github.event.deployment.environment == 'Production'
+    # The key is a secret of this environment, so only jobs that name it can
+    # read it. Without `deployment: false`, each run would add its own
+    # deployment to the list that the script reads.
+    environment:
+      name: Production
+      deployment: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.deployment.sha }}
+          # The script compares this commit with the commit of the previous
+          # production deployment.
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: package.json
+      - name: Send changed pages
+        run: node web/scripts/submitIndexNow.ts
+        env:
+          INDEXNOW_KEY: ${{ secrets.INDEXNOW_KEY }}
+          GITHUB_TOKEN: ${{ github.token }}
+          DEPLOYMENT_ID: ${{ github.event.deployment.id }}
+          DEPLOYMENT_SHA: ${{ github.event.deployment.sha }}
