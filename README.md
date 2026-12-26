@@ -61,7 +61,7 @@ Run these commands from the repository root.
    `optimize:images` (`web/scripts/optimizeImages.ts`) writes a WebP copy of each PNG and JPEG in `web/public`, but not of the favicons or `headshot.jpg`. `headshot.webp` is a 400 px copy that the repository commits. If you change `headshot.jpg`, make and commit a new `headshot.webp` too.
 3. `export:images` writes the optimized images into `web/out`.
 4. `build:social-cards` makes the social cards. See [Social cards](#social-cards).
-5. `package` runs `web/scripts/build.ts`. It copies the favicons to the root of `web/out` and writes `robots.txt`. When the `ENVIRONMENT` variable is set, it uses `robots.preproduction.txt`. When it is not set, it uses `robots.production.txt`. It also writes a Markdown copy of each post that is not a draft to `web/out/blog/<slug>/index.md`, made from the MDX source by `web/src/lib/postMarkdown.ts`.
+5. `package` runs `web/scripts/build.ts`. It copies the favicons to the root of `web/out` and writes `robots.txt`. When the `ENVIRONMENT` variable is set, it uses `robots.preproduction.txt`. When it is not set, it uses `robots.production.txt`. It also writes a Markdown copy of each post that is not a draft to `web/out/blog/<slug>/index.md`, made from the MDX source by `web/src/lib/postMarkdown.ts`. When the `INDEXNOW_KEY` variable holds a valid key, it writes the IndexNow key file to `web/out/<key>.txt`. See [IndexNow](#indexnow).
 
 ## Deployment and checks
 
@@ -92,6 +92,40 @@ Vercel Deployment Protection asks visitors to sign in before they see a preview.
 | Environments | Preview                                                                       |
 
 The `sub` claim ends with the GitHub environment that both jobs name, so a job without `environment: Preview` cannot open a preview. If the entry is missing or does not match, both jobs stop before the tests start and name the setting.
+
+### IndexNow
+
+[IndexNow](https://www.indexnow.org/documentation) tells search engines such as Bing which pages changed, so they crawl those pages soon after a deploy. `.github/workflows/indexnow.yml` runs when Vercel reports a finished production deployment (a `deployment_status` event with the `success` state and the `Production` environment). It runs `web/scripts/submitIndexNow.ts`, which does these steps:
+
+1. It reads `https://walkersmith.me/<key>.txt` and stops with an error if the file does not hold the key.
+2. It finds the commit of the previous production deployment that went live.
+3. It compares the two commits and sends the URLs of the pages whose words changed to `https://api.indexnow.org/indexnow`. The search engines that take IndexNow share the URLs.
+
+These changes send a URL:
+
+| Change                                                    | URL sent            |
+| --------------------------------------------------------- | ------------------- |
+| A post in `web/src/data/blog` is added, edited or deleted | `/blog/<slug>/`     |
+| A published post becomes a draft                          | `/blog/<slug>/`     |
+| `web/src/data/resume.ts` changes                          | `/resume/`          |
+| `web/src/data/recommendationGroups.ts` changes            | `/recommendations/` |
+
+A change to any other file sends nothing, because it changes how pages look, not what they say. A draft that stays a draft sends nothing. Preview deployments send nothing.
+
+The key proves that the site owner sent the URLs. The protocol asks that only the owner and the search engines know it. This repository is public, so the key is not in it. The same key goes in two settings:
+
+| Setting                                                                          | Name           | Read by                                           |
+| -------------------------------------------------------------------------------- | -------------- | ------------------------------------------------- |
+| Vercel project **Settings > Environment Variables**, Production environment only | `INDEXNOW_KEY` | `web/scripts/build.ts`, which writes the key file |
+| GitHub repository **Settings > Environments > Production > Environment secrets** | `INDEXNOW_KEY` | The IndexNow workflow                             |
+
+A key is 8 to 128 characters: `a-z`, `A-Z`, `0-9` and `-`. To make one, run `openssl rand -hex 16`. Set both settings before the next production deployment. A Vercel variable takes effect only on the next deployment, and until then the site serves no key file.
+
+- When the GitHub secret is not set, the workflow sends nothing and passes.
+- When the Vercel variable is not set or is not a valid key, the build writes no key file but the deploy goes on. The workflow then fails and names the setting.
+- When the first production deployment with the key goes live, the workflow sends only the changes since the deployment before it. The protocol asks for no backfill of older changes.
+
+To change the key, put a new key in both settings and deploy. To see the URLs that the search engines got, open **IndexNow** in [Bing Webmaster Tools](https://www.bing.com/webmasters).
 
 ### Lighthouse thresholds
 

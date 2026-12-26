@@ -4,6 +4,7 @@ import { dirname, relative, resolve } from 'path'
 import { fileURLToPath } from 'url'
 import { renderPostMarkdown } from '../src/lib/postMarkdown.ts'
 import siteMetadata from '../src/data/sitemetadata.ts'
+import { writeKeyFile } from './indexNow.ts'
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = dirname(__filename)
 
@@ -32,6 +33,15 @@ const run = async () => {
   )
 
   await copyFile(resolve(robotsTxtFilePath), resolve(outputDir, 'robots.txt'))
+
+  // The key file is optional, so a bad key never stops a deploy. When the
+  // site has no key file, the IndexNow workflow fails and names the setting.
+  const indexNowKey = await writeKeyFile(outputDir, process.env['INDEXNOW_KEY'])
+  if (indexNowKey === 'invalid') {
+    console.warn(
+      '⚠ INDEXNOW_KEY is not a valid IndexNow key, so the build wrote no key file.',
+    )
+  }
 
   const author = { name: siteMetadata.author, url: siteMetadata.siteUrl }
   const blogSourceDir = resolve(webDir, 'src', 'data', 'blog')
