@@ -1,5 +1,6 @@
 import DigitalAiCard from '../public/career-digitalai.webp'
 import MicrosoftCard from '../public/career-microsoft.webp'
+import RootCard from '../public/career-root.webp'
 import SmashCard from '../public/career-startgg.webp'
 import VersionOneCard from '../public/career-versionone.webp'
 import DigitalAiImage from '../public/defcon.webp'
@@ -18,7 +19,7 @@ const companyById = {
     description: 'I started on the build and deploy team in January 2027.',
     image: null,
     logo: null,
-    card: null,
+    card: RootCard,
     link: 'https://www.joinroot.com/',
   },
   bluelinesolutions: {
