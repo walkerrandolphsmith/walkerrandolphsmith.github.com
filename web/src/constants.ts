@@ -12,11 +12,20 @@ import VersionOneImage from '../public/versionone.webp'
 import VersionOneLogo from '../public/versiononelogo.webp'
 
 const companyById = {
+  root: {
+    title: 'Staff Software Engineer, Build and Deploy',
+    name: 'Root Inc.',
+    description: 'I started on the build and deploy team in January 2027.',
+    image: null,
+    logo: null,
+    card: null,
+    link: 'https://www.joinroot.com/',
+  },
   bluelinesolutions: {
     title: 'Staff Engineer, then Director of Engineering',
     name: 'Blue Line Solutions',
     description:
-      'I joined as Staff Engineer and became Director of Engineering within 8 months. I direct engineering for NewGuard, a CJIS-compliant SaaS platform for 200+ law enforcement agencies. I provisioned isolated Azure tenants with Terraform to pass a CJIS audit and get final NLETS approval.',
+      'I joined as Staff Engineer and became Director of Engineering within 8 months. I directed engineering for NewGuard, a CJIS-compliant SaaS platform for 200+ law enforcement agencies. I provisioned isolated Azure tenants with Terraform to pass a CJIS audit and get final NLETS approval.',
     image: null,
     logo: null,
     card: null,
