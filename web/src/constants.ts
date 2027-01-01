@@ -1,6 +1,7 @@
 import DigitalAiCard from '../public/career-digitalai.webp'
 import MicrosoftCard from '../public/career-microsoft.webp'
 import RootCard from '../public/career-root.webp'
+import RootLogo from '../public/rootlogo.webp'
 import SmashCard from '../public/career-startgg.webp'
 import VersionOneCard from '../public/career-versionone.webp'
 import DigitalAiImage from '../public/defcon.webp'
@@ -18,7 +19,7 @@ const companyById = {
     name: 'Root Inc.',
     description: 'I started on the build and deploy team in January 2027.',
     image: null,
-    logo: null,
+    logo: { src: RootLogo, alt: 'Root', height: 50, width: 50 },
     card: RootCard,
     link: 'https://www.joinroot.com/',
   },
