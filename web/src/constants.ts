@@ -1,5 +1,7 @@
 import DigitalAiCard from '../public/career-digitalai.webp'
 import MicrosoftCard from '../public/career-microsoft.webp'
+import RootCard from '../public/career-root.webp'
+import RootLogo from '../public/rootlogo.webp'
 import SmashCard from '../public/career-startgg.webp'
 import VersionOneCard from '../public/career-versionone.webp'
 import DigitalAiImage from '../public/defcon.webp'
@@ -12,11 +14,20 @@ import VersionOneImage from '../public/versionone.webp'
 import VersionOneLogo from '../public/versiononelogo.webp'
 
 const companyById = {
+  root: {
+    title: 'Staff Software Engineer, Build and Deploy',
+    name: 'Root Inc.',
+    description: 'I started on the build and deploy team in January 2027.',
+    image: null,
+    logo: { src: RootLogo, alt: 'Root', height: 50, width: 50 },
+    card: RootCard,
+    link: 'https://www.joinroot.com/',
+  },
   bluelinesolutions: {
     title: 'Staff Engineer, then Director of Engineering',
     name: 'Blue Line Solutions',
     description:
-      'I joined as Staff Engineer and became Director of Engineering within 8 months. I direct engineering for NewGuard, a CJIS-compliant SaaS platform for 200+ law enforcement agencies. I provisioned isolated Azure tenants with Terraform to pass a CJIS audit and get final NLETS approval.',
+      'I joined as Staff Engineer and became Director of Engineering within 8 months. I directed engineering for NewGuard, a CJIS-compliant SaaS platform for 200+ law enforcement agencies. I provisioned isolated Azure tenants with Terraform to pass a CJIS audit and get final NLETS approval.',
     image: null,
     logo: null,
     card: null,

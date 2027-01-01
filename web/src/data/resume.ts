@@ -3,7 +3,7 @@
 // step. Contact details are deliberately not part of this module.
 
 const experience = 'I have 12 years of engineering experience.'
-const currentRole = 'I direct engineering at Blue Line Solutions.'
+const currentRole = 'I am a Staff Software Engineer on the build and deploy team at Root Inc.'
 
 export const resumeSummary = `${experience} I make large platforms fast and safe for teams to change. ${currentRole}`
 
@@ -22,14 +22,19 @@ export type Job = {
 
 export const jobs: Job[] = [
   {
+    title: 'Staff Software Engineer, Build and Deploy',
+    company: 'Root Inc.',
+    dates: '2027 – Present',
+  },
+  {
     company: 'Blue Line Solutions',
-    dates: '2025 – Present',
+    dates: '2025 – 2026',
     roles: [
       {
         title: 'Director of Engineering',
-        dates: '2025 – Present',
+        dates: '2025 – 2026',
         highlights: [
-          'Direct engineering for NewGuard, a CJIS-compliant SaaS platform for 200+ law enforcement agencies across the US. Promoted from Staff Engineer within 8 months.',
+          'Directed engineering for NewGuard, a CJIS-compliant SaaS platform for 200+ law enforcement agencies across the US. Promoted from Staff Engineer within 8 months.',
           'Led the CJIS audit to final NLETS approval. Each environment has its own tenant, a VNet with private endpoints, and Istio encryption end to end, so CJIS data stays inside it.',
           'Grew the engineering organization by an engineering manager and two software engineers, from identifying the need through hiring and onboarding. Established the SRE role, an on-call rotation, and a 5-level career ladder. Every new engineer met every 30-60-90 day milestone.',
         ],
